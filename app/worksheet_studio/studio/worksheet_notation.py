@@ -51,6 +51,7 @@ CIRCLE_HEIGHTS = (142, 156, 170, 200)
 
 BOX = ("#box(width:1.1em,height:1em,baseline:16%,stroke:0.8pt+rust)")
 
+ARROWS_AND_ROOTS = ("vector.full", "trigonometry.exact")
 ROOM = "#box(width:0pt,height:2.5em,baseline:1.1em)"
 
 Kit = namedtuple("Kit", "line figure roomy stacked", defaults=(None, False))
@@ -143,11 +144,12 @@ def straight_line(value, size):
     return straight_lines_paper.line(value, size, size)
 
 
-def vector_line(value, size):
-    """A tall fraction needs room, or it touches the arrow on a letter below."""
-    from . import vector_paper
-    source = vector_paper.prose(value, size)
-    return (ROOM if "frac(" in source else "") + source
+def tall_line(prose):
+    """A tall fraction needs room, or it touches the line below it."""
+    def line(value, size):
+        source = prose(value, size)
+        return (ROOM if "frac(" in source else "") + source
+    return line
 
 
 def trig_line(value, size):
@@ -292,10 +294,11 @@ def notation(key):
     if key in KITS:
         return KITS[key]
     renderer = stage_paper_for(key)
-    if key.startswith("vector."):
-        return Kit(vector_line, grid_figure)
-    if key.startswith("transformation."):
-        return Kit(renderer.prose, grid_figure)
+    line = LINES.get(key, renderer.prose)
+    if key in ARROWS_AND_ROOTS:
+        line = tall_line(line)
+    if key.startswith(("transformation.", "vector.")):
+        return Kit(line, grid_figure)
     width, height = SIZES.get(key, STUDIO_SIZE)
 
     def figure(question):
@@ -304,5 +307,5 @@ def notation(key):
     def roomy(question):
         return renderer.drawing(question["figure"], HALF, height * ROOMY), HALF
 
-    return Kit(LINES.get(key, renderer.prose), figure,
+    return Kit(line, figure,
                roomy if key.startswith("angles.") else None, key in STACKED)

@@ -27,6 +27,17 @@ def entry(date, title, ladder, stages, note):
 # ---- Waiting for review (oldest first) --------------------------------
 
 ENTRIES = (
+    entry("24 Dec", "Exact values: the two triangles", "trigonometry.exact",
+          (1, 9),
+          "Half an equilateral triangle and half a square, and the values "
+          "they give."),
+    entry("24 Dec", "Exact values: 0° and 90°, then recall",
+          "trigonometry.exact", (10, 18),
+          "A hypotenuse of 1, tan(90°), the table, and working backwards."),
+    entry("24 Dec", "Exact values: arithmetic, lengths and proof",
+          "trigonometry.exact", (19, 25),
+          "Rationalising, combining, exact lengths and areas, then an "
+          "optional proof stage."),
     entry("23 Dec", "Box plots: five values", "statistics.box", (1, 4),
           "Medians of halves, two measures of spread, and a first drawing."),
     entry("23 Dec", "Box plots: reading and comparing", "statistics.box",

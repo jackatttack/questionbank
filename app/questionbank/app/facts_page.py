@@ -1,16 +1,21 @@
-"""The page that shows every facts card, opened from the top of the Library.
+"""The facts cards: the wall that shows them all, and the reader for one.
 
 Role: present · Part of: questionbank/app · Pure
 
-    build(rows, chosen, recall, busy, failed)   the page's markup
+    build(rows, show, busy, failed, pictures)       the wall's markup
+    reader(row, show, picture, back, busy, failed)  one card's markup
+    picture(row, source)     one card on the wall, patched in when it is drawn
 
 Every button sends one command to FactsDesk through the page:
 
-    close                go back to the library
-    show:facts           choose complete cards, or show:recall for gaps
-    card:circle.theorems one ladder's card
-    area:Algebra         every card in an area, in one PDF
-    area:all             every card there is
+    close                    from the wall to the library
+    back                     from the reader to where it was opened
+    show:facts               choose complete cards, or show:recall for gaps
+    card:circle.theorems     read one ladder's card
+    previous next            the card before or after it
+    pdf share                the card being read, opened or sent as a PDF
+    open-area:Algebra        every card in an area, in one PDF
+    share-area:Algebra       the same PDF, to send. all is every card there is
 """
 
 from html import escape
@@ -24,13 +29,38 @@ SHOWS = (("facts", "Facts", "Everything worth knowing, filled in."),
          ("recall", "Recall", "The same cards with gaps to fill in from "
                               "memory."))
 
+READER_PICTURE = ".qbf-sheet"            # what a pinch enlarges
+
 CSS = """
 .qbf .book{cursor:pointer}
 .qbf .book:active{background:var(--wash)}
-.qbf .together{display:inline-block;color:var(--warm);font-size:13px;
-    font-weight:600;padding:8px 2px;cursor:pointer}
+.qbf .face{aspect-ratio:210/262;overflow:hidden;background:#fffefa;
+    border-bottom:1px solid var(--edge)}
+.qbf .face img{display:block;width:100%;pointer-events:none}
+.qbf .face .book-art{height:100%;opacity:.5}
+.qbf .facts-area{display:flex;align-items:center;gap:7px;margin:20px 0 9px}
+.qbf .facts-area h2{flex:1;font:normal 21px Georgia,serif;color:var(--pine)}
+.qbf .facts-area .small{flex:0 0 auto;padding:8px 13px;font-size:13px}
 .qbf .busy{background:var(--wash);border-radius:10px;padding:11px 13px;
     font-size:14px;color:var(--pine);margin:10px 0}
+.qbf .failed{padding:10px 0}
+.qbf.qbm{max-width:880px}
+.qbf .bar{display:flex;align-items:center;gap:8px}
+.qbf .bar .back{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap}
+.qbf .turn{width:46px;height:40px;border-radius:10px;background:var(--wash);
+    color:var(--pine);font-size:25px;line-height:36px;text-align:center;
+    cursor:pointer}
+.qbf .turn:active{background:#dbe7d8}
+.qbf .actions{display:flex;gap:7px;padding:0 0 12px}
+.qbf .actions .main{background:var(--pine);border-color:var(--pine);
+    color:#fffef8}
+.qbf .actions .main:active{background:#0e3a30}
+.qbf-sheet{border:1px solid var(--edge);border-radius:8px;overflow:hidden;
+    background:#fffefa}
+.qbf-sheet img{display:block;width:100%}
+.qbf-sheet .wait{padding:90px 20px;text-align:center;font-size:14px;
+    color:var(--sub)}
 """
 
 JS = """
@@ -47,47 +77,91 @@ def button(command, name, style):
             % (style, escape(command, quote=True), escape(name)))
 
 
-def cell(row):
+def shows(chosen):
+    return ('<div class="levels" style="padding:12px 0">%s</div>'
+            % "".join(button("show:" + key, name,
+                             "level chosen" if key == chosen else "level")
+                      for key, name, _ in SHOWS))
+
+
+def news(busy, failed):
+    """Progress or an error, in the space kept for it on the wall."""
+    return ('<div class="busy">%s</div>' % escape(busy) if busy else "") + (
+        '<div class="failed">%s</div>' % escape(failed) if failed else "")
+
+
+def slot(key):
+    """The id of a card's picture on the wall."""
+    return "facts-" + key.replace(".", "-").replace("_", "-")
+
+
+def picture(row, source):
+    """The card itself. Until it is drawn, source is "" and the topic's
+    artwork stands in, faded. None means it could not be drawn."""
+    if source:
+        return '<img src="%s" alt="">' % source
+    return ('<div class="book-art" style="background:%s">%s</div>'
+            % (covers.PAPERS.get(row["area"], "#edf3e9"),
+               covers.illustration(row["key"], row["title"])))
+
+
+def cell(row, source):
     from . import library_page
     return ('<div class="book" data-facts="card:%s" role="button">'
-            '<div class="book-art" style="background:%s">%s</div>'
+            '<div class="face" id="%s">%s</div>'
             '<div class="book-label"><div class="book-name">%s</div>'
             '<div class="book-info">%s</div></div></div>'
-            % (escape(row["key"], quote=True),
-               covers.PAPERS.get(row["area"], "#edf3e9"),
-               covers.illustration(row["key"], row["title"]),
-               escape(row["title"]), library_page.tier_marks(row["tier"])))
+            % (escape(row["key"], quote=True), slot(row["key"]),
+               picture(row, source), escape(row["title"]),
+               library_page.tier_marks(row["tier"])))
 
 
-# ---- Page --------------------------------------------------------------
+def area_heading(value, title):
+    """A heading with every card under it as one PDF, to open or to send."""
+    return ('<div class="facts-area"><h2>%s</h2>%s%s</div>' % (
+        escape(title), button("open-area:" + value, "PDF", "small"),
+        button("share-area:" + value, "Share", "small")))
 
-def build(rows, show="facts", busy="", failed=""):
-    """rows are the ladders with a card, already filtered by tier."""
+
+# ---- The wall ----------------------------------------------------------
+
+def build(rows, show="facts", busy="", failed="", pictures=None):
+    """rows are the ladders with a card, already filtered by tier. pictures
+    is {ladder key: image source}, for the cards drawn so far."""
+    pictures = pictures or {}
     notes = {key: note for key, _, note in SHOWS}
     parts = ['<div class="qbl qbm qbf">',
              button("close", "‹ Library", "back"),
-             "<h1>Facts cards</h1>",
-             '<div class="levels" style="padding:12px 0 6px">%s</div>'
-             % "".join(button("show:" + key, name,
-                              "level chosen" if key == show else "level")
-                       for key, name, _ in SHOWS),
-             '<div class="subtle">%s</div>' % escape(notes[show])]
-    if busy:
-        parts.append('<div class="busy">%s</div>' % escape(busy))
-    if failed:
-        parts.append('<div class="failed">%s</div>' % escape(failed))
-    parts.append(button("area:all", "All %d cards in one PDF" % len(rows),
-                        "together"))
+             "<h1>Facts cards</h1>", shows(show),
+             '<div class="subtle">%s Tap a card to read or share it.</div>'
+             % escape(notes[show]),
+             '<div id="facts-news">%s</div>' % news(busy, failed),
+             area_heading("all", "All %d cards" % len(rows))]
     for area, items in catalogue_data.collections(rows).items():
-        parts.append('<div class="section-title"><h2>%s</h2></div>'
-                     % escape(area))
-        parts.append('<div class="book-grid">%s</div>'
-                     % "".join(cell(row) for row in items))
-        if len(items) > 1:
-            parts.append(button("area:" + area, "All %s cards in one PDF"
-                                % area, "together"))
+        parts.append(area_heading(area, area))
+        parts.append('<div class="book-grid">%s</div>' % "".join(
+            cell(row, pictures.get(row["key"], "")) for row in items))
     parts.append("</div>")
     return "".join(parts)
+
+
+# ---- The reader --------------------------------------------------------
+
+def reader(row, show, source, back, busy="", failed=""):
+    """back names the page the way back leads to."""
+    sheet = ('<img src="%s" alt="">' % source if source else
+             '<div class="wait">%s</div>' % (
+                 "This card could not be drawn." if failed
+                 else "Drawing the card…"))
+    return "".join([
+        '<div class="qbl qbm qbf"><div class="bar">',
+        button("back", "‹ " + back, "back"),
+        button("previous", "‹", "turn"), button("next", "›", "turn"),
+        "</div><h1>%s</h1>" % escape(row["title"]), shows(show),
+        '<div class="actions">', button("share", "Share", "small main"),
+        button("pdf", "Open PDF", "small"), "</div>",
+        news(busy, failed),
+        '<div class="qbf-sheet">%s</div></div>' % sheet])
 
 
 STYLE = ladder_menu.CSS + CSS

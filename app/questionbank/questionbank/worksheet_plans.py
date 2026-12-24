@@ -211,6 +211,14 @@ GIVENS = {
         13: "Triangle ABC is rotated about (0, 0) and then translated. A "
             "finishes at P, B at Q and C at R",
     },
+    "trigonometry.exact": {
+        4: "This triangle is half of an equilateral triangle",
+        5: "This triangle is half of an equilateral triangle",
+        6: "This triangle is half of an equilateral triangle",
+        8: "This triangle is half of a square",
+        10: "OP = 1. PD is vertical and OD is horizontal",
+        17: "θ is from 0° to 90°",
+    },
     "vector.full": {
         3: "Start at S",
         16: "OABC is a parallelogram. M is the midpoint of AB",
@@ -1330,6 +1338,25 @@ PLANS = {
             problems("11.1-4", 4),
             problems("12.1 14.1-3", 4),
             stretch(problems("15.1-4 16.1-4", 8)),
+        ],
+    },
+    "trigonometry.exact": {
+        "easy": [
+            problems("4.4 5.4 8.1-3", 4),
+            problems("13.1-4", 4),
+            problems("16.1-4", 6),
+        ],
+        "medium": [
+            problems("9.1 9.4 10.3-4", 4),
+            problems("12.2-3", 2),
+            problems("17.1-3", 6),
+            problems("18.1-4", 6),
+        ],
+        "hard": [
+            problems("19.1-2 20.1-4", 6),
+            problems("22.1-4", 4),
+            problems("23.1-4", 4),
+            stretch(problems("21.2-3 24.3-4 25.3-4", 8)),
         ],
     },
     "vector.full": {

@@ -22,15 +22,23 @@ from . import composite_scene, geometry_typst, paper
 
 # ---- Settings (editable) -----------------------------------------------
 
-HERO = (230, 176)            # the light box in the dark panel
-HERO_ART = (222, 166)
+IDEA_BOX = (230, 164)        # the light box beside one idea
+READING_BOX = (262, 202)     # the same for a diagram to read
+BOX_EDGE = (8, 10)           # room round a drawing in either
+NARROWER = {"chance_scale": 0.78}  # drawings whose labels reach past the edge
+TILE = {2: (112, 104), 3: (146, 92), 4: (106, 84)}   # picture on a tile
+TILE_WIDE = {2: 220, 3: 146, 4: 106}   # the same, for a picture on top
+TILE_MATHS = {2: 15, 3: 16, 4: 13}
+STEP_MATHS = 14
 # Facts in a row -> size of each picture
-ART = {1: (200, 110), 2: (225, 110), 3: (160, 110), 4: (118, 96)}
+ART = {1: (225, 112), 2: (225, 96), 3: (160, 94), 4: (118, 90)}
 MATHS = {1: 15, 2: 15, 3: 14, 4: 12}
 PANEL_SIZE = 19              # mathematics shown large in the light box
-PANEL_NARROW = (206, 150)
+PANEL_NARROW = (206, 140)
 CUE_TINT = 'rgb("#f8ebe1")'
 PLAIN_TINT = 'rgb("#eef4ec")'      # behind the mathematics of a fact
+WRONG_TINT = 'rgb("#faf0e9")'      # behind a mistake
+WRONG_INK = 'rgb("#8d8a80")'
 GLOW = 'rgb("#f3c9a8")'            # the words to know, on the dark panel
 CIRCLE_SIZE = 104            # circle size compared with its labels
 
@@ -48,7 +56,7 @@ HELPERS = r"""
   if s == 1 { body } else { scale(s * 100%, reflow: true, body) }
 }
 #let across(size, body) = layout(area => {
-  let line = text(size, body)
+  let line = text(size, top-edge: "bounds", bottom-edge: "bounds", body)
   let d = measure(line)
   let s = calc.min(1, area.width / d.width)
   if s == 1 { line } else { scale(s * 100%, reflow: true, origin: left, line) }
@@ -69,6 +77,23 @@ HELPERS = r"""
     block(width: 100%, height: tall, fill: tint, radius: 4pt,
       inset: (x: 9pt), align(left + horizon, line))))
 })
+#let tiles(count, tint, room, ..bodies) = layout(area => {
+  let gutter = 10pt
+  let wide = (area.width - gutter * (count - 1)) / count
+  let cells = ()
+  for some in bodies.pos().chunks(count) {
+    let tall = calc.max(..some.map(body =>
+      measure(block(width: wide - 2 * room, body)).height)) + 2 * room
+    for body in some {
+      cells.push(block(width: wide, height: tall, fill: tint, radius: 6pt,
+        inset: room, align(left + top, body)))
+    }
+  }
+  grid(columns: (wide,) * count, gutter: gutter, ..cells)
+})
+#let badge(number) = box(width: 17pt, height: 17pt, radius: 9pt,
+  fill: forest, align(center + horizon, text(10pt, fill: cream,
+    weight: "bold", number)))
 """
 
 
@@ -125,9 +150,13 @@ def words(value, recall, ink="rust", gap_ink="rust"):
     return "".join(out)
 
 
-def example(value, recall):
-    """A worked line: $mathematics$ among words. A {gap} may be in either."""
-    if recall and "{" not in value:
+def example(value, recall, always=False):
+    """$Mathematics$ among words. A {gap} may be in either.
+
+    A worked line with nothing to recall is left off the recall page. always
+    keeps it: a sentence is needed there too.
+    """
+    if recall and "{" not in value and not always:
         return ""
     parts = re.split(r"(\$[^$]*\$)", value)
     return "".join(
@@ -203,6 +232,7 @@ def drawing(ladder, figure, width, height):
 def art(fact, size, recall):
     ladder, figure = figures.draw(fact.picture, recall)
     width, height = size
+    width *= NARROWER.get(fact.picture, 1)
     return "#fit(%spt,%spt)[%s]" % (
         width, height, drawing(ladder, figure, width, height))
 
@@ -226,49 +256,207 @@ def small_caps(value, ink):
 def page(title):
     """As wide as A4 and as tall as the card, so a small topic is short."""
     return ("#set page(width:595.28pt,height:auto,"
-            "margin:(x:15mm,top:0mm,bottom:16mm),fill:cream,"
-            "footer-descent:7mm,footer:text(8.5pt,fill:forest)"
+            "margin:(x:15mm,top:0mm,bottom:14mm),fill:cream,"
+            "footer-descent:6mm,footer:text(8.5pt,fill:forest)"
             "[%s  ·  Facts card #h(1fr) QuestionBank])\n"
             "#set par(leading:5pt,spacing:0pt)\n" % title)
 
 
 def hero(card, title, tier, recall):
-    """The dark panel: the light box on the left, the main idea beside it."""
-    idea = card.big
+    """The dark panel: the title, then an opening that suits the topic."""
+    start = card.opening
+    heading = "Recall  /  fill the gaps from memory" if recall else (
+        "Facts to know")
+    parts = [
+        "#block(width:100%,outset:(x:15mm),fill:forest,"
+        "inset:(top:10mm,bottom:14pt))[",
+        small_caps(heading, "pale") + "#h(1fr)" + "#h(5pt)".join(
+            pill(name) for name in tier.split(" + ")),
+        "#v(11pt)",
+        '#text(25pt,fill:cream,weight:"bold")[%s]' % title]
+    if start.kind != "idea":
+        parts += ["#v(17pt)", heading_line(start.label, "pale", recall)]
+        if start.say:
+            parts += ["#v(9pt)", "#text(12pt,fill:cream)[%s]" % on_dark(
+                example(start.say, recall, always=True))]
+    parts += ["#v(%spt)" % (14 if start.kind == "idea" else 11),
+              OPENINGS[start.kind](start, "+" in tier, recall), "]"]
+    return "\n".join(parts)
+
+
+def heading_line(title, ink, recall=False):
+    """Small capitals, unless there is algebra: x must not become X."""
+    if "$" not in title:
+        return small_caps(title, ink)
+    return '#text(12pt,fill:%s,weight:"bold")[%s]' % (
+        ink, example(title, recall, always=True))
+
+
+def on_dark(source):
+    """The same words, in inks that show on the dark panel."""
+    return source.replace("fill:rust", "fill:" + GLOW).replace(
+        "ink:rust", "ink:cream")
+
+
+def beside(size, inside, words_beside, snug=False):
+    """A light box on the left of the dark panel, with words beside it.
+
+    snug makes the box only as tall as a wide drawing needs.
+    """
+    tall = "height:auto,inset:(y:18pt)" if snug else "height:%spt" % size[1]
+    return ("#grid(columns:(%spt,1fr),column-gutter:20pt,align:horizon,"
+            "[#block(fill:cream,radius:8pt,width:%spt,%s)"
+            "[#align(center+horizon)[%s]]],[%s])" % (
+                size[0], size[0], tall, inside, words_beside))
+
+
+def within(size):
+    return size[0] - BOX_EDGE[0], size[1] - BOX_EDGE[1]
+
+
+def idea_opening(start, mixed, recall):
+    idea = start.facts[0]
     if idea.picture:
-        light = art(idea, HERO_ART, recall)
+        light = art(idea, within(IDEA_BOX), recall)
     else:
         light = ("#fit(%spt,%spt)[#set par(leading:10pt)"
                  "\n#text(%spt,fill:forest)[$ %s $]]") % (
             PANEL_NARROW + (PANEL_SIZE, gapped(idea.panel, recall)))
-    dark = [small_caps("The big idea", "pale"), "#v(12pt)",
-            '#text(17pt,fill:cream,weight:"bold")[%s]' % paper.text(idea.name),
-            "#v(15pt)",
-            "#across(17pt)[#text(fill:cream)[%s]]" % maths(
-                idea.maths, recall, "cream"),
-            "#v(15pt)",
-            "#text(12pt,fill:cream)[%s]" % words(
-                idea.say, recall, GLOW, "cream")]
+    dark = [small_caps(start.label, "pale"), "#v(12pt)",
+            '#text(17pt,fill:cream,weight:"bold")[%s]' % paper.text(idea.name)]
+    if idea.maths:
+        dark += ["#v(15pt)", "#across(17pt)[#text(fill:cream)[%s]]" % maths(
+            idea.maths, recall, "cream")]
+    dark += ["#v(15pt)", "#text(12pt,fill:cream)[%s]" % on_dark(
+        example(idea.say, recall, always=True))]
     worked = example(idea.eg, recall)
     if worked:
         dark += ["#v(12pt)", '#text(11.5pt,fill:pale,top-edge:"bounds",'
-                 'bottom-edge:"bounds")[%s]'
-                 % worked.replace("fill:rust", "fill:" + GLOW)
-                 .replace("ink:rust", "ink:cream")]
-    heading = "Recall  /  fill the gaps from memory" if recall else (
-        "Facts to know")
-    return "\n".join([
-        "#block(width:100%,outset:(x:15mm),fill:forest,"
-        "inset:(top:12mm,bottom:16pt))[",
-        small_caps(heading, "pale") + "#h(1fr)" + "#h(5pt)".join(
-            pill(name) for name in tier.split(" + ")),
-        "#v(11pt)",
-        '#text(25pt,fill:cream,weight:"bold")[%s]' % title,
-        "#v(12pt)",
-        "#grid(columns:(%spt,1fr),column-gutter:20pt,align:horizon,"
-        "[#block(fill:cream,radius:8pt,width:%spt,height:%spt)"
-        "[#align(center+horizon)[%s]]]," % (HERO[0], HERO[0], HERO[1], light),
-        "[%s])]" % "\n".join(dark)])
+                 'bottom-edge:"bounds")[%s]' % on_dark(worked)]
+    return beside(IDEA_BOX, light, "\n".join(dark))
+
+
+def rules_opening(start, mixed, recall):
+    """Each rule on its own light tile."""
+    across = start.across
+    pictured = any(fact.picture for fact in start.facts)
+    tiles = []
+    for fact in start.facts:
+        said = [name_line(fact, mixed)]
+        if fact.maths:
+            said += ["#v(%spt)" % (8 if pictured else 11),
+                     "#across(%spt)[#text(fill:forest)[%s]]" % (
+                         TILE_MATHS[across], maths(fact.maths, recall))]
+        said += ["#v(%spt)" % (8 if pictured else 11),
+                 words_block(fact, recall)]
+        said = "\n".join(said)
+        if fact.picture:
+            size = TILE[across]
+            if start.tall:
+                size = TILE_WIDE[across], start.tall
+            drawn = ("#block(height:%spt,width:100%%)"
+                     "[#align(center+horizon)[%s]]" % (
+                         size[1], art(fact, size, recall)))
+            said = ("#grid(columns:(%spt,1fr),column-gutter:9pt,"
+                    "align:horizon,[%s],[%s])" % (size[0], drawn, said)
+                    if across == 2 and not start.tall else drawn + "\n#v(7pt)\n" + said)
+        tiles.append("[%s]" % said)
+    return "#tiles(%d,cream,10pt,%s)" % (across, ",".join(tiles))
+
+
+def method_opening(start, mixed, recall):
+    """One example, worked down a light panel."""
+    lines = step_lines(start.facts, recall)
+    if start.picture:
+        drawn = art(start, (150, 150), recall)
+        lines = ("#grid(columns:(1fr,150pt),column-gutter:12pt,align:horizon,"
+                 "[%s],[#align(center)[%s]])" % (lines, drawn))
+    return ("#block(fill:cream,radius:8pt,width:100%%,inset:(x:13pt,y:12pt))"
+            "[%s]" % lines)
+
+
+def reading_opening(start, mixed, recall):
+    """A diagram on the left, and what each part of it means."""
+    said = []
+    for fact in start.facts:
+        lines = ['#text(13pt,fill:cream,weight:"bold")[%s]'
+                 % paper.text(fact.name)]
+        if fact.higher and mixed:
+            lines[0] += "#h(5pt)" + pill("H")
+        if fact.maths:
+            lines += ["#v(7pt)", "#across(14pt)[#text(fill:cream)[%s]]"
+                      % maths(fact.maths, recall, "cream")]
+        lines += ["#v(7pt)", "#text(11pt,fill:cream)[%s]" % on_dark(
+            example(fact.say, recall, always=True))]
+        said.append("\n".join(lines))
+    return beside(READING_BOX, art(start, within(READING_BOX), recall),
+                  "\n#v(13pt)\n".join(said), snug=True)
+
+
+def compare_opening(start, mixed, recall):
+    return ("#block(fill:cream,radius:8pt,width:100%%,inset:(x:4pt,y:4pt))"
+            "[%s]" % table_of(start.heads, start.facts, mixed, recall))
+
+
+OPENINGS = {"idea": idea_opening, "rules": rules_opening,
+            "method": method_opening, "reading": reading_opening,
+            "compare": compare_opening}
+
+
+# ---- Rows under the opening --------------------------------------------
+
+def step_lines(facts, recall):
+    """Numbered lines of working, with what was done beside each."""
+    cells = []
+    for i, fact in enumerate(facts, 1):
+        cells += ['[#badge("%d")]' % i,
+                  "[#across(%spt)[#text(fill:forest)[%s]]]" % (
+                      STEP_MATHS, maths(fact.maths, recall)),
+                  "[#text(10.5pt)[%s]]" % example(
+                      fact.say, recall, always=True)]
+    return ("#grid(columns:(17pt,1.15fr,1fr),column-gutter:11pt,"
+            "row-gutter:11pt,align:horizon,%s)" % ",".join(cells))
+
+
+def table_of(heads, rows, mixed, recall):
+    """The first column names each row, unless it is all gaps."""
+    named = not all(fact.cells[0].startswith("{") for fact in rows)
+    cells = ['[#text(9.5pt,fill:rust,weight:"bold")[%s]]' % example(
+        head, recall, always=True) for head in heads]
+    if not any(heads):
+        cells = []
+    for fact in rows:
+        for i, cell in enumerate(fact.cells):
+            line = example(cell, recall, always=True)
+            if i == 0 and named:
+                line = '#text(11.5pt,fill:forest,weight:"bold")[%s]' % line
+                if fact.higher and mixed:
+                    line += "#h(4pt)" + pill("H")
+            cells.append('[#text(10.5pt)[%s]]' % line)
+    return ("#table(columns:(%s),align:left+horizon,inset:(x:8pt,y:7pt),"
+            "stroke:(x,y)=>if y>0 {(top:0.6pt+pale)},%s)" % (
+                ",".join(["auto" if named else "1fr"]
+                         + ["1fr"] * (len(heads) - 1)),
+                ",".join(cells)))
+
+
+def mistake_row(facts, mixed, recall):
+    """A wrong line crossed off, with the right one under it."""
+    tiles = []
+    for fact in facts:
+        lines = [name_line(fact, mixed), "#v(9pt)",
+                 "#grid(columns:(12pt,1fr),column-gutter:5pt,"
+                 "row-gutter:10pt,align:horizon,"
+                 '[#text(13pt,fill:rust,weight:"bold")[$times$]],'
+                 "[#across(12.5pt)[#text(fill:%s)[%s]]],"
+                 "[#text(12pt,fill:forest)[$checkmark$]],"
+                 "[#across(12.5pt)[#text(fill:forest)[%s]]])" % (
+                     WRONG_INK, maths(fact.wrong, recall),
+                     maths(fact.maths, recall))]
+        if fact.say:
+            lines += ["#v(9pt)", words_block(fact, recall)]
+        tiles.append("[%s]" % "\n".join(lines))
+    return "#tiles(%d,%s,9pt,%s)" % (len(facts), WRONG_TINT, ",".join(tiles))
 
 
 def name_line(fact, mixed):
@@ -281,7 +469,8 @@ def name_line(fact, mixed):
 
 def words_block(fact, recall):
     """The sentence, and the worked line under it."""
-    parts = ["#text(10.5pt)[%s]" % words(fact.say, recall)]
+    parts = ["#text(10.5pt)[%s]" % example(
+        fact.say, recall, always=True)]
     worked = example(fact.eg, recall)
     if worked:
         # Measured by its ink, so a fraction never touches the line above.
@@ -307,26 +496,33 @@ def cue(fact, recall):
 def group_row(group, mixed, recall):
     """Facts side by side, with their pictures, names and mathematics level."""
     facts = group.facts
+    if group.kind == "table":
+        return table_of(group.heads, facts, mixed, recall)
+    if group.kind == "steps":
+        return step_lines(facts, recall)
+    if group.kind == "mistakes":
+        return mistake_row(facts, mixed, recall)
     count = len(facts)
-    if count == 1 and not facts[0].picture:
-        return single_line(facts[0], mixed, recall)
+    if count == 1:
+        return (pictured_line if facts[0].picture else single_line)(
+            facts[0], mixed, recall)
     size = ART[count]
     rows = []
     if any(fact.cue for fact in facts):
         rows += [columns([cue(fact, recall) for fact in facts]), "#v(5pt)"]
     drawn = any(fact.picture for fact in facts)
     if drawn:
-        rows += [columns([
-            "#block(height:%spt,width:100%%)[#align(center+horizon)[%s]]"
-            % (size[1], art(fact, size, recall)) if fact.picture else ""
-            for fact in facts]), "#v(7pt)"]
+        rows += [columns([art(fact, size, recall) if fact.picture else ""
+                          for fact in facts], "center+horizon"), "#v(9pt)"]
     rows += [columns([name_line(fact, mixed) for fact in facts], "horizon"),
              "#v(9pt)"]
     lines = [maths(fact.maths, recall) for fact in facts]
     if drawn:
-        rows += [columns(["#across(%spt)[#text(fill:forest)[%s]]"
-                          % (MATHS[count], line) for line in lines],
-                         "horizon"), "#v(9pt)"]
+        if any(fact.maths for fact in facts):
+            rows += [columns([
+                "#across(%spt)[#text(fill:forest)[%s]]" % (MATHS[count], line)
+                if fact.maths else "" for fact, line in zip(facts, lines)],
+                "horizon"), "#v(9pt)"]
     else:
         rows += ["#boxes(%spt,%s,%s)" % (
             MATHS[count], PLAIN_TINT,
@@ -343,15 +539,30 @@ def single_line(fact, mixed, recall):
                 PLAIN_TINT, maths(fact.maths, recall)))
 
 
+def pictured_line(fact, mixed, recall):
+    """One fact with its picture on the left and the words beside it."""
+    said = [name_line(fact, mixed)]
+    if fact.maths:
+        said += ["#v(10pt)", "#across(15pt)[#text(fill:forest)[%s]]"
+                 % maths(fact.maths, recall)]
+    said += ["#v(10pt)", words_block(fact, recall)]
+    return ("#grid(columns:(%spt,1fr),column-gutter:18pt,align:horizon,"
+            "[#align(center)[%s]],[%s])" % (
+                ART[1][0], art(fact, ART[1], recall), "\n".join(said)))
+
+
 def body(card, title, tier, recall):
     """Everything on one card's page."""
     mixed = "+" in tier
     parts = [page(title), hero(card, title, tier, recall)]
     for i, group in enumerate(card.groups):
-        parts.append("#v(15pt)" if i == 0 else "#v(15pt)\n"
-                     "#line(length:100%,stroke:0.7pt+pale)\n#v(12pt)")
-        parts += [small_caps(group.title, "rust"), "#v(11pt)",
+        parts.append("#v(14pt)" if i == 0 else "#v(12pt)\n"
+                     "#line(length:100%,stroke:0.7pt+pale)\n#v(11pt)")
+        parts += [heading_line(group.title, "rust", recall),
+                  "#v(%spt)" % (4 if group.kind == "table" else 10),
                   group_row(group, mixed, recall)]
+        if group.kind == "table":
+            parts.append("#v(-7pt)")
     return "\n".join(parts)
 
 

@@ -101,6 +101,17 @@ def balanced(run):
     return start, end
 
 
+def level(run, options, mathematics):
+    """One statement, in line with the words round it.
+
+    It can break after its equals sign, but nowhere else. class keeps a side
+    together and level with the words, which a box does not.
+    """
+    return " ".join("#text(%s)[$class(\"normal\", %s)$]" % (
+        options, mathematics(side))
+        for side in re.split(r"(?<==)", run) if side.strip())
+
+
 def prose(value, size=11, colour=None):
     """Words with vector algebra set as mathematics."""
     value = str(value)
@@ -118,12 +129,7 @@ def prose(value, size=11, colour=None):
         if first > cursor:
             output.append(transform_paper.prose(value[cursor:first], size,
                                                 colour))
-        # An equation can break after its equals sign, but nowhere else. class
-        # keeps a side together and level with the words, which a box does not.
-        for i, side in enumerate(re.split(r"(?<==)", run)):
-            if side.strip():
-                output.append("%s#text(%s)[$class(\"normal\", %s)$]" % (
-                    " " if i else "", options, mathematics(side)))
+        output.append(level(run, options, mathematics))
         cursor = last
     if cursor < len(value):
         output.append(transform_paper.prose(value[cursor:], size, colour))

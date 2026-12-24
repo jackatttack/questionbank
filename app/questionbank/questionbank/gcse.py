@@ -78,4 +78,6 @@ def build():
     combine_catalogue.build(bank)
     from . import vector_catalogue
     vector_catalogue.build(bank)
+    from . import exact_trig_catalogue
+    exact_trig_catalogue.build(bank)
     return ladders.extend(bank)

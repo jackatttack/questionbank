@@ -12,6 +12,7 @@ from . import expanding_v2
 from . import simplifying_v2, substitution_v2, algebraic_fractions_v2
 from . import formulae_v2, surds_v2
 from . import trig_right, straight_lines_v2
+from . import exact_trig
 from . import indices
 from . import bearings
 from . import pythagoras
@@ -66,6 +67,7 @@ LADDERS = {
     algebraic_fractions_v2.KEY: algebraic_fractions_v2,
     surds_v2.KEY: surds_v2,
     trig_right.KEY: trig_right,
+    exact_trig.KEY: exact_trig,
     straight_lines_v2.KEY: straight_lines_v2,
     indices.KEY: indices,
     bearings.KEY: bearings,

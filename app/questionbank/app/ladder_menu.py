@@ -8,7 +8,8 @@ Every button sends one command to WorksheetDesk through the page:
 
     close                go back to the library
     ladder               open the teaching ladder, at the chosen part
-    facts recall         the facts card, or the same card with gaps
+    facts recall         read the facts card, or the same card with gaps
+    facts-share          send the facts card as a PDF
     part:higher          choose the part (full, foundation or higher)
     level:easy           choose the worksheet level (easy, medium or hard)
     worksheet            make a new worksheet at the chosen level
@@ -158,8 +159,9 @@ def facts_panel(busy, failed):
     """The facts card and its recall page."""
     parts = ['<div class="choice">',
              choice("facts", "Facts card", busy or "The key facts on one page"),
-             '<div class="made"><div class="made-row">%s</div></div>'
-             % button("recall", "Recall: the same card with gaps", "small")]
+             '<div class="made"><div class="made-row">%s%s</div></div>'
+             % (button("recall", "Recall version", "small"),
+                button("facts-share", "Share", "small"))]
     if failed:
         parts.append('<div class="failed">%s</div>' % escape(failed))
     return "".join(parts + ["</div>"])

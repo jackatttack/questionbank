@@ -18,6 +18,7 @@ import math
 
 from .. import circle_tangents as tangents
 from .. import circle_theorems as circles
+from .. import exact_trig_work as special
 from .. import geometry_constructions as geo
 from .. import similarity_work as similar
 from .. import transform_work as moves
@@ -53,39 +54,6 @@ def draw(name, recall=False):
 
 
 # ---- Transformations -------------------------------------------------
-
-@picture("transformation.moves")
-def fold_over(hide):
-    start = moves.points((1, 1), (4, 1), (1, 4))
-    line = "x", 0
-    end = moves.flip(start, line)
-    return moves.grid(5, shapes=[
-        moves.shape(start, names="ABC"),
-        moves.shape(end, "image", ["A′", "B′", "C′"])],
-        mirrors=[moves.mirror(line, name=False)],
-        links=[moves.link(p, q) for p, q in zip(start, end)])
-
-
-@picture("transformation.turn")
-def quarter_turn(hide):
-    start, o = moves.points((1, 1), (4, 1), (1, 3)), moves.point(0, 0)
-    end = moves.spin(start, o, 1)
-    return moves.grid(5, shapes=[
-        moves.shape(start, names="ABC"),
-        moves.shape(end, "image", ["A′", "B′", "C′"])],
-        pins=[moves.pin(o)], turns=[moves.arc(o, start[1], 1)],
-        links=[moves.link(o, start[1]), moves.link(o, end[1])])
-
-
-@picture("transformation.scale")
-def twice_as_far(hide):
-    start, o = moves.points((2, 1), (4, 1), (2, 2)), moves.point(0, 0)
-    end = moves.grow(start, o, 2)
-    return moves.grid([-1, 9, -1, 5], shapes=[
-        moves.shape(start, names="ABC"),
-        moves.shape(end, "image", ["A′", "B′", "C′"])],
-        pins=[moves.pin(o)], links=[moves.link(o, p) for p in end])
-
 
 @picture("transformation.combine")
 def two_mirrors(hide):
@@ -201,14 +169,6 @@ def range_towers(hide):
 # ---- Statistics ------------------------------------------------------
 
 @picture("statistics.displays")
-def two_classes(hide):
-    return stats.chart(
-        stats.categories(("Bus", "Walk", "Cycle"), ""),
-        stats.scale("Pupils", 14, 2), stats.paired((12, 10, 8), (9, 5, 6)),
-        key=(("T", "a"), ("U", "b")), tall=128)
-
-
-@picture("statistics.displays")
 def ticket_symbols(hide):
     return stats.pictogram([("Thu", 3.5)], 4, "tickets")
 
@@ -228,16 +188,6 @@ def five_days(hide):
         lines=() if hide.recall else [line], tall=92)
 
 
-@picture("statistics.tables")
-def two_polygons(hide):
-    middles = (5, 15, 25, 35)
-    return stats.chart(
-        stats.scale("Mass (grams)", 40, 10), stats.scale("Frequency", 10, 5),
-        lines=[stats.points(zip(middles, (3, 8, 6, 3))),
-               stats.points(zip(middles, (1, 4, 9, 6)), "b")],
-        key=(("A", "a"), ("B", "b")), tall=128)
-
-
 @picture("statistics.pie")
 def class_pie(hide):
     note = "" if hide.recall else "%d°"
@@ -251,34 +201,12 @@ def every_sixth(hide):
     return stats.numbered(60, () if hide.recall else range(4, 61, 6))
 
 
-@picture("statistics.scatter")
-def hours_marks(hide):
-    marks = ((1, 13), (2, 13), (3, 17), (4, 17), (5, 21), (6, 21), (7, 25),
-             (8, 25))
-    lines = [stats.points(marks, join=False)]
-    if not hide.recall:
-        lines.append(stats.fit(2, 10, 0, 10, 30))
-    return stats.chart(
-        stats.scale("Hours", 10, 2), stats.scale("Mark", 30, 10), lines=lines,
-        tall=128)
-
-
 @picture("statistics.histogram")
 def queue_times(hide):
     return stats.histogram(
         (0, 4, 8, 16, 24), (1, 3, 2, 1),
         stats.scale("Time (minutes)", 24, 4),
         stats.scale("Frequency density", 4, 1), tall=132)
-
-
-@picture("statistics.cumulative")
-def read_median(hide):
-    line = dict(stats.points(zip((0, 4, 8, 16, 24), (0, 4, 16, 32, 40))),
-                mark="cross")
-    return stats.chart(
-        stats.scale("Time (minutes)", 24, 4),
-        stats.scale("Cumulative frequency", 40, 10), lines=[line],
-        guides=() if hide.recall else [(10, 20)], tall=132)
 
 
 @picture("statistics.box")
@@ -303,11 +231,6 @@ def chance_bag(hide):
 @picture("probability.foundations")
 def chance_scale(hide):
     return chance("scale") if hide.recall else chance("scale", words="ends")
-
-
-@picture("probability.foundations")
-def chance_square(hide):
-    return chance("square", shaded=35, colour="green")
 
 
 @picture("probability.foundations")
@@ -411,12 +334,6 @@ def graph(rule, view, points=(), notes=(), **more):
 
 
 @picture("quadratics.graphs")
-def graph_main(hide):
-    return graph((1, -4, 3), (-1, 5, -2, 6), ((1, 0), (3, 0), (2, -1)),
-                 [((2, -1), hide("(2, -1)"), "right_low")], axis=2)
-
-
-@picture("quadratics.graphs")
 def graph_up(hide):
     return graph((1, 0, -2), (-3, 3, -3, 5), ((0, -2),))
 
@@ -424,11 +341,6 @@ def graph_up(hide):
 @picture("quadratics.graphs")
 def graph_down(hide):
     return graph((-1, 0, 2), (-3, 3, -5, 3), ((0, 2),))
-
-
-@picture("quadratics.graphs")
-def graph_none(hide):
-    return graph((1, 0, 1), (-3, 3, -2, 6))
 
 
 @picture("quadratics.square")
@@ -450,15 +362,6 @@ def arm(start, degrees, reach=5):
 
 
 CENTRE = (0.0, 0.0)
-
-
-@picture("angles.foundations")
-def turns(hide):
-    return {"kind": "angle_rays", "rays": [0, 90, 180, 270], "arcs": [
-        {"start": 90, "sweep": -90, "accent": True, "directed": True,
-         "label": hide("90°")},
-        {"start": 90, "sweep": -360, "accent": False, "directed": True,
-         "radius": 60}]}
 
 
 @picture("angles.connected")
@@ -632,13 +535,6 @@ A = {"name": "A", "x": 0.0, "y": 0.0}
 
 
 @picture("bearings.full")
-def bearing_turn(hide):
-    return {"kind": "bearing_map", "places": [A, place("B", 125)],
-            "legs": [{"from": "A", "to": "B"}], "norths": [{"at": "A"}],
-            "turns": [{"at": "A", "to": "B", "label": "125°"}]}
-
-
-@picture("bearings.full")
 def bearing_back(hide):
     return {"kind": "bearing_map", "places": [A, place("B", 70, 5.0)],
             "legs": [{"from": "A", "to": "B", "style": "plain"}],
@@ -742,6 +638,23 @@ def right_triangle_test(hide):
     return row
 
 
+@picture("trigonometry.exact")
+def half_equilateral(hide):
+    return special.equilateral("ABCD", cut=True, right=True, sides={
+        "AB": hide("2"), "BD": hide("1"), "AD": hide("√3")},
+        angles=[("ABD", hide("60°"))])
+
+
+@picture("angles.connected")
+def half_square(hide):
+    points = {"A": (0.0, 0.0), "B": (5.0, 0.0), "C": (0.0, 5.0)}
+    return figure(points, [
+        segment("AB", label=hide("1"), away="C"),
+        segment("AC", label=hide("1"), away="B"),
+        segment("BC", label=hide("√2"), away="A")],
+        rights=("BAC",), angles=[given("ABC", hide("45°"), tone="green")])
+
+
 @picture("angles.connected")
 def isosceles_height(hide):
     points = {"A": (-3.6, 0.0), "B": (3.6, 0.0), "C": (0.0, 6.0),
@@ -841,7 +754,7 @@ def radii_first(hide):
         {"A": 215, "B": 325}, "OA OB AB", "AB", centre=True, equal="OA OB",
         angles=[given("OAB", "x", tone="green"),
                 wanted("OBA", hide("x"), tone="green"),
-                wanted("AOB", hide("180° − 2x"), tone="peach")])
+                given("AOB", "y", tone="peach")])
 
 
 @picture("circle.tangents")
@@ -888,3 +801,581 @@ def alternate_other(hide):
     return tangents.inscribed(
         56, 125, "UT AB AC BC", (0, False), given("UAC", "y", tone="peach"),
         wanted("ABC", hide("y"), tone="peach"))
+
+
+# ---- Number, again ---------------------------------------------------
+
+def part_of(top, bottom):
+    return {"numerator": top, "denominator": bottom}
+
+
+@picture("fractions.full")
+def third_and_quarter(hide):
+    return {"shape": "additive_bars", "operation": "+",
+            "terms": [part_of(4, 12), part_of(3, 12)]}
+
+
+@picture("fractions.full")
+def fraction_of_fraction(hide):
+    """Three columns out of four, and two rows out of three."""
+    return {"shape": "grid", "parts": 12, "shaded": [0, 1, 2, 4, 5, 6],
+            "rows": 3, "rotation": 0}
+
+
+@picture("standard_form.full")
+def ten_powers(hide):
+    rows = [(3, "1000"), (2, "100"), (1, "10"), (0, "1"), (-1, "0.1"),
+            (-2, "0.01"), (-3, "0.001")]
+    return {"kind": "standard_form", "study": "powers", "rows": [
+        [n, None if hide.recall and n < 1 else text] for n, text in rows]}
+
+
+def percent_bar(name, extra, note, total=""):
+    return {"name": name, "amount": 100.0, "text": "100%",
+            "extra": float(extra), "extra_text": note, "total": total}
+
+
+@picture("percentages.full")
+def up_and_down(hide):
+    return {"kind": "percentages", "study": "bars", "rows": [
+        percent_bar("Up", 15, "+15%", hide("115%")),
+        percent_bar("Down", -15, "−15%")]}
+
+
+@picture("ratio.full")
+def share_known(hide):
+    return ratio_groups((2, "£24"), (3, "?"))
+
+
+@picture("ratio.full")
+def difference_known(hide):
+    return ratio_groups((2, ""), (3, "£12 more"))
+
+
+def ratio_groups(*rows, **more):
+    return dict({"shape": "piles", "arrangement": "line", "per_pile": None,
+                 "groups": [{"name": "", "colour": colour, "piles": piles,
+                             "value": value}
+                            for colour, (piles, value) in zip(
+                                ("green", "orange"), rows)]}, **more)
+
+
+@picture("averages.full")
+def shared_out(hide):
+    return {"kind": "averages_towers", "study": "F1", "values": [5] * 7}
+
+
+@picture("averages.full")
+def class_towers(hide):
+    return {"kind": "averages_towers", "study": "J2",
+            "classes": [[0, 10, 2], [10, 20, 3], [20, 30, 2]]}
+
+
+@picture("averages.full")
+def repeated_towers(hide):
+    return {"kind": "averages_towers", "study": "I2",
+            "values": [2, 2, 2, 3, 3, 5, 5, 5]}
+
+
+# ---- Inequalities and sequences --------------------------------------
+
+def ends(*parts):
+    """(low, included?, high, included?) for each part. None has no end."""
+    return {"kind": "inequalities", "study": "lines", "low": -4, "high": 4,
+            "lines": [{"name": "", "parts": [
+                {"from": low, "from_in": low_in, "to": high, "to_in": high_in}
+                for low, low_in, high, high_in in parts]}]}
+
+
+@picture("inequalities.full")
+def open_end(hide):
+    return ends((None, False, 2.0, False))
+
+
+@picture("inequalities.full")
+def closed_end(hide):
+    return ends((-1.0, True, None, False))
+
+
+@picture("inequalities.full")
+def both_ends(hide):
+    return ends((-2.0, False, 3.0, True))
+
+
+@picture("inequalities.full")
+def two_rays(hide):
+    return ends((None, False, -2.0, False), (3.0, False, None, False))
+
+
+@picture("inequalities.full")
+def swapped_over(hide):
+    return {"kind": "inequalities", "study": "reflect", "pair": [2, 5],
+            "by": -1}
+
+
+@picture("inequalities.full")
+def shaded_side(hide):
+    return {"kind": "inequalities", "study": "grid",
+            "bounds": [["y", 2, 1, True]], "points": [],
+            "shade": [[-3.0, -5.0], [5.0, -5.0], [5.0, 5.0], [2.0, 5.0]]}
+
+
+@picture("inequalities.full")
+def sign_curve(hide):
+    return {"kind": "inequalities", "study": "curve", "rule": [1, -1, -6],
+            "roots": [-2, 3]}
+
+
+@picture("sequences.full")
+def growing_tiles(hide):
+    return {"kind": "sequences", "study": "tiles", "height": 3, "fixed": 1,
+            "pictures": [1, 2, 3]}
+
+
+# ---- Straight lines and quadratics, again -----------------------------
+
+def line_grid(lines=(), points=(), low=-1, high=5, **more):
+    """lines are (gradient, intercept). points are (x, y, name)."""
+    return dict({
+        "kind": "coordinate_grid", "scene": "plot", "x_range": [low, high],
+        "y_range": [low, high], "triangles": [], "verticals": [],
+        "lines": [{"m": str(m), "c": str(c)} for m, c in lines],
+        "points": [list(p) for p in points]}, **more)
+
+
+@picture("straight_lines.full")
+def three_slopes(hide):
+    return {"kind": "coordinate_grid", "scene": "sketches", "cases": [
+        {"label": "A", "m": 1, "c": 1}, {"label": "B", "m": -1, "c": 1},
+        {"label": "C", "m": 1, "c": -1}]}
+
+
+def small_graph(rule, points=(), view=(-1, 5, -2, 5)):
+    return graph(rule, view, points)
+
+
+@picture("quadratics.graphs")
+def meets_twice(hide):
+    return small_graph((1, -4, 3), ((1, 0), (3, 0)))
+
+
+@picture("quadratics.graphs")
+def touches_once(hide):
+    return small_graph((1, -4, 4), ((2, 0),))
+
+
+@picture("quadratics.graphs")
+def never_meets(hide):
+    return small_graph((1, -4, 5.5))
+
+
+@picture("quadratics.graphs")
+def full_graph(hide):
+    return graph((1, -4, 3), (-1, 5, -2, 6),
+                 ((0, 3), (1, 0), (3, 0), (2, -1)),
+                 [((2, -1), hide("(2, -1)"), "right_low")], axis=2)
+
+
+@picture("quadratics.graphs")
+def across_at_three(hide):
+    row = graph((1, -4, 3), (-1, 5, -2, 6), ((0, 3), (4, 3)))
+    row["plot"]["lines"] = [[0, 3]]
+    return row
+
+
+@picture("quadratics.square")
+def lowest_point(hide):
+    return graph((1, 6, 2), (-7, 1, -8, 3), ((-3, -7),),
+                 [((-3, -7), hide("(-3, -7)"), "right_low")])
+
+
+@picture("quadratics.connected")
+def line_meets_curve(hide):
+    row = graph((1, 0, 0), (-3, 3, -1, 7), ((2, 4), (-1, 1)))
+    row["plot"]["lines"] = [[1, 2]]
+    return row
+
+
+@picture("quadratics.connected")
+def line_meets_circle(hide):
+    return {"kind": "circle_graph", "radius": 5, "lines": [[0, 3]],
+            "points": [[4, 3], [-4, 3]]}
+
+
+@picture("quadratics.connected")
+def photo_border(hide):
+    return {"kind": "border", "width": 10, "height": 6}
+
+
+@picture("quadratics.solving")
+def lost_solution(hide):
+    return {"kind": "lost_root", "multiple": 9}
+
+
+# ---- Angles, bearings and polygons, again -----------------------------
+
+def opened(degrees, label=""):
+    return {"kind": "angle_rays", "rays": [0, degrees], "arcs": [
+        {"start": 0, "sweep": degrees, "accent": True, "label": label}]}
+
+
+@picture("angles.foundations")
+def acute_angle(hide):
+    return opened(48)
+
+
+@picture("angles.connected")
+def right_angle(hide):
+    return figure({"O": CENTRE, "A": arm(CENTRE, 0), "B": arm(CENTRE, 90)},
+                  ["OA", "OB"], rights=("AOB",))
+
+
+@picture("angles.foundations")
+def obtuse_angle(hide):
+    return opened(128)
+
+
+@picture("angles.foundations")
+def reflex_angle(hide):
+    return opened(235)
+
+
+@picture("angles.connected")
+def right_corners(hide):
+    points = {"A": (0.0, 0.0), "B": (7.5, 0.0), "C": (0.0, 5.2)}
+    return figure(points, ["AB", "BC", "CA"], rights=("BAC",), angles=[
+        given("ABC", "a", tone="green"), given("BCA", "b", tone="peach")])
+
+
+@picture("angles.polygons")
+def three_hexagons(hide):
+    return {"kind": "polygon_fit", "polygons": [6, 6, 6]}
+
+
+def facing(bearing, label, turn=True):
+    row = {"kind": "bearing_map", "places": [A, place("B", bearing)],
+           "legs": [{"from": "A", "to": "B"}], "norths": [{"at": "A"}]}
+    if turn:
+        row["turns"] = [{"at": "A", "to": "B", "label": label}]
+    return row
+
+
+@picture("bearings.full")
+def from_north(hide):
+    return facing(125, "", turn=False)
+
+
+@picture("bearings.full")
+def small_bearing(hide):
+    return facing(65, hide("065°"))
+
+
+@picture("bearings.full")
+def large_bearing(hide):
+    return facing(250, "250°")
+
+
+@picture("perimeter.linear")
+def rounded_end(hide):
+    return {"kind": "curved_boundary", "shape": "single_cap", "unit": "",
+            "labels": {"straight_length": "l", "radius": "r"}}
+
+
+@picture("perimeter.linear")
+def sector_edge(hide):
+    return curved("sector", angle=110)
+
+
+@picture("angles.connected")
+def trig_height(hide):
+    points = {"A": (0.0, 0.0), "B": (8.0, 0.0), "C": (3.0, 5.0),
+              "M": (3.0, 0.0)}
+    edges = ["AB", "AC", "CB"]
+    if not hide.recall:
+        edges.append(segment("CM", role="construction", label="h", away="A"))
+    return figure(points, edges, rights=() if hide.recall else ("CMB",),
+                  angles=[given("BAC", "θ", tone="peach")])
+
+
+# ---- Transformations, again --------------------------------------------
+
+def moved(start, end, limit=4, **more):
+    return moves.grid(limit, shapes=[
+        moves.shape(start), moves.shape(end, "image")], **more)
+
+
+@picture("transformation.moves")
+def slide_over(hide):
+    start = moves.points((-3, 1), (-1, 1), (-3, 3))
+    end = moves.slide(start, moves.point(4, -3))
+    return moved(start, end, arrows=[moves.arrow(start[0], end[0], "middle")])
+
+
+@picture("transformation.moves")
+def fold_simple(hide):
+    start, line = moves.points((1, 1), (4, 1), (1, 3)), ("x", 0)
+    end = moves.flip(start, line)
+    return moved(start, end, mirrors=[moves.mirror(line, name=False)],
+                 links=[moves.link(p, q) for p, q in zip(start, end)])
+
+
+def folded(line, start):
+    start = moves.points(*start)
+    return moved(start, moves.flip(start, line),
+                 mirrors=[moves.mirror(line, name=False)])
+
+
+@picture("transformation.moves")
+def mirror_upright(hide):
+    return folded(("x", 1), ((2, 0), (4, 0), (2, 3)))
+
+
+@picture("transformation.moves")
+def mirror_flat(hide):
+    return folded(("y", 1), ((-3, 2), (1, 2), (-3, 4)))
+
+
+@picture("transformation.moves")
+def mirror_diagonal(hide):
+    return folded("y = x", ((-3, 1), (-1, 1), (-3, 4)))
+
+
+def turned(quarters, limit=4):
+    start, o = moves.points((1, 1), (3, 1), (1, 2)), moves.point(0, 0)
+    end = moves.spin(start, o, quarters)
+    return moved(start, end, limit, pins=[moves.pin(o)],
+                 turns=[moves.arc(o, start[1], quarters)],
+                 links=[moves.link(o, start[1]), moves.link(o, end[1])])
+
+
+@picture("transformation.turn")
+def turn_anticlockwise(hide):
+    return turned(1)
+
+
+@picture("transformation.turn")
+def turn_clockwise(hide):
+    return turned(3)
+
+
+@picture("transformation.turn")
+def turn_half(hide):
+    return turned(2)
+
+
+@picture("transformation.turn")
+def centre_halfway(hide):
+    start, o = moves.points((1, 1), (3, 1), (1, 3)), moves.point(0, 0)
+    end = moves.spin(start, o, 2)
+    return moved(start, end, pins=[] if hide.recall else [moves.pin(o, "")],
+                 links=[moves.link(p, q) for p, q in zip(start, end)])
+
+
+@picture("transformation.turn")
+def centre_bisectors(hide):
+    start, o = moves.points((1, 1), (4, 1), (1, 3)), moves.point(0, 0)
+    end = moves.spin(start, o, 1)
+    return moved(start, end, pins=[] if hide.recall else [moves.pin(o, "")],
+                 rules=[moves.rule(start[k], end[k]) for k in (1, 2)],
+                 links=[moves.link(start[k], end[k]) for k in (1, 2)])
+
+
+def grown(k, box, start=((2, 1), (4, 1), (2, 2)), hidden=False):
+    start, o = moves.points(*start), moves.point(0, 0)
+    end = moves.grow(start, o, k)
+    rays = [moves.link(p if abs(k) < 1 else o, o if abs(k) < 1 else q)
+            for p, q in zip(start, end)]
+    if k < 0:
+        rays = [moves.link(p, q) for p, q in zip(start, end)]
+    return moved(start, end, list(box),
+                 pins=[] if hidden else [moves.pin(o)], links=rays)
+
+
+@picture("transformation.scale")
+def made_smaller(hide):
+    return grown(moves.F(1, 2), (-1, 9, -1, 5),
+                 ((4, 2), (8, 2), (4, 4)))
+
+
+@picture("transformation.scale")
+def made_larger(hide):
+    return grown(2, (-1, 9, -1, 5))
+
+
+@picture("transformation.scale")
+def other_side(hide):
+    return grown(-1, (-5, 5, -3, 3))
+
+
+@picture("transformation.scale")
+def rays_back(hide):
+    return grown(2, (-1, 9, -1, 5), hidden=hide.recall)
+
+
+@picture("transformation.combine")
+def crossed_mirrors(hide):
+    start = moves.points((1, 1), (3, 1), (1, 2))
+    half = moves.flip(start, ("x", 0))
+    end = moves.flip(half, ("y", 0))
+    return moves.grid(4, shapes=[
+        moves.shape(half, "middle"), moves.shape(start),
+        moves.shape(end, "image")],
+        mirrors=[moves.mirror(("x", 0), name=False),
+                 moves.mirror(("y", 0), name=False)])
+
+
+@picture("transformation.combine")
+def two_slides(hide):
+    a = moves.point(-3, -2)
+    b = moves.add(a, moves.point(1, 4))
+    c = moves.add(b, moves.point(5, -1))
+    return moves.grid(4, dots=[moves.dot(a), moves.dot(c, "", "image")],
+                      arrows=[moves.arrow(a, b), moves.arrow(b, c),
+                              moves.arrow(a, c, "image")])
+
+
+def on_ab(part, hide):
+    p = routes.along(routes.A, routes.B, part)
+    return routes.triangle(routes.TRIANGLES[0], "ab", {"P": p},
+                           split=("OP",))
+
+
+@picture("vector.full")
+def halfway_point(hide):
+    return on_ab(moves.F(1, 2), hide)
+
+
+@picture("vector.full")
+def shared_point(hide):
+    return on_ab(moves.F(3, 4), hide)
+
+
+# ---- Statistics, again -------------------------------------------------
+
+@picture("statistics.box")
+def one_box(hide):
+    return stats.boxes(stats.scale("Time (minutes)", 24, 4, 1),
+                       ("", (1, 6, 10, 15, 23), "a"))
+
+
+@picture("statistics.cumulative")
+def three_quartiles(hide):
+    line = dict(stats.points(zip((0, 4, 8, 16, 24), (0, 4, 16, 32, 40))),
+                mark="cross")
+    return stats.chart(
+        stats.scale("Time (minutes)", 24, 4),
+        stats.scale("Cumulative frequency", 40, 10), lines=[line],
+        guides=() if hide.recall else [(6, 10), (10, 20), (15, 30)], tall=165)
+
+
+def cloud(marks, line=None):
+    lines = [stats.points(marks, join=False)]
+    if line:
+        lines.append(line)
+    return stats.chart(stats.scale("", 10, 5, numbers=False),
+                       stats.scale("", 10, 5, numbers=False), lines=lines,
+                       tall=96)
+
+
+@picture("statistics.scatter")
+def goes_up(hide):
+    return cloud(((1, 2), (2, 2.5), (3, 4), (4, 4), (5, 6), (6, 6), (7, 8),
+                  (8, 7.5), (9, 9)))
+
+
+@picture("statistics.scatter")
+def goes_down(hide):
+    return cloud(((1, 9), (2, 8), (3, 8), (4, 6), (5, 6), (6, 4.5), (7, 4),
+                  (8, 2.5), (9, 2)))
+
+
+@picture("statistics.scatter")
+def goes_nowhere(hide):
+    return cloud(((1, 5), (2, 8), (3, 2), (4, 6), (5, 9), (5.5, 3), (7, 7),
+                  (8, 2), (9, 6)))
+
+
+@picture("statistics.scatter")
+def read_line(hide):
+    marks = ((1, 13), (2, 13), (3, 17), (4, 17), (5, 21), (6, 21), (7, 25),
+             (8, 25))
+    return stats.chart(
+        stats.scale("Hours", 10, 2), stats.scale("Mark", 30, 10),
+        lines=[stats.points(marks, join=False), stats.fit(2, 10, 0, 10, 30)],
+        guides=() if hide.recall else [(4.5, 19)], tall=165)
+
+
+def two_bars(title, low, high, step):
+    axis = stats.scale(title, high, step, low=low)
+    bars = [[i, 0, 1, float(low), float(v), "a"]
+            for i, v in enumerate((96, 100))]
+    return stats.chart(stats.categories(("Mon", "Tue"), ""), axis, bars,
+                       tall=92)
+
+
+@picture("statistics.displays")
+def axis_from_zero(hide):
+    return two_bars("", 0, 120, 40)
+
+
+@picture("statistics.displays")
+def axis_cut_short(hide):
+    return two_bars("", 95, 101, 2)
+
+
+@picture("statistics.tables")
+def leaves(hide):
+    return stats.stem([1, 2, 3], [[2, 5, 8], [0, 3, 3, 7], [1, 4]],
+                      ["1 | 2 means 12"])
+
+
+@picture("statistics.tables")
+def one_polygon(hide):
+    return stats.chart(
+        stats.scale("Mass (grams)", 40, 10), stats.scale("Frequency", 10, 5),
+        lines=() if hide.recall else [
+            stats.points(zip((5, 15, 25, 35), (3, 8, 6, 3)))], tall=92)
+
+
+@picture("statistics.tables")
+def sport_table(hide):
+    return stats.table([["", "Swim", "Run", "Total"],
+                        ["Junior", 7, 5, 12], ["Senior", 8, 10, 18],
+                        ["Total", 15, 15, 30]])
+
+
+@picture("statistics.histogram")
+def part_of_bar(hide):
+    return stats.histogram(
+        (0, 4, 8, 16, 24), (1, 3, 2, 1),
+        stats.scale("Time (minutes)", 24, 4),
+        stats.scale("Frequency density", 4, 1),
+        shade=() if hide.recall else ((8, 10, 2),), tall=165)
+
+
+@picture("probability.foundations")
+def same_share(hide):
+    return chance("samples", tenths=7)
+
+
+@picture("expanding.full")
+def area_model_numbers(hide):
+    return {"shape": "area_partition", "height": hide("4x"),
+            "widths": ["2x", "3"], "areas": ["8x²", "12x"]}
+
+
+@picture("straight_lines.full")
+def flat_upright(hide):
+    return line_grid([(0, 3)], verticals=[{"x": "3"}])
+
+
+@picture("quadratics.square")
+def highest_point(hide):
+    return graph((-1, 2, 4), (-3, 5, -4, 6), ((1, 5),),
+                 [((1, 5), hide("(1, 5)"), "right_low")])
+
+
+@picture("quadratics.connected")
+def room_area(hide):
+    return {"kind": "rectangle_area", "labels": {"width": "x + 5",
+                                                 "height": "x"}}

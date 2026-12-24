@@ -154,6 +154,7 @@ PUBLISHED = {
     ("pythagoras.full", 1): Progression(19, 28, higher_early=(14,),
                                         higher_questions=((18, 4),)),
     ("trigonometry.right", 1): Progression(31, 34),
+    ("trigonometry.exact", 1): Progression(18, 25, challenge_stages=1),
     ("transformation.moves", 1): Progression(24, 24),
     ("transformation.turn", 1): Progression(24, 24),
     ("transformation.scale", 1): Progression(18, 28),

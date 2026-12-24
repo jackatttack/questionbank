@@ -94,7 +94,10 @@ class WorksheetDesk:
             self.put_away()
             self.open_ladder()
         elif command in ("facts", "recall"):
-            self.app.facts_desk.make([self.row], command == "recall")
+            self.app.facts_desk.show = command
+            self.app.facts_desk.read(self.row, "menu")
+        elif command == "facts-share":
+            self.app.facts_desk.make([self.row], False, share=True)
         elif command == "part":
             self.part = value
             self.draw()

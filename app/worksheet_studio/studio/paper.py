@@ -236,6 +236,11 @@ EDITIONS[("transformation.combine", 1)] = {
     "practice": tuple(range(16)),
     "answers": tuple(range(0, 16, 3)),
 }
+EDITIONS[("trigonometry.exact", 1)] = {
+    "renderer": "exact_trig_paper",
+    "practice": tuple(range(25)),
+    "answers": tuple(range(0, 25, 3)),
+}
 EDITIONS[("vector.full", 1)] = {
     "renderer": "vector_paper",
     "practice": tuple(range(32)),

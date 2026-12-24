@@ -632,6 +632,19 @@ def trigonometry():
     )
 
 
+def exact_values():
+    """Half an equilateral triangle, with its three exact sides."""
+    return (
+        path("M44 84H136L90 6Z", PINE, 1.6, "none")
+        + path("M44 84H90V6Z", PINE, 2, MINT)
+        + path("M80 84V74H90", PINE, 1.4)
+        + line(90, 84, 90, 6, CLAY, 2.2)
+        + text(56, 42, "2", 15, PINE)
+        + text(106, 58, "√3", 16, CLAY)
+        + text(67, 97, "1", 15, PINE)
+    )
+
+
 # ---- Statistics --------------------------------------------------------
 
 def averages():
@@ -795,6 +808,7 @@ ARTWORK = {
     "vector.full": arrows,
     "angles.triangles": triangles,
     "trigonometry.right": trigonometry,
+    "trigonometry.exact": exact_values,
     "averages.full": averages,
     "probability.foundations": probability,
 }
