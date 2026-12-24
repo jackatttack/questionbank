@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Worksheet Studio</title>
+<style>
+:root{--green:#174e42;--rust:#a4492e;--muted:#536b63;--edge:#d5ded4}
+*{box-sizing:border-box}
+body{margin:0;background:#fffef8;color:#20332e;font:16px/1.42 -apple-system,sans-serif}
+main{max-width:920px;margin:auto;padding:22px 17px 70px}
+h1,h2{font:normal 32px/1.1 Georgia,serif;color:var(--green);margin:12px 0}
+h2{font-size:23px;margin-top:24px}
+small,.sub{color:var(--muted);font-size:13px}
+.label{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--rust)}
+button,select,input{color:var(--green);font:inherit;border:1px solid var(--edge);border-radius:10px;padding:10px;background:#fffef9;min-height:44px}
+input{width:100%;margin:16px 0 9px}
+button{font-weight:600;font-size:14px;cursor:pointer}
+button:active{opacity:.6}
+.action{background:var(--green);color:white;border-color:var(--green)}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.row>*{flex:auto}
+select{font-size:14px;max-width:100%}
+.panel{background:#eaf2e9;border-radius:14px;padding:16px;margin:15px 0}
+.panel h2{margin:5px 0 12px}
+.topic{display:flex;text-align:left;align-items:center;width:100%;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:15px 1px;gap:12px;font-size:16px}
+.topic span:first-child{flex:1}
+.topic small{display:block;font-weight:400;margin-top:4px}
+.tag{color:var(--rust);font-size:12px}
+details{border-bottom:1px solid var(--edge);padding:13px 0}
+summary{color:var(--green);font-weight:550;cursor:pointer}
+summary small{display:block;margin:5px 0 0 16px}
+p{margin:9px 0}
+code{font-size:12px;overflow-wrap:anywhere}
+#info{position:sticky;top:0;background:#fffef8;color:var(--rust);z-index:5}
+#info:not(:empty){padding:12px 0}
+@media(min-width:700px){.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}}
+</style>
+<main>
+<div class="label">QUESTIONBANK &nbsp; / &nbsp; GCSE</div>
+<h1>Worksheet Studio</h1>
+<div id="stats" class="sub"></div><div id="info" role="status"></div>
+<div id="home">
+<div id="set"></div>
+<details id="archive"><summary>Saved worksheets</summary><div id="saved"></div></details>
+<h2>Browse the bank</h2>
+<input id="search" type="search" placeholder="Search topics, skills, forms or codes">
+<div class="row">
+<select id="tier"><option value="">Both tiers</option><option value="foundation">Foundation</option><option value="higher">Higher</option><option value="exclusive">Higher only</option></select>
+<select id="grade"><option value="">All grades</option></select>
+<select id="calc"><option value="">All papers</option><option value="calculator">Calculator</option><option value="non_calculator">Non-calculator</option></select>
+</div>
+<p id="hits" class="sub"></p><div id="topics"></div>
+</div>
+<div id="detail" hidden></div>
+</main>
+<script>
+const data=__BANK__, $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let saved=__SAVED__,offset=0,active=-1;
+const total=data.reduce((n,t)=>n+t.forms.length,0);
+const plans=data.filter(t=>t.plans.length);
+$('stats').textContent=data.length+' topics · '+total+' forms · '+plans.length+' topic with a trial sheet';
+for(let n=1;n<=9;n++)$('grade').add(new Option('Grade '+n,n));
+function send(action,arg=''){
+ $('info').textContent='Opening…';
+ location.href='studio://'+action+'/'+arg;
+}
+function ready(msg){$('info').textContent=msg}
+function refresh(rows){
+ saved=rows;
+ $('saved').innerHTML=rows.map((s,i)=>'<button class="topic" onclick="send(\'open\','+i+')">'+esc(s.topic)+' · Set '+(s.seed||'A')+'</button>').join('')||'<p>Make your first set below.</p>';
+ $('set').innerHTML='<div class="panel"><div class="label">TEACHING TRIAL &nbsp; / &nbsp; 40 QUESTIONS</div><h2>Expanding brackets</h2><div class="row"><button class="action" onclick="send(\'reference\')">Set A</button><button onclick="send(\'sample\')">Set 17</button><button onclick="send(\'fresh\')">Fresh set</button><button onclick="show('+data.indexOf(plans[0])+')">Ladder</button></div></div>';
+}
+function matches(t,f){
+ const tier=$('tier').value,g=+$('grade').value,c=$('calc').value;
+ if(tier==='exclusive'?f.tiers.includes('foundation'):tier&&!f.tiers.includes(tier))return false;
+ if(g&&(g<f.grades[0]||g>f.grades[1]))return false;
+ if(c&&f.calculator!=='either'&&f.calculator!==c)return false;
+ return [t.area,t.title,f.id,f.title,f.skill_name,...f.specification,...f.renders,...f.models].join(' ').toLowerCase().includes($('search').value.trim().toLowerCase());
+}
+function browse(){
+ let areas={},n=0;
+ data.forEach((t,i)=>{
+ let forms=t.forms.filter(f=>matches(t,f));
+ if(!forms.length)return;
+ n+=forms.length;
+ areas[t.area]=(areas[t.area]||'')+'<button class="topic" onclick="show('+i+')"><span>'+esc(t.title)+'<small>'+forms.length+' of '+t.forms.length+' forms · '+new Set(forms.map(f=>f.skill)).size+' skills</small></span><span class="tag">'+(t.plans.length?'Trial sheet':'Planned')+' &nbsp;›</span></button>';
+ });
+ $('topics').innerHTML=Object.entries(areas).map(([k,v])=>'<h2>'+esc(k)+'</h2><div class="grid">'+v+'</div>').join('');
+ $('hits').textContent=n+' matching forms. Filters apply to browsing only.';
+}
+function back(){
+ $('detail').hidden=true;$('home').hidden=false;scrollTo(0,offset);
+}
+function show(i){
+ active=i;offset=scrollY;
+ const t=data[i],plan=t.plans[0];
+ let out='<p><button onclick="back()">‹ All topics</button> <button onclick="send(\'topic\','+i+')">Topic note</button></p><h2>'+esc(t.title)+'</h2>';
+ if(plan){
+ out+='<div class="panel"><b>Full ladder · '+plan.order.length+' questions</b><p class="sub">'+new Set(plan.order).size+' distinct forms used. The full ladder keeps its original order and ignores browse filters.</p><div class="row"><button class="action" onclick="send(\'reference\')">Set A</button><button onclick="send(\'sample\')">Set 17</button><button onclick="send(\'fresh\')">Fresh set</button></div>';
+ plan.groups.forEach((title,j)=>{out+='<details><summary>'+(4*j+1)+'–'+(4*j+4)+' &nbsp; '+esc(title)+'</summary>'+plan.order.slice(4*j,4*j+4).map((id,k)=>'<p class="sub">'+(4*j+k+1)+'. '+esc(t.forms.find(f=>f.id===id).title)+'</p>').join('')+'</details>'});
+ out+='</div>';
+ }else out+='<p class="sub">Catalogue only · No authored worksheet yet.</p>';
+ out+='<h2>Question forms</h2>';
+ t.forms.forEach((f,j)=>{
+ if(!matches(t,f))return;
+ let used=plan&&plan.order.includes(f.id);
+ out+='<details><summary>'+esc(f.title)+'<small>G'+f.grades.join('–')+' · '+(f.tiers.length===2?'Both tiers':'Higher only')+' · '+f.calculator.replace('_','-')+' · '+(used?'Trial':'Planned')+'</small></summary>';
+ for(let [k,v] of Object.entries({'Skill':f.skill_name,'Specification':f.specification.join(', '),'Marks':f.marks.join('–'),'Objectives':f.objectives.join(', '),'Render':f.renders.join(', '),'Models':f.models.join(', '),'Prerequisites':f.dependencies.join(' → ')||'None recorded','Review':f.review_state})){
+ out+='<p class="sub"><b>'+k+'</b> &nbsp; '+esc(v)+'</p>';
+ }
+ out+='<p><code>'+esc(f.id)+'</code></p><button onclick="send(\'form\',\''+i+'-'+j+'\')">Add review note</button></details>';
+ });
+ $('detail').innerHTML=out;$('home').hidden=true;$('detail').hidden=false;scrollTo(0,0);
+}
+for(let id of ['search','tier','grade','calc'])$(id).oninput=browse;
+refresh(saved);browse();
+</script></html>

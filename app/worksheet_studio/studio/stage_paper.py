@@ -1,0 +1,284 @@
+"""Shared flowing worksheet composition for illustrated teaching ladders.
+
+Role: present · Part of: worksheet_studio/rendering · Pure
+
+StagePaper receives the teaching plan, title, drawing function and
+presentation settings. It owns question cells, answer cells, stage
+headings, shared figures, working space and page flow.
+
+Topic modules retain their specialised drawings and teaching settings.
+All dimensions are in Typst points.
+"""
+
+from questionbank import ladders, progression
+
+from . import expanding_print as art
+from . import paper_style
+from . import teaching_margin
+
+
+# ---- Common composition ----------------------------------------------
+
+def shared_figure(rows):
+    """Return the stage's shared illustration, if present."""
+    for q in rows:
+        fig = q.get("figure")
+        if fig and fig.get("shared"):
+            return fig
+    return None
+
+
+def above_figure(rows):
+    """Return the figure printed across the page above a stage, if any."""
+    for q in rows:
+        fig = q.get("figure")
+        if fig and fig.get("above"):
+            return fig
+    return None
+
+
+def grid_of(cells, columns, gap):
+    return ("#grid(columns:%d,column-gutter:16pt,row-gutter:%dpt,\n%s)"
+            % (columns, gap, ",\n".join(cells)))
+
+
+def plain_steps(question):
+    """Steps represented as a sequence of visible strings."""
+    return question.get("steps", ())
+
+
+def teaching_steps(question):
+    """Steps represented as structured mathematical teaching records."""
+    return (step["value"] for step in question.get("teaching_steps", ()))
+
+
+def banner(left, right):
+    """A clear line between one part of the ladder and the next."""
+    return ('#text(9pt,fill:rust,weight:"bold")[%s #h(1fr) %s]\n'
+            "#v(7pt)#line(length:100%%,stroke:1pt+rust)\n#v(14pt)"
+            % (art.text(left), art.text(right)))
+
+
+# ---- Shared stage renderer -------------------------------------------
+
+class StagePaper:
+    """Composition settings for one illustrated teaching ladder.
+
+    Size pairs are (maximum width, maximum height).
+    Optional size functions select dimensions for specialist figures.
+    A default_lines value of None honours question layout hints.
+    predict_first names stages whose first question asks for a prediction.
+    It prints on its own page, before the questions that give the answer away.
+    own_page starts every stage of a practice set on a new page.
+    """
+
+    def __init__(self, plan, title, drawing, work_lines, *,
+                 shared_size, cell_size, card_size, key_size,
+                 narrow_width=None, default_lines=None,
+                 measure_size=None, figure_size=None,
+                 shared_figure_size=None, steps=plain_steps, prose=art.prose,
+                 key_figure_space=(5, 0), key_row_gap=12, shared_columns=2,
+                 above_size=(510, 260), predict_first=(),
+                 own_page=False):
+        self.plan = plan
+        self.title = title
+        self.drawing = drawing
+        self.line_counts = work_lines
+        self.shared_size = shared_size
+        self.cell_size = cell_size
+        self.card_size = card_size
+        self.key_size = key_size
+        self.narrow_width = narrow_width
+        self.default_lines = default_lines
+        self.measure_size = measure_size
+        self.figure_size = figure_size
+        self.shared_figure_size = shared_figure_size
+        self.steps = steps
+        self.prose = prose
+        self.key_figure_space = key_figure_space  # points above, below
+        self.key_row_gap = key_row_gap
+        self.shared_columns = shared_columns
+        self.above_size = above_size
+        self.predict_first = predict_first
+        self.own_page = own_page
+
+    def work_lines(self, original):
+        code = original["form"].rsplit(".", 1)[-1]
+        default = self.default_lines
+        if default is None:
+            default = original.get("layout", {}).get("working_lines", 3)
+        return self.line_counts.get(
+            original["form"], self.line_counts.get(code, default))
+
+    def size_for_cell(self, fig, cards, narrow):
+        if self.figure_size:
+            return self.figure_size(fig, cards)
+        if cards:
+            return self.card_size
+        if fig.get("measure") and self.measure_size:
+            return self.measure_size
+        if narrow and self.narrow_width is not None:
+            return self.narrow_width, self.cell_size[1]
+        return self.cell_size
+
+    def practice_cell(self, q, original, number, cards, narrow=False):
+        parts = [
+            "[#block(width:100%,breakable:false)[",
+            '#text(11pt,fill:rust,weight:"bold")[Q%d]' % number,
+            "#v(5pt)",
+        ]
+        for i, value in enumerate(q["prompt"]):
+            if i:
+                parts.append("#v(4pt)")
+            parts.append(self.prose(value, 11.5))
+
+        fig = q.get("figure")
+        if fig and (cards or not (fig.get("shared") or fig.get("above"))):
+            size = self.size_for_cell(fig, cards, narrow)
+            parts.extend(["#v(7pt)", self.drawing(fig, *size)])
+
+        if not cards:
+            parts.extend(["#v(6pt)", "#work(%d)" % self.work_lines(original)])
+        parts.append("]]")
+        return "\n".join(parts)
+
+    def key_cell(self, q, number):
+        parts = [
+            "[#block(width:100%,breakable:false)[",
+            '#text(10pt,fill:rust,weight:"bold")[Q%d]' % number,
+            "#v(4pt)",
+            "#text(fill:forest)[%s]" % self.prose(q["result"], 11.5),
+        ]
+        worked = q.get("explanation_figure")
+        if worked:
+            above, below = self.key_figure_space
+            parts.extend(["#v(%dpt)" % above,
+                          self.drawing(worked, *self.key_size)])
+            if below:
+                parts.append("#v(%dpt)" % below)
+        for value in self.steps(q):
+            parts.extend(["#v(2.5pt)", self.prose(value, 9.5)])
+        parts.append("]]")
+        return "\n".join(parts)
+
+    def stage_heading(self, group, stage, estimate, key, cards):
+        if cards:
+            return [
+                '#text(12pt,fill:forest,weight:"bold")[%s]' % art.text(group["title"]),
+                "#v(6pt)",
+                "#text(10pt)[%s]" % art.text(self.plan.instruction(stage)),
+                "#v(12pt)",
+            ]
+
+        head = [
+            teaching_margin.marker(stage, estimate)
+            + '#text(15pt,fill:forest,weight:"bold")[%s]' % art.text(group["title"]),
+            "#v(6pt)",
+            "#line(length:100%,stroke:0.6pt+pale)",
+            "#v(8pt)",
+        ]
+        if not key:
+            head.extend([self.prose(self.plan.instruction(stage), 11), "#v(12pt)"])
+        return head
+
+    def banners(self, sheet):
+        """Lines printed before a stage: where Higher and the optional
+        challenge begin. Keys are stage numbers."""
+        found = {}
+        boundary = progression.transition(sheet)
+        if boundary:
+            found[boundary["foundation_stages"] + 1] = banner(
+                "FOUNDATION COMPLETE   /   Q%d"
+                % boundary["foundation_questions"], "HIGHER")
+        challenge = progression.challenge(sheet)
+        if challenge:
+            found[challenge["index"] + 1] = banner(
+                "MAIN TEACHING COMPLETE   /   Q%d" % challenge["questions"],
+                "OPTIONAL CHALLENGE")
+        return found
+
+    def shared_body(self, cells, figure):
+        size = (self.shared_figure_size(figure)
+                if self.shared_figure_size else self.shared_size)
+        return ("#grid(columns:(1fr, auto),column-gutter:18pt,align:top,\n"
+                "[%s],\n[%s])"
+                % (grid_of(cells, self.shared_columns, 14),
+                   self.drawing(figure, *size)))
+
+    def source(self, sheet, style, key=False, cards=False, grades=True,
+               stages=None):
+        if sheet["ladder"] != self.plan.KEY:
+            raise ValueError("Expected " + self.title)
+        if key and cards:
+            raise ValueError("Choose answers or preview cards")
+
+        visible = sheet if key else ladders.student(sheet)
+        groups = visible["sections"]
+        first, last = stages or (1, len(groups))
+        if not 1 <= first <= last <= len(groups):
+            raise ValueError("Stage range outside the ladder")
+
+        estimates = (teaching_margin.estimates(sheet)
+                     if grades and not cards and not key else None)
+
+        marks = self.banners(sheet) if not cards and not key else {}
+
+        parts = [style, paper_style.page_style(cards, self.title)]
+        if not cards:
+            parts.append(paper_style.heading(
+                sheet["seed"], key, grades, self.title))
+
+        for stage in range(first, last + 1):
+            group = groups[stage - 1]
+            rows = group["questions"]
+            originals = sheet["sections"][stage - 1]["questions"]
+            if stage in marks:
+                if stage != first:
+                    parts.append("#pagebreak()")
+                parts.append(marks[stage])
+            elif stage != first:
+                fresh = cards or self.own_page and not key
+                parts.append("#pagebreak()" if fresh else "#v(18pt)")
+
+            estimate = estimates[stage - 1] if estimates else None
+            head = self.stage_heading(group, stage, estimate, key, cards)
+            shared = shared_figure(rows) if not cards and not key else None
+            above = above_figure(rows) if not cards and not key else None
+            if above:
+                head.extend([self.drawing(above, *self.above_size), "#v(14pt)"])
+
+            cells = []
+            for i, q in enumerate(rows):
+                number = (stage - 1) * 4 + i + 1
+                if key:
+                    cells.append(self.key_cell(q, number))
+                else:
+                    cells.append(self.practice_cell(
+                        q, originals[i], number, cards, narrow=bool(shared)))
+
+            if shared:
+                body = self.shared_body(cells, shared)
+                parts.append("#block(breakable:false)[\n%s\n%s\n]"
+                             % ("\n".join(head), body))
+                continue
+
+            if stage in self.predict_first and not (cards or key):
+                again = ["#v(16pt)"]
+                if above:
+                    again = [self.drawing(above, *self.above_size),
+                             "#v(14pt)"]
+                parts.append("#block(breakable:false)[\n%s\n%s\n]"
+                             % ("\n".join(head), grid_of(cells[:1], 1, 16)))
+                parts.append("#pagebreak()")
+                parts.extend(again + [grid_of(cells[1:], 2, 16)])
+                continue
+
+            columns = 1 if cards else 2
+            gap = 15 if cards else self.key_row_gap if key else 16
+            first_row, rest = cells[:columns], cells[columns:]
+            parts.append("#block(breakable:false)[\n%s\n%s\n]"
+                         % ("\n".join(head), grid_of(first_row, columns, gap)))
+            if rest:
+                parts.extend(["#v(%dpt)" % gap, grid_of(rest, columns, gap)])
+
+        return "\n".join(parts)

@@ -1,0 +1,207 @@
+"""QuestionBank owns teaching sequences and their exact snapshots.
+
+Role: plan, check · Part of: questionbank/ladders · Pure
+"""
+
+import hashlib
+import json
+from . import linear_ladder, connections
+from . import perimeter_full, factorising_v3
+from . import fraction_ladder, ratio_ladder
+from . import expanding_v2
+from . import simplifying_v2, substitution_v2, algebraic_fractions_v2
+from . import formulae_v2, surds_v2
+from . import trig_right, straight_lines_v2
+from . import indices
+from . import bearings
+from . import pythagoras
+from . import angles_foundations
+from . import angles_parallel
+from . import angles_triangles
+from . import angles_polygons
+from . import angles_connected
+from . import averages
+from . import factors
+from . import quadratics_factorising
+from . import quadratics_solving
+from . import quadratics_graphs
+from . import quadratics_formula
+from . import quadratics_square
+from . import quadratics_connected
+from . import simultaneous_linear
+from . import circle_theorems
+from . import circle_tangents
+from . import circle_connected
+from . import probability_foundations
+from . import standard_form
+from . import percentages
+from . import sequences
+from . import inequalities
+from . import displays
+from . import tables
+from . import pie
+from . import sampling
+from . import scatter
+from . import histogram
+from . import cumulative
+from . import box
+from . import similarity
+from . import moves
+from . import turn
+from . import scale
+from . import combine
+from . import vectors
+from .catalogue import REASONING, CONNECTED
+
+LADDERS = {
+    "expanding.full": expanding_v2,
+    "factorising.full": factorising_v3,
+    "linear.full": linear_ladder,
+    perimeter_full.KEY: perimeter_full,
+    fraction_ladder.KEY: fraction_ladder,
+    ratio_ladder.KEY: ratio_ladder,
+    simplifying_v2.KEY: simplifying_v2,
+    substitution_v2.KEY: substitution_v2,
+    formulae_v2.KEY: formulae_v2,
+    algebraic_fractions_v2.KEY: algebraic_fractions_v2,
+    surds_v2.KEY: surds_v2,
+    trig_right.KEY: trig_right,
+    straight_lines_v2.KEY: straight_lines_v2,
+    indices.KEY: indices,
+    bearings.KEY: bearings,
+    pythagoras.KEY: pythagoras,
+    angles_foundations.KEY: angles_foundations,
+    angles_parallel.KEY: angles_parallel,
+    angles_triangles.KEY: angles_triangles,
+    angles_polygons.KEY: angles_polygons,
+    angles_connected.KEY: angles_connected,
+    averages.KEY: averages,
+    factors.KEY: factors,
+    quadratics_factorising.KEY: quadratics_factorising,
+    quadratics_solving.KEY: quadratics_solving,
+    quadratics_graphs.KEY: quadratics_graphs,
+    quadratics_formula.KEY: quadratics_formula,
+    quadratics_square.KEY: quadratics_square,
+    quadratics_connected.KEY: quadratics_connected,
+    simultaneous_linear.KEY: simultaneous_linear,
+    circle_theorems.KEY: circle_theorems,
+    circle_tangents.KEY: circle_tangents,
+    circle_connected.KEY: circle_connected,
+    probability_foundations.KEY: probability_foundations,
+    standard_form.KEY: standard_form,
+    percentages.KEY: percentages,
+    sequences.KEY: sequences,
+    inequalities.KEY: inequalities,
+    displays.KEY: displays,
+    tables.KEY: tables,
+    pie.KEY: pie,
+    sampling.KEY: sampling,
+    scatter.KEY: scatter,
+    histogram.KEY: histogram,
+    cumulative.KEY: cumulative,
+    box.KEY: box,
+    similarity.KEY: similarity,
+    moves.KEY: moves,
+    turn.KEY: turn,
+    scale.KEY: scale,
+    combine.KEY: combine,
+    vectors.KEY: vectors,
+}
+
+
+def extend(bank):
+    add = bank.form
+    add(
+        "algebra.expand",
+        "reversed",
+        "Expand a constant minus a variable term",
+        "A4",
+        (2, 4),
+        1,
+        requires="number.signed",
+        model="expression",
+    )
+    add(
+        "algebra.expand",
+        "sign_error",
+        "Diagnose a sign error when distributing",
+        "A4",
+        (3, 5),
+        2,
+        requires="number.signed",
+        model="expression",
+        ao=REASONING,
+    )
+    add(
+        "algebra.expand_double",
+        "cutout",
+        "Subtract a corner square from an algebraic area",
+        ("A4", "G17"),
+        (4, 6),
+        3,
+        ao=CONNECTED,
+        render="rectangle",
+        model=("area_partition", "expression"),
+    )
+    return bank
+
+
+def digest(data):
+    raw = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def build(bank, key, seed):
+    plan = LADDERS[key]
+    groups = []
+    seen = set()
+    for name, items in plan.sections(seed):
+        if not items:
+            raise ValueError("Empty section " + name)
+        for item in items:
+            connections.check_placement(
+                bank, plan.TOPIC, item, getattr(plan, "PLACEMENTS", ())
+            )
+            visible = item.get("prompt", item.get("display", item["expression"]))
+            signature = digest([visible, item.get("figure")])
+            if signature in seen:
+                raise ValueError("Duplicate prompt " + str(visible))
+            seen.add(signature)
+            from .spacing import hint
+            item["layout"] = hint(item)
+            item["id"] = digest(item)
+        groups.append(dict(title=name, questions=items))
+    sheet = dict(
+        topic=plan.TOPIC, ladder=key, version=plan.VERSION, seed=seed, sections=groups
+    )
+    sheet["id"] = digest(sheet)
+    return sheet
+
+
+def questions(sheet):
+    return [q for group in sheet["sections"] for q in group["questions"]]
+
+
+def student(sheet):
+    """Only visible givens reach the student renderer."""
+    clean = []
+    for group in sheet["sections"]:
+        items = []
+        for q in group["questions"]:
+            if "prompt" in q:
+                item = {"prompt": list(q["prompt"])}
+            else:
+                item = {"display": q.get("display", q["expression"])}
+            for key in ("figure", "domain", "shapes"):
+                if key in q:
+                    item[key] = json.loads(json.dumps(q[key]))
+            items.append(item)
+        clean.append(dict(title=group["title"], questions=items))
+    return dict(
+        topic=sheet["topic"],
+        seed=sheet["seed"],
+        sections=clean,
+        id=sheet["id"],
+        ladder=sheet["ladder"],
+        version=sheet["version"],
+    )

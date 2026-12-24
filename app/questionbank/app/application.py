@@ -1,0 +1,331 @@
+"""QuestionBank's teaching application in an Editorkit window.
+
+Role: run, present · Part of: questionbank/app
+
+The application owns topic discovery, navigation and review presentation.
+Worksheet Studio continues to own mathematical rendering, the ladder
+inspection surface, saved sets and PDF delivery.
+"""
+
+from copy import deepcopy
+from html import escape
+import queue
+
+import console
+import editorkit as ek
+from editorkit.web import cards, fields, tiles
+from objc_util import on_main_thread
+
+from questionbank import gcse, review_queue
+from studio import desk, stage_reviews
+
+from . import feedback_file, library_data, library_page, review_page
+from .facts_desk import FactsDesk
+from .visual_browser import VisualLibrary
+from .worksheet_desk import WorksheetDesk
+
+
+# ---- Settings (editable) -----------------------------------------------
+
+WINDOW_KEY = "questionbank.application.02"
+
+
+# ---- Shared page helpers -----------------------------------------------
+
+def present(tile, markup, keep=False):
+    page = cards.Page()
+    page.parts.append(markup)
+    tile.show(page, keep_scroll=keep)
+
+
+# ---- Application -------------------------------------------------------
+
+class QuestionBank(desk.Studio):
+    """Host Studio's established ladder and gallery actions in a new desk."""
+
+    def __init__(self, bank, rows):
+        self.bank = bank
+        self.rows = rows
+        self.lookup = {row["key"]: row for row in rows}
+        self.preferences = library_data.load_preferences()
+        self.query = ""
+
+        self.win = ek.Window(
+            "QuestionBank", emoji="📖", key=WINDOW_KEY
+        )
+        self.win.set_panel_look(**desk.PANEL_LOOK)
+
+        self.bankpage = tiles.Cards(
+            self.win,
+            extra_css=library_page.CSS,
+            extra_js=library_page.JS,
+        )
+        self.ladder = desk.Inbox(
+            self.win, extra_css=desk.CSS, extra_js=desk.JS
+        )
+        self.review = tiles.Cards(
+            self.win,
+            extra_css=desk.CSS + review_page.CSS,
+            extra_js=desk.JS,
+        )
+        self.visual_library = VisualLibrary(self.win, rows)
+        self.diagrams = self.visual_library.tile
+        self.worksheet_desk = WorksheetDesk(self)
+        self.facts_desk = FactsDesk(self)
+
+        self.mail = queue.Queue()
+        self.serial = 0
+        self.pending = False
+        self.sheet = None
+        self.images = []
+        self.show_grades = True
+        self.focus = None
+        self.focus_label = "full"
+
+        self.ladder.receive = self.receive
+        self.ladder.on_field(lambda key, text, how: None)
+        self.bankpage.on_field(self.search_field)
+        self.bankpage.on_message("library", self.library_action)
+
+        for name, tile in (
+            ("Library", self.bankpage),
+            ("Ladder", self.ladder),
+            ("Review", self.review),
+            ("Diagrams", self.diagrams),
+        ):
+            tile.page_margin = 0
+            if tile is self.ladder or tile is self.review:
+                tile.on_message("qb", self.pick)
+            self.win.add_page(name, tile)
+
+        self.show_library()
+        self.catalogue()
+        self.show_diagram_home()
+
+        desk.show(self.ladder, [
+            '<h2>Teaching ladder</h2>',
+            '<small>Choose a topic from your library to begin.</small>',
+            '<div class="bar">',
+            desk.act("Browse library", "library", "act first"),
+            desk.act("Saved sets", "saved"),
+            '</div>',
+        ])
+
+        self.win.show()
+        self.win.set_page("Library")
+
+    def show_library(self):
+        field = fields.text(
+            "topic-search",
+            value=self.query,
+            placeholder="Search topics and stages…",
+            live=True,
+        )
+        present(
+            self.bankpage,
+            library_page.page_html(self.rows, self.preferences, field),
+        )
+
+    def refresh_library(self):
+        """Update cards without recreating the search field."""
+        content = library_page.content(
+            self.rows, self.preferences, self.query
+        )
+        self.bankpage.run(
+            "window.qbOpenGroups=window.ekKeepers.qbLibrary.keep();"
+        )
+        self.bankpage.patch("#library-content", content)
+        if not self.query:
+            self.bankpage.run(
+                "window.ekKeepers.qbLibrary.restore(window.qbOpenGroups);"
+            )
+
+    def search_field(self, key, text, how):
+        if key != "topic-search":
+            return
+        query = text.strip()
+        if query == self.query:
+            return
+        self.query = query
+        self.refresh_library()
+
+    def update_preferences(self, change, key):
+        updated = deepcopy(self.preferences)
+        change(updated, key)
+        try:
+            library_data.save_preferences(updated)
+        except Exception as error:
+            console.hud_alert(str(error), "error", 3)
+            return False
+        self.preferences = updated
+        self.refresh_library()
+        return True
+
+    def library_action(self, data):
+        command = data["command"]
+        if command == "clear":
+            self.query = ""
+            self.bankpage.set_field("topic-search", "")
+            self.refresh_library()
+            return
+
+        if command == "facts":
+            self.facts_desk.open()
+            return
+
+        action, _, key = command.partition(":")
+        if action == "tier":
+            def choose(preferences, value):
+                preferences["tier"] = value
+            self.update_preferences(choose, key)
+            return
+        if key not in self.lookup:
+            console.hud_alert("Topic unavailable", "error")
+            return
+
+        if action == "pin":
+            self.update_preferences(library_data.toggle_pin, key)
+        elif action == "open":
+            self.worksheet_desk.open(self.lookup[key])
+
+    def open_ladder(self, key, focus=None, label=None):
+        """focus is (first, last) stages, counted from 0, or None for all.
+        label says why: "foundation", "higher" or a review."""
+        if self.pending:
+            console.hud_alert("Finishing the current worksheet…")
+            return
+
+        self.focus = focus
+        self.focus_label = label or ("review" if focus else "full")
+        self.win.set_page("Ladder")
+
+        if (
+            self.sheet is not None
+            and self.sheet["ladder"] == key
+            and self.sheet["version"] == self.lookup[key]["version"]
+        ):
+            self.paint()
+        else:
+            try:
+                self.load(key, 0)
+            except Exception as error:
+                self.pending = False
+                desk.show(self.ladder, [
+                    '<h2>Unable to open ladder</h2>',
+                    '<small>%s</small>' % escape(str(error)),
+                    desk.act("Return to library", "library"),
+                ])
+                return
+
+        if self.focus_label != "review":
+            self.update_preferences(library_data.remember, key)
+
+    def catalogue(self):
+        """Studio calls this after saving stage feedback."""
+        events = stage_reviews.events()
+        waiting = stage_reviews.waiting(review_queue.ENTRIES, events)
+        flagged = stage_reviews.needs_work(events)
+        markup = review_page.build(self.rows, waiting, flagged)
+        present(self.review, markup, keep=True)
+
+    def send_feedback(self):
+        """Put every note and verdict in one file and offer to share it."""
+        try:
+            path = feedback_file.write(
+                {row["key"]: row["title"] for row in self.rows})
+        except Exception as error:
+            console.hud_alert(str(error), "error", 3)
+            return
+        if path is None:
+            console.hud_alert("Nothing to send yet. Review a stage first.")
+            return
+        console.open_in(path)
+
+    def show_diagram_home(self):
+        self.visual_library.home()
+
+    def pick(self, data):
+        item = data["item"]
+        kind, _, rest = item.partition(":")
+
+        if kind == "library":
+            self.win.set_page("Library")
+            return
+
+        if kind == "sendfeedback":
+            self.send_feedback()
+            return
+
+        if kind == "diagramhome":
+            self.show_diagram_home()
+            self.win.set_page("Diagrams")
+            return
+
+        if kind == "review":
+            entry = review_queue.ENTRIES[int(rest)]
+            key = entry["ladder"]
+            if key not in self.lookup:
+                console.hud_alert("Ladder unavailable", "error")
+                return
+            version = entry.get("version", self.lookup[key]["version"])
+            if version != self.lookup[key]["version"]:
+                console.hud_alert("This review belongs to another edition")
+                return
+            self.open_ladder(key, (entry["first"] - 1, entry["last"]))
+            return
+
+        if kind == "stage":
+            key, number = rest.rsplit(":", 1)
+            if key not in self.lookup:
+                console.hud_alert("Ladder unavailable", "error")
+                return
+            number = int(number)
+            self.open_ladder(key, (number - 1, number))
+            return
+
+        if kind == "saved":
+            if self.pending:
+                console.hud_alert("Working…")
+                return
+            self.focus = None
+            self.focus_label = "full"
+            self.win.set_page("Ladder")
+            self.work("saved")
+            return
+
+        if kind in ("geo", "frac", "angles", "ratio", "lines",
+                    "inspect", "geonote"):
+            collections = {
+                "geo": "geometry",
+                "frac": "fractions",
+                "angles": "angles",
+                "ratio": "ratio",
+                "lines": "lines",
+            }
+            self.win.set_page("Diagrams")
+            if kind in collections:
+                self.visual_library.receive({
+                    "command": "collection:" + collections[kind]
+                })
+            else:
+                self.show_diagram_home()
+            return
+
+        if self.sheet is None:
+            self.win.set_page("Library")
+            return
+
+        super().pick(data)
+
+
+@on_main_thread
+def open_window(bank, rows):
+    app = QuestionBank(bank, rows)
+    app.win.questionbank_app = app
+    return app
+
+
+def main():
+    bank = gcse.build()
+    rows = library_data.load_rows(bank)
+    return open_window(bank, rows)

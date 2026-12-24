@@ -1,0 +1,19 @@
+{
+  "name": "questionbank",
+  "version": "0.1.0",
+  "staged": "2026-12-24",
+  "content": "b50b7e6f68cfd43c5d80",
+  "pieces": [
+    "QuestionBank.py",
+    "Update QuestionBank.py",
+    "questionbank/app",
+    "questionbank/questionbank",
+    "shared/touchmaths/__init__.py",
+    "shared/touchmaths/clipboard.py",
+    "shared/touchmaths/kits.py",
+    "shared/touchmaths/render.py",
+    "worksheet_studio/angles_gallery_lab.py",
+    "worksheet_studio/bearings_gallery_lab.py",
+    "worksheet_studio/studio"
+  ]
+}

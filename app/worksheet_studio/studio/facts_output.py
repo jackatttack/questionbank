@@ -1,0 +1,45 @@
+"""Makes the facts card PDFs, and says where they are kept.
+
+Role: store · Part of: worksheet_studio/facts
+
+    prepare([row], recall=False)     one card, as a PDF
+    prepare(rows, name="Algebra")    several cards in one PDF
+
+rows are Library rows: each needs its key, title and tier. PDFs stay in
+local/facts. A PDF is made again only when its card or the design has
+changed, so an edited card is never shown out of date.
+"""
+
+import hashlib
+
+from questionbank import facts
+
+from . import facts_paper, library, output
+
+HOME = library.HOME / "facts"
+
+
+def card_name(rows, recall=False, name=""):
+    title = name or rows[0]["title"]
+    return "%s - %s" % (title, "Recall" if recall else "Facts")
+
+
+def prepare(rows, recall=False, name="", home=HOME):
+    source = facts_paper.book(
+        [(facts.CARDS[row["key"]], row["title"], row["tier"])
+         for row in rows], recall)
+    path = home / (card_name(rows, recall, name) + ".pdf")
+    mark = path.with_suffix(".txt")      # which source the PDF came from
+    digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
+    if (path.is_file() and mark.is_file()
+            and mark.read_text(encoding="utf-8") == digest):
+        return str(path)
+
+    with output.LOCK:                    # one Typst engine for the whole app
+        data = output.kits.typst().compile(source)
+        if not data.startswith(b"%PDF"):
+            raise ValueError("Typst did not produce a PDF")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        output.write(path, data)
+        output.write(mark, digest.encode("utf-8"))
+    return str(path)
