@@ -123,8 +123,8 @@ STAGES = (
     ("Connected challenge",
      "bearings.interior bearings.cosine_distance bearings.challenge_bearing "
      "bearings.information",
-     "Use the cosine rule and the sine rule. Give distances to 1 decimal "
-     "place."),
+     "Use the cosine rule and the sine rule. Do not round until the final "
+     "answer."),
 )
 
 

@@ -119,6 +119,7 @@ RENDERER = stage_paper.StagePaper(
     prose=prose,
     key_figure_space=(8, 5),
     key_row_gap=18,
+    common=(19, 30),
 )
 
 

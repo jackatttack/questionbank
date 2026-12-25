@@ -9,14 +9,6 @@ Stage ranges come from the ladder's plan so they stay right when
 stages move.
 """
 
-from . import ratio_plan
-
-
-def ratio_range(rows):
-    """First and last global stage of a run of Ratio plan rows."""
-    return (ratio_plan.stage_number(rows[0]),
-            ratio_plan.stage_number(rows[-1]))
-
 
 def entry(date, title, ladder, stages, note):
     first, last = stages
@@ -24,9 +16,249 @@ def entry(date, title, ladder, stages, note):
                 last=last, note=note)
 
 
-# ---- Waiting for review (oldest first) --------------------------------
+# ---- Reworded stages --------------------------------------------------
+
+# Stages whose words changed after they were approved: (when, {ladder: (its
+# edition, stages)}). An approval from before then no longer counts, so the
+# stage waits to be read again. A note that a stage needs work still stands.
+# Add a new row for each batch. Never move the time of an old one, because
+# that would throw away approvals given since. Times are UTC.
+REWORDED = (
+    ("2026-12-25T19:49:00", {
+        "ratio.sharing": (1, (7, 9, 11)),
+        "ratio.full": (1, (7, 10, 12, 51, 68)),
+        "ratio.problems": (1, (16,)),
+        "proportion.full": (1, (18, 22, 28)),
+        "simultaneous.linear": (2, (7, 9, 16)),
+        "trigonometry.right": (2, (1, 13)),
+        "trigonometry.connected": (1, (5,)),
+        "trigonometry.area": (1, (17,)),
+        "trigonometry.sine": (2, (13,)),
+        "area.circles": (1, (2, 4, 7, 13, 16, 17, 20)),
+        "number.mixed": (1, (1, 3, 5, 8, 17, 18)),
+    }),
+    ("2026-12-25T20:00:00", {
+        "statistics.sampling": (1, (3, 12)),
+        "trigonometry.sine": (2, (13,)),
+        "trigonometry.right": (2, (13, 18)),
+    }),
+    ("2026-12-25T20:01:00", {
+        "statistics.scatter": (1, (11, 14)),
+    }),
+    ("2026-12-25T20:12:00", {
+        "statistics.histogram": (1, (10, 11)),
+        "statistics.cumulative": (1, (12,)),
+        "statistics.pie": (1, (11, 12)),
+    }),
+    ("2026-12-25T20:31:00", {
+        "percentages.full": (1, (36,)),
+    }),
+    ("2026-12-25T20:33:00", {
+        "transformation.combine": (1, (10, 11, 14)),
+        "sequences.full": (1, (19, 30, 32)),
+        "inequalities.full": (1, (21,)),
+    }),
+    ("2026-12-25T20:56:00", {
+        "formulae.full": (2, (15, 16, 28)),
+        "algebraic_fractions.full": (3, (32,)),
+        "surds.full": (2, (21, 22)),
+        "quadratics.connected": (2, (13, 14)),
+    }),
+    ("2026-12-25T21:13:00", {
+        "averages.full": (1, (28,)),
+        "bearings.full": (1, (28,)),
+        "probability.foundations": (1, (22, 23)),
+    }),
+)
+
+
+# ---- Waiting for review (newest first) --------------------------------
 
 ENTRIES = (
+    entry("25 Dec", "Writing standard form",
+          "standard_form.writing", (1, 34),
+          "Part 1 of Standard form. No stage has changed."),
+    entry("25 Dec", "Calculating in standard form",
+          "standard_form.calculating", (1, 25),
+          "Part 2. No stage has changed."),
+    entry("25 Dec", "Using standard form",
+          "standard_form.problems", (1, 13),
+          "Part 3. Contexts, then Higher. No stage has changed."),
+    entry("25 Dec", "Equations of straight lines: plotting and gradient",
+          "straight_lines.equations", (1, 17),
+          "The Foundation part of Straight lines. No change here."),
+    entry("25 Dec", "Equations of straight lines: finding equations",
+          "straight_lines.equations", (18, 29),
+          "Stage 20 is joined."),
+    entry("25 Dec", "Perpendicular lines and midpoints",
+          "straight_lines.perpendicular", (1, 14),
+          "The Higher part of Straight lines. No stage has changed."),
+    entry("25 Dec", "Ratio: clearer counters questions",
+          "ratio.sharing", (7, 11),
+          "Stages 7, 9 and 11 now say what one group means and which parts "
+          "to write."),
+    entry("25 Dec", "Proportion: what stays constant",
+          "proportion.full", (18, 18),
+          "The line above now asks what stays constant, not only workers and "
+          "days."),
+    entry("25 Dec", "Right-angled trigonometry: to the first length",
+          "trigonometry.right", (1, 9),
+          "Now 22 stages, not 34. Seven stages of naming and equations, not "
+          "thirteen, then the first lengths."),
+    entry("25 Dec", "Right-angled trigonometry: dividing and angles",
+          "trigonometry.right", (10, 17),
+          "An unknown under the line, then finding angles."),
+    entry("25 Dec", "Right-angled trigonometry: trapeziums",
+          "trigonometry.right", (18, 22),
+          "One stage now leads to the height. The rest is as it was."),
+    entry("25 Dec", "Simplifying: collecting like terms",
+          "simplifying.full", (1, 14),
+          "Now 26 stages, not 40. Pairs that differed only by a letter or a "
+          "sign share a stage."),
+    entry("25 Dec", "Simplifying: multiplying and dividing",
+          "simplifying.full", (15, 26),
+          "Products, powers and division, with areas and perimeters "
+          "together."),
+    entry("25 Dec", "Simultaneous equations: to the first solution",
+          "simultaneous.linear", (1, 11),
+          "Now 32 stages, not 40. The first full solution is stage 8, "
+          "not 11."),
+    entry("25 Dec", "Simultaneous equations: multiplying",
+          "simultaneous.linear", (12, 19),
+          "Multiplying one equation, then both. Two pairs of stages are "
+          "joined."),
+    entry("25 Dec", "Simultaneous equations: forming, then Higher",
+          "simultaneous.linear", (20, 32),
+          "Only stage 20 is new. The rest is as it was."),
+    entry("25 Dec", "Circles: circumference and area", "area.circles", (1, 7),
+          "A new ladder from the authored plan. Why both rules work, half "
+          "and quarter circles, then real problems."),
+    entry("25 Dec", "Circles: sectors", "area.circles", (8, 11),
+          "Arcs, areas and perimeters, the larger sector, a calculator "
+          "stage, and working backwards."),
+    entry("25 Dec", "Circles: shapes made with circles", "area.circles",
+          (12, 16), "Rings, semicircular ends, a circle in a square and "
+          "three semicircles, then mixed problems."),
+    entry("25 Dec", "Circles: segments and overlaps", "area.circles",
+          (17, 20), "Higher. A circle theorem first, segments, and a "
+          "challenge with overlapping circles."),
+    entry("25 Dec", "Sine rule: from opposite pairs to an equation",
+          "trigonometry.sine", (1, 6),
+          "A new ladder from the authored plan. Seeing the pairs, why the "
+          "rule works, then writing equations. Now 21 stages, not 27."),
+    entry("25 Dec", "Sine rule: finding sides and angles",
+          "trigonometry.sine", (7, 11),
+          "Sides and angles to one decimal place, with a prediction first, "
+          "and the angle sum when a pair is hidden."),
+    entry("25 Dec", "Sine rule: when two triangles fit",
+          "trigonometry.sine", (12, 15),
+          "Stage 13 is reworded and its circles show their radius. Then "
+          "both triangles, and which answers work."),
+    entry("25 Dec", "Sine rule: shapes, bearings and proof",
+          "trigonometry.sine", (16, 21),
+          "Joined and crossing triangles, bearings with and without a "
+          "diagram, review, and a challenge with exact values."),
+    entry("25 Dec", "Cosine rule: from the V to the formula",
+          "trigonometry.cosine", (1, 8),
+          "A new ladder from the authored plan. What the angle does to the "
+          "third side, then writing and checking the rule."),
+    entry("25 Dec", "Cosine rule: finding sides and angles",
+          "trigonometry.cosine", (9, 20),
+          "Exact and calculator sides, making the cosine the subject, "
+          "largest and smallest angles, and which triangles can exist."),
+    entry("25 Dec", "Cosine rule: bearings and shapes",
+          "trigonometry.cosine", (21, 25),
+          "Journeys drawn as in Bearings, two joined triangles and the "
+          "diagonals of a parallelogram."),
+    entry("25 Dec", "Cosine rule: algebra, review and proof",
+          "trigonometry.cosine", (26, 28),
+          "Sides with x in them, mixed review, and a challenge to show and "
+          "prove."),
+    entry("25 Dec", "Fractions, percentages and ratio: shares",
+          "number.mixed", (1, 4),
+          "A new ladder of problems that mix all three. Comparing shares, two "
+          "shares of one whole, and a share of a share."),
+    entry("25 Dec", "Fractions, percentages and ratio: money and units",
+          "number.mixed", (5, 11),
+          "Sharing then spending, rounding, costs, units, two changes, pay "
+          "and profit."),
+    entry("25 Dec", "Fractions, percentages and ratio: longer problems",
+          "number.mixed", (12, 15),
+          "Three shares in one question, organising groups, totals that must "
+          "be whole, and mixed practice."),
+    entry("25 Dec", "Fractions, percentages and ratio: Higher",
+          "number.mixed", (16, 18),
+          "Working back to the whole, no total given, and a challenge with "
+          "letters."),
+    entry("25 Dec", "Area of any triangle: where the formula comes from",
+          "trigonometry.area", (1, 4),
+          "A new ladder from the authored plan, in the triangle looks picked "
+          "on 19 December. From a height to ½ab sin(C)."),
+    entry("25 Dec", "Area of any triangle: the V and the formula",
+          "trigonometry.area", (5, 10),
+          "Spotting the angle between two sides, then exact, calculator and "
+          "worded areas."),
+    entry("25 Dec", "Area of any triangle: opening the V and working back",
+          "trigonometry.area", (11, 16),
+          "The largest area, then a missing side, sine or angle, with none, "
+          "one or two answers."),
+    entry("25 Dec", "Area of any triangle: shapes, review and challenge",
+          "trigonometry.area", (17, 20),
+          "A parallelogram, a quadrilateral, mixed review and two triangles "
+          "with one area."),
+    entry("25 Dec", "Connected right triangles: the shared side",
+          "trigonometry.connected", (1, 6),
+          "A new ladder from the authored plan. Four situations, from "
+          "spotting the shared side to finding a length."),
+    entry("25 Dec", "Connected right triangles: angles and Pythagoras",
+          "trigonometry.connected", (7, 9),
+          "Finding an angle, choosing a method, and using both."),
+    entry("25 Dec", "Connected right triangles: shapes",
+          "trigonometry.connected", (10, 13),
+          "Isosceles triangles, heights, rectangles and mixed problems."),
+    entry("25 Dec", "Connected right triangles: harder problems",
+          "trigonometry.connected", (14, 16),
+          "Finding the useful triangle, angles in cuboids and pyramids, and "
+          "a two-equation challenge."),
+    entry("25 Dec", "Polygons: harder diagrams", "angles.polygons", (19, 19),
+          "Gaps between polygons, parallel sides and hidden polygons."),
+    entry("25 Dec", "Pythagoras: working backwards", "pythagoras.full",
+          (29, 29),
+          "From a perimeter to an area and back again."),
+    entry("25 Dec", "Ratio and sharing: the new ladder",
+          "ratio.sharing", (31, 31),
+          "Stages 1 to 30 are from the old Ratio ladder, on new pages with "
+          "more room. The last stage is mixed practice."),
+    entry("25 Dec", "Proportion and rates: special offers",
+          "proportion.full", (8, 8),
+          "What is really paid, and what is really bought."),
+    entry("25 Dec", "Proportion and rates: rates on top of rates",
+          "proportion.full", (21, 23),
+          "Mixed practice, machines and working together, then units that "
+          "both change."),
+    entry("25 Dec", "Proportion and rates: working back to x",
+          "proportion.full", (27, 29),
+          "Finding x from y, the effect of a change, and mixed practice."),
+    entry("25 Dec", "Ratio problems: the ratio is a clue",
+          "ratio.problems", (1, 1),
+          "Four problems where the ratio tells you more than it seems."),
+    entry("25 Dec", "Ratio problems: practice",
+          "ratio.problems", (16, 16),
+          "One question each from changes, transfers, equations and hidden "
+          "ratios."),
+    entry("25 Dec", "Indices: powers that need more algebra", "indices.full",
+          (31, 31),
+          "The unknown in two powers, letters only, then two equations that "
+          "become quadratics."),
+    entry("25 Dec", "Inequalities: a number in front of x²",
+          "inequalities.full", (33, 33),
+          "Brackets, the same quadratic expanded, rearranged, and negative."),
+    entry("25 Dec", "Connected quadratics: both letters squared",
+          "quadratics.connected", (17, 17),
+          "Two circles and lines, one in y, and a line found by symmetry."),
+    entry("25 Dec", "Algebraic fractions: long questions, short answers",
+          "algebraic_fractions.full", (32, 32),
+          "Four long expressions where nearly everything cancels."),
     entry("24 Dec", "Exact values: the two triangles", "trigonometry.exact",
           (1, 9),
           "Half an equilateral triangle and half a square, and the values "
@@ -213,39 +445,6 @@ ENTRIES = (
     entry("23 Dec", "Percentages: Higher connections",
           "percentages.full", (34, 36),
           "Combined multipliers, finding a rate, and area."),
-    entry("23 Dec", "Standard form: shifting and powers of ten",
-          "standard_form.full", (1, 10),
-          "Awkward numbers, digits moving through fixed columns, then "
-          "powers through zero."),
-    entry("23 Dec", "Standard form: the notation and converting",
-          "standard_form.full", (11, 23),
-          "What counts, large numbers, small numbers, negative numbers "
-          "and the first mixed practice."),
-    entry("23 Dec", "Standard form: equal products and comparing",
-          "standard_form.full", (24, 34),
-          "Changing both factors, correct value against correct form, "
-          "and putting numbers in order."),
-    entry("23 Dec", "Standard form: arithmetic in full",
-          "standard_form.full", (35, 39),
-          "Adding, subtracting, multiplying and dividing by writing "
-          "the numbers out."),
-    entry("23 Dec", "Standard form: multiplying and dividing",
-          "standard_form.full", (40, 50),
-          "Grouping, finishing the coefficient, negative powers, "
-          "light, and checking work."),
-    entry("23 Dec", "Standard form: adding with a common power",
-          "standard_form.full", (51, 56),
-          "Two ways to match the powers, then different powers."),
-    entry("23 Dec", "Standard form: calculators and contexts",
-          "standard_form.full", (57, 66),
-          "Displays, rounding, signals, cells, planets, population and "
-          "estimates."),
-    entry("23 Dec", "Standard form: independent practice",
-          "standard_form.full", (67, 71),
-          "Five mixed stages with no hints. The end of Foundation."),
-    entry("23 Dec", "Standard form: Higher connections",
-          "standard_form.full", (72, 76),
-          "Missing powers, lengths from areas, and bounds."),
     entry("23 Dec", "Probability: successful over possible",
           "probability.foundations", (1, 5),
           "What could happen, what we want, and the fraction. Three bags, "
@@ -268,36 +467,6 @@ ENTRIES = (
     entry("23 Dec", "Probability: put it together",
           "probability.foundations", (25, 26),
           "One calculation with three meanings, then four mixed questions."),
-    entry("22 Dec", "Simultaneous equations: two facts at once",
-          "simultaneous.linear", (1, 5),
-          "One equation, then two, then objects that become equations."),
-    entry("22 Dec", "Simultaneous equations: matching and eliminating",
-          "simultaneous.linear", (6, 11),
-          "Finding the matching pair, adding or subtracting, first full "
-          "solutions."),
-    entry("22 Dec", "Simultaneous equations: signs and choices",
-          "simultaneous.linear", (12, 16),
-          "Choosing the operation, negative answers, zero and two methods."),
-    entry("22 Dec", "Simultaneous equations: multiplying one equation",
-          "simultaneous.linear", (17, 21),
-          "Another copy of everything, then scaling one equation to match."),
-    entry("22 Dec", "Simultaneous equations: multiplying both",
-          "simultaneous.linear", (22, 26),
-          "Common multiples, two new equations and what to do first."),
-    entry("22 Dec", "Simultaneous equations: organising and forming",
-          "simultaneous.linear", (27, 31),
-          "Rearranging, word problems and the Foundation review. Foundation "
-          "ends at Q124."),
-    entry("22 Dec", "Simultaneous equations: harder algebra (Higher)",
-          "simultaneous.linear", (32, 34),
-          "Brackets, fractions, decimals and answers that are not whole."),
-    entry("22 Dec", "Simultaneous equations: graphs (Higher)",
-          "simultaneous.linear", (35, 36),
-          "Where two lines meet, and none, one or infinitely many."),
-    entry("22 Dec", "Simultaneous equations: substitution and reasoning (Higher)",
-          "simultaneous.linear", (37, 40),
-          "Substituting an expression, missing information and mixed "
-          "reasoning."),
     entry("22 Dec", "Connected quadratics: forms and methods",
           "quadratics.connected", (1, 4),
           "Three ways to write one quadratic, what can we find, and choosing "
@@ -576,48 +745,6 @@ ENTRIES = (
           "pythagoras.full", (26, 28),
           "Algebraic side lengths, what can we find, and the quadratic "
           "challenge back to 3, 4, 5."),
-    entry("15 Dec", "Ratio: Equal-sized piles", "ratio.full",
-          ratio_range(ratio_plan.SHARING),
-          "Sharing, differences, stacked counter piles."),
-    entry("15 Dec", "Ratio: Scaling", "ratio.full",
-          ratio_range(ratio_plan.SCALING),
-          "Tables, recipes, exchange, best buys, when scaling fails."),
-    entry("15 Dec", "Ratio: Percentages", "ratio.full",
-          ratio_range(ratio_plan.PERCENTAGES),
-          "Multipliers, change, reverse and repeated percentages."),
-    entry("15 Dec", "Ratio: Rates", "ratio.full",
-          ratio_range(ratio_plan.RATES),
-          "Speed, density, pressure, work, inverse, graphs."),
-    entry("15 Dec", "Ratio: Changing ratios and Foundation review",
-          "ratio.full",
-          ratio_range(ratio_plan.CHANGING_FOUNDATION
-                      + ratio_plan.FOUNDATION_REVIEW),
-          "Combining ratios, one change, two mixed review stages."),
-    entry("15 Dec", "Ratio: Higher changing", "ratio.full",
-          ratio_range(ratio_plan.CHANGING_HIGHER),
-          "Equations for k, invariants, transfers, mixtures."),
-    entry("15 Dec", "Ratio: Higher proportion", "ratio.full",
-          ratio_range(ratio_plan.PROPORTION),
-          "Similar shapes, y = kx^n, effects, areas and volumes."),
-    entry("15 Dec", "Ratio: Algebraic ratio", "ratio.full",
-          ratio_range(ratio_plan.ALGEBRAIC),
-          "x:y, x/y, x = 3k and 4x = 3y through to proof."),
-    entry("15 Dec", "Ratio: Standard form, surds, Higher review",
-          "ratio.full",
-          ratio_range(ratio_plan.EXACT + ratio_plan.HIGHER_REVIEW),
-          "Exact ratios, the n : 1 challenge, two mixed reviews."),
-    entry("18 Dec", "Simplifying v2: first steps",
-          "simplifying.full", (1, 10),
-          "Repeated addition, hidden ones, unlike terms and collecting."),
-    entry("18 Dec", "Simplifying v2: signs and like terms",
-          "simplifying.full", (11, 20),
-          "Negative results, zero, powers, fractions and perimeter."),
-    entry("18 Dec", "Simplifying v2: products and division",
-          "simplifying.full", (21, 33),
-          "Writing products through to division, powers and area."),
-    entry("18 Dec", "Simplifying v2: connected practice",
-          "simplifying.full", (34, 40),
-          "Deliberate contrasts, paired geometry and reverse questions."),
     entry("18 Dec", "Substitution v2: foundations",
           "substitution.full", (1, 8),
           "Replacing letters, multiplication, zero and two variables."),
@@ -630,9 +757,6 @@ ENTRIES = (
     entry("18 Dec", "Substitution v2: independent reasoning",
           "substitution.full", (27, 32),
           "Tables, misconceptions, formulae, comparisons and mixed review."),
-    entry("17 Dec", "Ratio: One group makes the whole (reworked)",
-          "ratio.full", ratio_range(ratio_plan.UNDERSTANDING[5:7]),
-          "Build totals from equal groups, then take a whole apart."),
     entry("18 Dec", "Formulae v2: using and writing", "formulae.full",
           (1, 4),
           "Substitution, units, charges, writing and comparing formulae."),
@@ -683,64 +807,4 @@ ENTRIES = (
           "formulae.full", (23, 28),
           "Compound numerators, reciprocal equations, repeated subjects "
           "in fractions, squared terms and mixed Higher review."),
-    entry("18 Dec", "Trigonometry: identifying sides",
-          "trigonometry.right", (1, 7),
-          "Opposite, adjacent and hypotenuse. Moving the reference "
-          "angle, unfamiliar orientations and choosing the ratio."),
-    entry("18 Dec", "Trigonometry: building equations",
-          "trigonometry.right", (8, 13),
-          "Side letters, angles, lengths and unknowns above and below "
-          "the fraction line. Equation construction before solving."),
-    entry("18 Dec", "Trigonometry: finding numerator lengths",
-          "trigonometry.right", (14, 16),
-          "Numerical equations, calculator values, then diagrams."),
-    entry("18 Dec", "Trigonometry: finding denominator lengths",
-          "trigonometry.right", (17, 21),
-          "Matched numerical contrasts, clearing denominators, "
-          "checking proposed answers and independent choice."),
-    entry("18 Dec", "Trigonometry: introducing inverse functions",
-          "trigonometry.right", (22, 24),
-          "Reverse a known fact, use inverse functions with decimals, "
-          "then work directly with fractions."),
-    entry("18 Dec", "Trigonometry: finding angles",
-          "trigonometry.right", (25, 28),
-          "Two given sides, rotated triangles, four misconceptions "
-          "and independent choice between lengths and angles."),
-    entry("18 Dec", "Trigonometry: inside a trapezium",
-          "trigonometry.right", (29, 31),
-          "Three linked stages finding the horizontal difference, "
-          "perpendicular height and sloping side."),
-    entry("18 Dec", "Trigonometry: perimeter and area",
-          "trigonometry.right", (32, 34),
-          "Outside boundaries, perpendicular height, full precision "
-          "and gradually withdrawing the construction."),
-    entry("18 Dec", "Straight lines v2: foundations and plotting",
-          "straight_lines.full", (1, 7),
-          "Inputs and outputs, coordinates, membership with substitution "
-          "evidence, tables (explicit negative coefficient) and plotting "
-          "that always fits the grid."),
-    entry("18 Dec", "Straight lines v2: gradient",
-          "straight_lines.full", (8, 17),
-          "Constant change in tables, rise per unit on a graph, triangle "
-          "size, falling, fractional, horizontal and vertical gradients."),
-    entry("18 Dec", "Straight lines v2: reading graphs and equations",
-          "straight_lines.full", (18, 22),
-          "c as a coordinate, building y = mx + c, reading equations with "
-          "support withdrawn, and signs from unnumbered sketches."),
-    entry("18 Dec", "Straight lines v2: constructing equations",
-          "straight_lines.full", (23, 30),
-          "Finding c, a gradient and a point, two points, rearranging, "
-          "parallel lines and the Foundation review."),
-    entry("18 Dec", "Straight lines v2: perpendicular lines",
-          "straight_lines.full", (31, 34),
-          "The quarter turn, perpendicular gradients, perpendicular lines "
-          "and what information you need."),
-    entry("18 Dec", "Straight lines v2: coordinate geometry",
-          "straight_lines.full", (35, 42),
-          "Midpoints, bisectors, intersections, intercepts and area, "
-          "proofs with gradients and the Higher review."),
-    entry("18 Dec", "Straight lines v2: challenge",
-          "straight_lines.full", (43, 44),
-          "Tangents, enclosed areas, rectangles, parameters and working "
-          "backwards to an impossible bisector."),
 )

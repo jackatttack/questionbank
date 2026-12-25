@@ -16,7 +16,7 @@ from . import transform_paper
 LINES = {
     "first_step": 4, "two_steps": 6, "order_matters": 7, "why_same": 7,
     "slide_changes": 7, "add_vectors": 7, "two_mirrors": 5, "mirror_pair": 4,
-    "mirrors_swapped": 4, "missing_mirror": 3, "add_turns": 8,
+    "mirrors_swapped": 4, "missing_mirror": 4, "add_turns": 8,
     "multiply_factors": 7, "undo_first": 6, "undo_point": 7, "undo_both": 7,
     "rotated_image": 5, "missing_vector": 5, "check_corner": 6,
     "still_congruent": 6, "combined_area": 8, "combined_perimeter": 8,
@@ -26,7 +26,8 @@ LINES = {
 
 RENDERER = transform_paper.renderer(
     plan, LINES, above=(370, 268), cell=(228, 218), key=(240, 240),
-    card=(370, 280))
+    card=(370, 280),
+    common=(10, 11), once={14: (plan.SECOND_MIRROR,)})
 
 
 def source(sheet, style, **options):

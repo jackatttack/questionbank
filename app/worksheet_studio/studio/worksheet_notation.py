@@ -122,7 +122,7 @@ def list_line(value, size):
 def ratio_line(value, size):
     """Ratio wording, with x, y and k set as mathematics."""
     from . import fraction_paper
-    pieces = re.split(r"(?<![A-Za-z])(\d*[xyk][²³]?)(?![A-Za-z])", value)
+    pieces = re.split(r"(?<![A-Za-z])(\d*(?:kx|[xyk])[²³]?)(?![A-Za-z])", value)
     return sized("".join(
         "$%s$" % art.convert(piece) if i % 2 else fraction_paper.prose(piece)
         for i, piece in enumerate(pieces) if piece), size)
@@ -255,6 +255,9 @@ KITS = {
     "perimeter.linear": Kit(perimeter_line, shape_figure),
     "fractions.full": Kit(fraction_line, fraction_figure),
     "ratio.full": Kit(ratio_line, ratio_figure),
+    "ratio.sharing": Kit(ratio_line, ratio_figure),
+    "proportion.full": Kit(ratio_line, ratio_figure),
+    "ratio.problems": Kit(ratio_line, ratio_figure),
     "substitution.full": Kit(substitution_line, None),
     "formulae.full": Kit(substitution_line, None),
     "algebraic_fractions.full": Kit(substitution_line, None),
@@ -291,6 +294,8 @@ def stage_paper_for(key):
 
 def notation(key):
     """The Kit for one ladder. New StagePaper ladders need no entry."""
+    from questionbank import ladders
+    key = ladders.parent(key)
     if key in KITS:
         return KITS[key]
     renderer = stage_paper_for(key)

@@ -23,6 +23,7 @@ from .probability_work import chosen, need, pick
 TOPIC = plan.TOPIC
 KEY = plan.KEY
 VERSION = plan.VERSION
+SAME_STAGES = plan.SAME_STAGES
 
 
 # ---- A. What the symbols say -----------------------------------------

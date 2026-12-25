@@ -22,6 +22,8 @@ TOPIC = plan.TOPIC
 VERSION = plan.VERSION
 KEY = plan.KEY
 PLACEMENTS = plan.PLACEMENTS
+STAGES = plan.STAGES
+OLDER = True         # shorter_ladders has the ladders to use now
 
 FOUNDATION = (
     fraction_meaning,

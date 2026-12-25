@@ -1,11 +1,12 @@
 {
   "name": "questionbank",
-  "version": "0.1.1",
-  "staged": "2026-12-24",
-  "content": "ef2d4ecdb38fab43e133",
+  "version": "0.2.0",
+  "staged": "2026-12-25",
+  "content": "8d905c957b2654a107b2",
   "pieces": [
     "QuestionBank.py",
     "Update QuestionBank.py",
+    "goodink/goodink",
     "questionbank/app",
     "questionbank/questionbank",
     "shared/touchmaths/__init__.py",

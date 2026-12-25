@@ -109,9 +109,9 @@ STAGES = (
      "relative compare_evidence try_it best_estimate",
      "Two results can give the same proportion. Look at how many trials there "
      "were."),
-    ("Put the results together",
+    ("Which results count?",
      "pool pool_error settle memory",
-     "More results give a better estimate, so use all of them."),
+     "Decide which trials are new and which have already been counted."),
     ("Fair or biased?",
      "biased too_few conditions design_test",
      "Compare what happened with what you expected, and ask whether there were "

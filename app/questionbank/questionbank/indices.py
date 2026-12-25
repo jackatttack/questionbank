@@ -1,5 +1,5 @@
-"""Laws of indices v1: integer indices (stages 1-16), fractional indices
-(17-27) and common-base equations (28-30).
+"""Laws of indices v2: integer indices (stages 1-16), fractional indices
+(17-27) and common-base equations (28-31).
 
 Role: generate · Part of: questionbank/indices · Pure
 
@@ -25,11 +25,13 @@ from math import gcd
 from . import indices_plan as plan
 from . import ladder_kit
 from .expanding_questions import maths, words
+from .probability_work import chosen
 
 
 TOPIC = plan.TOPIC
 KEY = plan.KEY
 VERSION = plan.VERSION
+SAME_STAGES = plan.SAME_STAGES
 
 
 # ---- Settings (editable) ---------------------------------------------
@@ -1631,6 +1633,110 @@ def common_base_equations(rng):
                                 power(base, j), i, j, fraction(x4))],
                    claims=["%d^(%d) = %d" % (left, naive, right)]),
     ]
+# ---- When the powers need more algebra ---------------------------------
+
+def index_text(coefficient, letter="x"):
+    """index_text(1) is x and index_text(3) is 3x."""
+    return ("" if coefficient == 1 else str(coefficient)) + letter
+
+
+def quadratic_equation(p, q, letter):
+    """x² - px - q = 0, with p and q positive or p zero."""
+    return "%s² - %s - %d = 0" % (letter, index_text(p, letter), q)
+
+
+def solutions_item(code, prompt, equation, letter, values, steps):
+    """An equation with two solutions, larger first."""
+    high, low = sorted(values, reverse=True)
+    result = "The solutions are %s and %s." % (high, low)
+    return item(code, prompt, result, [], steps, equation=equation,
+                unknown=letter, values=[str(high), str(low)], given=equation)
+
+
+def two_powers(r):
+    b, i, j, t = r.choice((2, 3, 5)), r.randint(1, 4), r.randint(1, 3), r.randint(3, 9)
+    need(i > j and t != i + j and b ** i <= 125 and b ** t <= 729)
+    return b, i, j, t
+
+
+def three_letters(r):
+    b, m, k = r.choice((2, 3, 5)), r.randint(1, 5), r.randint(1, 5)
+    need(m != k and k > 1 and b ** max(m, k) <= 125)
+    return b, m, k
+
+
+def squared_index(r):
+    """b^(x²) = (b^p)^(x) × b^q, with whole-number solutions."""
+    b, high, low = r.choice((2, 3, 5)), r.randint(2, 7), -r.randint(1, 4)
+    need(high + low > 0 and b ** (high + low) <= 125
+         and b ** (-high * low) <= 1024)
+    return b, high, low
+
+
+def two_primes(r):
+    d, u, v = r.choice((3, 5, 7)), r.randint(2, 4), r.randint(1, 2)
+    high, low = r.randint(2, 6), -r.randint(1, 3)
+    need(high + low > 0 and 2 ** (-high * low) * d ** v <= 700)
+    return d, u, v, high, low
+
+
+def more_algebra(rng):
+    """The unknown in two powers, letters only, then two quadratics.
+
+    Q4: (2d)^(un) × 2^(n² - kn) × d^(v - un) over 2^w × d^v. The powers of d
+    cancel for every n, and the powers of 2 leave n² + (u - k)n - w = 0.
+    """
+    b1, i1, j1, t1 = chosen(rng, (2, 3, 1, 6), two_powers)
+    b2, m2, k2 = chosen(rng, (2, 2, 3), three_letters)
+    b3, high3, low3 = chosen(rng, (3, 3, -1), squared_index)
+    d, u, v, high4, low4 = chosen(rng, (5, 2, 1, 2, -1), two_primes)
+
+    left, right, total = b1 ** i1, b1 ** j1, i1 + j1
+    eq1 = "%d^(x) × %d^(x) = %d" % (left, right, b1 ** t1)
+    x1 = Fraction(t1, total)
+    q1 = solve_item(
+        "index_equations.both_powers", ["Solve this equation.", eq1], eq1, x1,
+        [words("Write every number as a power of %d." % b1),
+         maths("%d^(%s) × %d^(%s) = %s" % (
+             b1, index_text(i1), b1, index_text(j1), power(b1, t1))),
+         maths("%dx = %d" % (total, t1)), maths("x = %s" % fraction(x1))])
+
+    eq2 = "%d^(n) = %d^(x) ÷ %d^(y)" % (b2, b2 ** m2, b2 ** k2)
+    answer2 = "n = %s - %s" % (index_text(m2), index_text(k2, "y"))
+    q2 = item("index_equations.express",
+              ["Find n in terms of x and y.", eq2], answer2, [],
+              [words("Write every number as a power of %d." % b2),
+               maths("%d^(n) = %d^(%s) ÷ %d^(%s)" % (
+                   b2, b2, index_text(m2), b2, index_text(k2, "y"))),
+               words("Subtract the indices."), maths(answer2)],
+              identity=eq2, given=eq2)
+
+    p3, q3 = high3 + low3, -high3 * low3
+    eq3 = "%d^(x²) = %d^(x) × %d" % (b3, b3 ** p3, b3 ** q3)
+    q3_item = solutions_item(
+        "index_equations.quadratic", ["Find both values of x.", eq3], eq3, "x",
+        (high3, low3),
+        [maths("%d^(x²) = %d^(%s + %d)" % (b3, b3, index_text(p3), q3)),
+         maths(quadratic_equation(p3, q3, "x")),
+         maths("(x - %d)(x + %d) = 0" % (high3, -low3))])
+
+    k4, w4 = u + high4 + low4, -high4 * low4
+    eq4 = "(%d^(%dn) × 2^(n² - %s) × %d^(%d - %dn))/%d = 1" % (
+        2 * d, u, index_text(k4, "n"), d, v, u, 2 ** w4 * d ** v)
+    q4 = solutions_item(
+        "index_equations.collapse", ["Find both values of n.", eq4], eq4, "n",
+        (high4, low4),
+        [words("Split %d into 2 × %d. Collect the powers of %d first."
+               % (2 * d, d, d)),
+         maths("%dn + %d - %dn - %d = 0" % (u, v, u, v)),
+         words("The powers of %d cancel for every n. Now collect the powers "
+               "of 2." % d),
+         maths("%dn + n² - %s - %d = 0" % (u, index_text(k4, "n"), w4)),
+         maths(quadratic_equation(k4 - u, w4, "n")),
+         maths("(n - %d)(n + %d) = 0" % (high4, -low4))])
+    return [q1, q2, q3_item, q4]
+
+
 BUILDERS = (
     what_a_power_means,
     numbers_as_powers,
@@ -1662,6 +1768,7 @@ BUILDERS = (
     common_base,
     matching_indices,
     common_base_equations,
+    more_algebra,
 )
 
 

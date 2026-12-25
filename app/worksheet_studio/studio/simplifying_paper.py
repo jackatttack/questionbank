@@ -11,6 +11,7 @@ a range with the original question numbers.
 from questionbank import ladders
 from questionbank import simplifying_plan as legacy_plan
 from questionbank import simplifying_v2
+from questionbank.shorter_ladders import SIMPLIFYING
 
 from . import expanding_print as art
 from . import teaching_margin
@@ -68,6 +69,23 @@ def page_groups(count, key=False, cards=False):
             for i in range(1, count + 1, size)]
 
 
+def with_drawings_alone(groups):
+    """Two stages to a page, but a stage with drawings has its own."""
+    pages = []
+    for stage, group in enumerate(groups, 1):
+        drawn = any("figure" in q for q in group["questions"])
+        room = pages and len(pages[-1]) == 1 and not drawn and not any(
+            "figure" in q for q in groups[pages[-1][0] - 1]["questions"])
+        if room:
+            pages[-1] += (stage,)
+        else:
+            pages.append((stage,))
+    return pages
+
+
+BOTH = "Simplify each expression."      # the stage's line says this too
+
+
 def practice_cell(q, number, hint, cards):
     parts = [
         "[#block(width:100%,breakable:false)[",
@@ -100,7 +118,7 @@ def key_cell(q, number):
 
 
 def source(sheet, style, key=False, cards=False, grades=True, stages=None):
-    plans = {1: legacy_plan, 2: simplifying_v2}
+    plans = {1: legacy_plan, 2: simplifying_v2, 3: SIMPLIFYING}
     plan = plans[sheet["version"]]
     if sheet["ladder"] != plan.KEY:
         raise ValueError("Expected Simplifying expressions")
@@ -111,6 +129,8 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
                  if grades and not cards and not key else None)
 
     pages = page_groups(len(groups), key, cards)
+    if sheet["version"] >= SIMPLIFYING.VERSION and not (key or cards):
+        pages = with_drawings_alone(groups)
     if stages:
         first, last = stages
         if not 1 <= first <= last <= len(groups):
@@ -137,9 +157,11 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
             if not cards:
                 estimate = estimates[stage - 1] if estimates else None
                 parts.extend([
-                    teaching_margin.marker(stage, estimate)
-                    + '#text(15pt,fill:forest,weight:"bold")[%s]'
-                    % art.text(group["title"]),
+                    # In a block, so each number sits beside its own title.
+                    '#block(width:100%%,above:22pt)[%s#text(15pt,fill:forest,'
+                    'weight:"bold")[%s]]' % (
+                        teaching_margin.marker(stage, estimate),
+                        art.text(group["title"])),
                     "#v(6pt)",
                     "#line(length:100%,stroke:0.6pt+pale)",
                     "#v(9pt)",
@@ -154,6 +176,9 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
                 if key:
                     cells.append(key_cell(q, number))
                 else:
+                    if not cards and all(row.get("prompt", [""])[0] == BOTH
+                                         for row in group["questions"]):
+                        q = dict(q, prompt=q["prompt"][1:])
                     cells.append(practice_cell(q, number,
                                                originals[i]["layout"], cards))
 

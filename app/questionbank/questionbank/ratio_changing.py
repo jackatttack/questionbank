@@ -16,6 +16,7 @@ numbers always fit together. Set A is authored; other seeds keep each
 question's shape with fresh numbers.
 """
 
+import re
 from math import gcd
 from random import Random
 import hashlib
@@ -435,6 +436,23 @@ def equations(rng):
                                    notation(xy[3])),
                 *xy[:3], "both", ("x", "y")),
     ]
+
+
+CLUB = re.compile(
+    r"The same club has boys and girls in the ratio (\d+ : \d+)\. If (\d+) "
+    r"boys left instead, the ratio would be (\d+ : \d+)\. ")
+
+
+def club_alone(row):
+    """The second question of equations(), for a page without the first."""
+    prompt, found = CLUB.subn(
+        r"A club has boys and girls in the ratio \1. After \2 boys leave, the "
+        r"ratio is \3. ", row["prompt"][0])
+    if found != 1:
+        raise ValueError("Expected the club question")
+    return dict(row, prompt=[prompt] + row["prompt"][1:],
+                expression=row["expression"].replace(
+                    row["prompt"][0], prompt))
 
 
 def invariants(rng):

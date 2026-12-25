@@ -44,7 +44,7 @@ COLLECTIONS = {
     },
     "ratio": {
         "title": "Ratio",
-        "cover": "ratio.full",
+        "cover": "ratio.sharing",
         "origin": "Worksheet Studio",
         "status": "Available",
         "source": "projects/worksheet_studio/studio/ratio_scene.py",

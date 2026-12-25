@@ -1311,20 +1311,25 @@ def s28_challenge(rng):
                                          leg("S", "F", "guide")],
                            arcs=[{"at": "T", "from": a2, "to": "S",
                                   "label": "%d°" % inner}])
+    route = ("A walker travels %d km on a bearing of %s, then %d km on a bearing "
+             "of %s." % (d1, as_bearing(a1), d2, as_bearing(a2)))
     return [
         question("interior",
-                 ["A walker travels %d km on a bearing of %s, then %d km on a "
-                  "bearing of %s." % (d1, as_bearing(a1), d2, as_bearing(a2)),
-                  "Find the interior angle between the route back to the start "
-                  "and the route onwards to the finish."],
-                 "%d°" % inner, steps, worked=triangle),
+                 [route, "Find the interior angle where the walker turns. It is "
+                  "between the direction back to the start and the direction on "
+                  "to the finish."],
+                 "%d°" % inner,
+                 [step.replace("from B to A", "from T to S") for step in steps],
+                 worked=triangle),
         question("cosine_distance",
-                 ["Find the direct distance from the start to the finish."],
+                 [route, "Find the direct distance from the start to the finish. "
+                  "Give your answer to 1 decimal place."],
                  "%.1f km" % direct,
                  ["d² = %d² + %d² − 2 × %d × %d × cos %d°." % (d1, d2, d1, d2, inner),
                   "d = %.2f km." % direct]),
         question("challenge_bearing",
-                 ["Find the bearing of the finish from the start."],
+                 [route, "Find the bearing of the finish from the start. Give a "
+                  "three-figure bearing to the nearest degree."],
                  as_bearing(final),
                  ["Let α be the angle at the start and d the unrounded direct "
                   "distance.",
@@ -1337,12 +1342,12 @@ def s28_challenge(rng):
                   "and subtracting 360° if needed gives %s."
                   % (as_bearing(a1), as_bearing(final))]),
         question("information",
-                 ["Someone knows where the walk started and the direct distance, "
-                  "but not the bearing.",
-                  "Is the finish fixed? Explain."],
-                 "No. Every point at that distance from the start fits: they lie "
-                 "on a circle around it. The bearing is needed too.",
-                 ["Distance alone gives a circle of possible places."]),
+                 ["Someone knows where another walk started and the direct "
+                  "distance to its finish. They do not know a bearing.",
+                  "Describe all the places where the walk could finish."],
+                 "Any point on a circle. Its centre is the start and its radius "
+                 "is the direct distance.",
+                 ["The bearing from the start is also needed to fix one point."]),
     ]
 # ---- Assembly ------------------------------------------------------------
 

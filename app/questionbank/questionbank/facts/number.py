@@ -7,7 +7,8 @@ docs/FACTS_CARDS.txt.
 """
 
 from .cards import (
-    card, compare, fact, group, idea, mistake, mistakes, row, rules, table)
+    card, compare, fact, group, idea, method, mistake, mistakes, row, rules,
+    step, table)
 
 
 FACTORS = card(
@@ -347,6 +348,155 @@ RATIO = card(
                check="5*2**2 ~ 20")))
 
 
+RATIO_SHARING = card(
+    "ratio.sharing",
+    rules("What are you told? Find one part first",
+          fact("The total", "60 div {5} = 12",
+               "Divide by {all} the parts.", "£24 and £36",
+               picture="ratio_piles", check="60/5 ~ 12; 12*2 ~ 24; 12*3 ~ 36"),
+          fact("One share", "24 div {2} = 12",
+               "Divide by {that share's} parts.",
+               picture="share_known", check="24/2 ~ 12"),
+          fact("The difference", "12 div {1} = 12",
+               "Divide by the {extra} parts: $3 - 2$.",
+               picture="difference_known", check="12/(3-2) ~ 12"),
+          say="Every part is {the same size}. These all share in the ratio "
+              "2 : 3."),
+    group("Working with ratios",
+          fact("Simplify", "12 : 18 = {2 : 3}",
+               "Divide every part by {the same number}. Match units first.",
+               check="12/18 ~ 2/3"),
+          fact("As a fraction", 'a : b => a/({a + b})',
+               "The bottom is the {total} number of parts.",
+               check="2/5+3/5 ~ 1"),
+          fact("Join two ratios", "2 : 3, quad 4 : 5 => {8 : 12 : 15}",
+               "Make the {shared} part match: B is 3 and 4, so use 12.",
+               check="8/12 ~ 2/3; 12/15 ~ 4/5")),
+    group("The same ratio, written another way",
+          fact("1 : n", "5 : 12 = 1 : {2.4}",
+               "Divide both parts by the {first} one.", check="12/5 ~ 2.4"),
+          fact("Percentages", '3 : 2 => {60%} "and" {40%}',
+               "$3/5$ and $2/5$ of the {whole}.",
+               check="3/5*100 ~ 60; 2/5*100 ~ 40"),
+          fact("Using k", "x : y = 3 : 4 => x = {3k}, y = {4k}",
+               "$k$ is the size of {one} part.", check="(3*k)/(4*k) ~ 3/4")),
+    mistakes("Watch out",
+             mistake("Dividing by one part", "28 div 3 = 9.3",
+                     "28 div {7} = 4",
+                     "To share 28 in the ratio 3 : 4, there are {7} parts.",
+                     check="28/3 !~ 4; 28/7 ~ 4"),
+             mistake("Units that do not match", "50 : 2 = 25 : 1",
+                     "50 : 200 = {1 : 4}",
+                     "50p : £2. Change £2 to {200p} first.",
+                     check="50/2 !~ 1/4; 50/200 ~ 1/4")))
+
+PROPORTION_RATES = card(
+    "proportion.full",
+    method("7 pens, when 4 pens cost £3.20",
+           step("4 -> 3.20", "Start with what you {know}."),
+           step("1 -> {0.80}", "Divide both by 4 to find {one}.",
+                check="3.2/4 ~ 0.8"),
+           step("7 -> {5.60}", "Multiply both by {7}. The answer is £5.60.",
+                check="0.8*7 ~ 5.6")),
+    group("Rates: the unit tells you what to divide",
+          fact("Speed", '"speed" = {"distance"/"time"}',
+               "2 h 30 min is {2.5} hours.", check="2+30/60 ~ 2.5"),
+          fact("Density", '"density" = {"mass"/"volume"}',
+               "g/cm³ means grams in each {cm³}."),
+          fact("Pressure", '"pressure" = {"force"/"area"}',
+               "N/m² means newtons on each {m²}.")),
+    group("When both units change",
+          fact("Speed", '10 "m/s" = {36} "km/h"',
+               "There are {3600} seconds in an hour.",
+               check="10*3600/1000 ~ 36"),
+          fact("Density", '1 "g/cm³" = {1000} "kg/m³"',
+               "1 m³ is {1 000 000} cm³.", check="1000000/1000 ~ 1000"),
+          fact("Working together", "1/6 + 1/3 = {1/2}",
+               "Add what each does in {one hour}. The job takes 2 hours.",
+               higher=True, check="1/6+1/3 ~ 1/2")),
+    group("Proportion",
+          fact("Direct", "y = {k x}",
+               "Double one and the other {doubles}. $y div x$ never changes.",
+               higher=True, check="(k*2*x)/(k*x) ~ 2"),
+          fact("Inverse", "y = {k/x}",
+               "Double one and the other {halves}. $x times y$ never changes.",
+               higher=True, check="(k/(2*x))/(k/x) ~ 1/2"),
+          fact("Finding k", "y = k x^2, quad 20 = k times 2^2 => k = {5}",
+               "Put in {a pair you know} first.", higher=True,
+               check="5*2**2 ~ 20")))
+
+RATIO_PROBLEMS = card(
+    "ratio.problems",
+    rules("One ratio, three ways to use it",
+          fact("As fractions", "x : y = 3 : 4 => x/y = {3/4}",
+               "The parts become the {top and bottom}."),
+          fact("As an equation", "{4 x} = {3 y}",
+               "Cross multiply the {two fractions}.",
+               check="4*(3*k) ~ 3*(4*k)"),
+          fact("With k", "x = {3 k}, quad y = {4 k}",
+               "Then any expression is a number of {k}s.",
+               check="(3*k)/(4*k) ~ 3/4"),
+          say="Choose the one that fits {what you are told}."),
+    group("What stays the same?",
+          fact("Something is added", "(3k + 4)/(2k) = 1/1",
+               "The other amount {does not change}."),
+          fact("Something is given", '3k + 5k = {8k}',
+               "The {total} does not change.", check="3*k+5*k ~ 8*k")),
+    group("Finding other ratios",
+          fact("New expressions", "(2x + y) : 3y = {10 : 12} = {5 : 6}",
+               "Put in $x = 3k$ and $y = 4k$.",
+               check="(2*3+4)/(3*4) ~ 5/6"),
+          fact("From an equation", "3x - 2y = x + y => x : y = {3 : 2}",
+               "Collect first: $2x = {3y}$.", check="3*3-2*2 ~ 3+2"),
+          fact("From powers", "x^2 : y^2 = 9 : 16 => x : y = {3 : 4}",
+               "Take the {square root} of both parts.",
+               check="3**2/4**2 ~ 9/16")),
+    mistakes("Watch out",
+             mistake("Adding to the ratio", "3 : 2 => (3 + 4) : 2",
+                     "(3 {k} + 4) : 2 {k}",
+                     "The parts are not the real amounts."),
+             mistake("The equation backwards", "x : y = 3 : 4 => 3x = 4y",
+                     "x : y = 3 : 4 => {4x = 3y}",
+                     check="3*3 !~ 4*4; 4*3 ~ 3*4")))
+
+
+MIXED = card(
+    "number.mixed",
+    rules("One share, three ways to say it",
+          fact("As a ratio", "2 : 3 => {2 + 3 = 5} \" parts\"",
+               "Add the parts to find the {whole}.", check="2+3 ~ 5"),
+          fact("As a fraction", "{2/5}",
+               "The first share {over all the parts}."),
+          fact("As a percentage", "2/5 = {40%}",
+               "Now it is easy to {compare}.", check="2/5 ~ 40/100"),
+          say="Write every share in the {same form} first."),
+    group("What is it a share of?",
+          fact("Shares of one whole", "1/4 + 35% = {60%}",
+               "Of the {same amount}, so you can add.",
+               check="1/4+35/100 ~ 60/100"),
+          fact("A share of a share", '20% "of" 1/2 = {10%}',
+               "Of {different amounts}, so multiply.",
+               check="20/100*1/2 ~ 10/100")),
+    group("In a longer problem",
+          fact("One step at a time", '240 -> 156 -> {104}',
+               "Write down {how much is left} after each step."),
+          fact("Percentage profit", '"profit" / {"cost"} times 100',
+               "Compare the profit with the {cost}."),
+          fact("Work back", "42 / 0.35 = {120}",
+               "{Divide} by the share you know.", check="42/0.35 ~ 120",
+               higher=True),
+          fact("No total", '"choose" {100}',
+               "Then use the {same total} all the way through.",
+               higher=True)),
+    mistakes("Watch out",
+             mistake("The ratio as a fraction", "2 : 3 => 2/3",
+                     "2 : 3 => {2/5}", "$2/3$ compares the two parts."),
+             mistake("Adding two changes", '50% "off, then" 30% "off" = 80%',
+                     "0.5 times 0.7 = 0.35 => {65%}",
+                     "The second share is of a {smaller} price.",
+                     check="0.5*0.7 ~ 0.35")))
+
+
 AVERAGES = card(
     "averages.full",
     rules("Four measures of 2, 3, 3, 4, 6, 8, 9",
@@ -389,4 +539,5 @@ AVERAGES = card(
 
 
 CARDS = (FACTORS, FRACTIONS, INDICES, STANDARD_FORM,
-         PERCENTAGES, SURDS, RATIO, AVERAGES)
+         PERCENTAGES, SURDS, RATIO, RATIO_SHARING, PROPORTION_RATES,
+         RATIO_PROBLEMS, MIXED, AVERAGES)

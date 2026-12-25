@@ -11,6 +11,7 @@ first question has a page to itself and the later ones cannot give it away.
 import re
 
 from questionbank import similarity_plan as plan
+from questionbank.shorter_ladders import SIMILARITY
 
 from . import composite_scene, similarity_scene, stage_paper
 from . import number_notation
@@ -138,8 +139,7 @@ def drawing(fig, max_width, max_height):
                                                     label)
 
 
-RENDERER = stage_paper.StagePaper(
-    plan, plan.TOPIC, drawing, LINES,
+SETTINGS = dict(
     shared_size=CELL,
     cell_size=CELL,
     card_size=CARD,
@@ -149,9 +149,22 @@ RENDERER = stage_paper.StagePaper(
     prose=prose,
     key_figure_space=(8, 5),
     key_row_gap=18,
-    predict_first=PREDICT_FIRST,
 )
 
 
+def predictions(part):
+    """PREDICT_FIRST, as the stages of one part."""
+    return tuple(stage for stage in range(1, len(part.STAGES) + 1)
+                 if part.place(stage) in PREDICT_FIRST)
+
+
+RENDERER = stage_paper.StagePaper(
+    plan, plan.TOPIC, drawing, LINES, predict_first=PREDICT_FIRST, **SETTINGS)
+RENDERERS = {part.KEY: stage_paper.StagePaper(
+    part, part.TITLE, drawing, LINES, predict_first=predictions(part),
+    **SETTINGS) for part in SIMILARITY}
+
+
 def source(sheet, style, **options):
-    return RENDERER.source(sheet, style, **options)
+    renderer = RENDERERS.get(sheet["ladder"], RENDERER)
+    return renderer.source(sheet, style, **options)

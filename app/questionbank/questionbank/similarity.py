@@ -24,6 +24,9 @@ from .similarity_work import (
 TOPIC = plan.TOPIC
 KEY = plan.KEY
 VERSION = plan.VERSION
+STAGES = plan.STAGES
+instruction = plan.instruction
+OLDER = True         # shorter_ladders has the ladders to use now
 
 TIMES = {2: "twice", 3: "three times", 4: "four times"}
 

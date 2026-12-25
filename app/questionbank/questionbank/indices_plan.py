@@ -1,4 +1,4 @@
-"""Laws of indices: teaching plan (v1, all 30 stages).
+"""Laws of indices: teaching plan (v2, all 31 stages).
 
 Role: plan · Part of: questionbank/indices · Pure
 
@@ -6,13 +6,15 @@ Built to docs/INDICES_TEACHING_PLAN.txt (teacher reviewed 18 Dec, 9/10).
 Stages 1-16 are Foundation: meaning, multiplying, dividing, the zero
 index, powers of powers, choosing and combining rules, negative indices
 and a review. Higher stages 17-27 cover fractional indices and
-combinations. Stages 28-30 are optional common-base equations.
+combinations. Stages 28-31 are optional common-base equations. Version 2
+added stage 31 and left stages 1-30 exactly as they were.
 The approved notation is recorded in INDICES_TEACHING_PLAN.txt.
 """
 
 TOPIC = "Laws of indices"
 KEY = "indices.full"
-VERSION = 1
+VERSION = 2
+SAME_STAGES = (1,)       # editions whose stages are all here, unchanged
 
 # (title, form codes, instruction printed under the stage title)
 STAGES = (
@@ -127,6 +129,10 @@ STAGES = (
      "index_equations.fractional_solution index_equations.linear_exponents "
      "index_equations.linear_exponents indices.error",
      "Solve each equation. Write both sides as powers of the same number."),
+    ("When the powers need more algebra",
+     "index_equations.both_powers index_equations.express "
+     "index_equations.quadratic index_equations.collapse",
+     "Write everything as powers of prime numbers first."),
 )
 
 

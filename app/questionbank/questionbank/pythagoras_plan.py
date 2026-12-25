@@ -1,4 +1,4 @@
-"""Pythagoras: teaching plan (v1 draft).
+"""Pythagoras: teaching plan (v2).
 
 Role: plan · Part of: questionbank/pythagoras · Pure
 
@@ -10,7 +10,7 @@ blocks append rows; never reorder them.
 
 TOPIC = "Pythagoras"
 KEY = "pythagoras.full"
-VERSION = 1
+VERSION = 2
 
 # (title, form codes, instruction printed under the stage title)
 STAGES = (
@@ -137,6 +137,11 @@ STAGES = (
      "pythagoras.challenge",
      "Challenge. Some of these questions need expanding brackets and solving "
      "quadratic equations."),
+    ("Working backwards",
+     "pythagoras.backwards pythagoras.backwards pythagoras.backwards "
+     "pythagoras.backwards",
+     "Use the perimeter or the area to find a length first. All lengths are "
+     "in centimetres."),
 )
 
 

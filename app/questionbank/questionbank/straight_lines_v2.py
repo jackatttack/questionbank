@@ -33,6 +33,7 @@ from .straight_lines_model import (
 TOPIC = original.TOPIC
 KEY = original.KEY
 VERSION = 2
+OLDER = True         # shorter_ladders has the ladders to use now
 PREFIX = original.PREFIX
 
 GRID = (-5, 5)          # default x and y range of every plot scene

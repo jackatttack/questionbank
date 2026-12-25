@@ -63,6 +63,7 @@ WORK_LINES = {
     "poly_sides_ext": 3, "poly_sides_int": 4, "poly_reg_mixed": 4,
     "poly_exist": 4, "poly_sides_sum": 4, "poly_algebra": 5,
     "poly_fit": 4, "poly_explore": 5, "poly_challenge": 5,
+    "poly_gap": 9, "poly_between": 7, "poly_hidden": 10, "poly_extended": 9,
     "connect_explore": 6, "connect_enough": 5, "connect_fact": 4,
     "connect_nested": 3, "connect_apex": 4, "connect_between": 5,
     "connect_cross": 5, "connect_equal": 6, "connect_route": 6,

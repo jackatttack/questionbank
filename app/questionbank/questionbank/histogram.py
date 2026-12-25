@@ -459,13 +459,36 @@ def part_of_bar(case, rng):
                                     num(under))], figure=seen,
                  worked=draw(shaded(edges, heights, 0, cut))),
         question("between_values", "Estimate how many people waited from %d "
-                 "minutes up to %d minutes." % (low, high), num(between),
+                 "minute%s up to %d minutes." % (low, "s"[low == 1:], high), num(between),
                  [area_steps(pieces(edges, heights, low, high))],
                  figure=seen, worked=draw(shaded(edges, heights, low, high))),
-        question("even_spread", "What do you assume when you use part of a "
-                 "bar?", "The times are spread evenly through that class.",
-                 ["The histogram does not show where they are."],
+        question("even_spread", "You used part of a bar to estimate. How did "
+                 "you assume the waiting times are spread within each class?",
+                 "Roughly evenly within each class",
+                 ["This is about the times inside one class. It does not mean "
+                  "that every class has the same number of people."],
                  figure=seen)]
+
+
+def could_be(edges, counts, cut, target):
+    """The reason why exactly target people could, or could not, have waited
+    less than cut. A possible target comes with times that make it happen."""
+    fewest, most = certain_and_possible(edges, counts, cut)
+    if target < fewest:
+        return ["At least %d people waited less than %d minutes. That is %d "
+                "more than %d." % (fewest, cut, fewest - target, target)]
+    if target > most:
+        return ["At most %d people could have waited less than %d minutes. "
+                "That is %d fewer than %d." % (most, cut, target - most,
+                                               target)]
+    early, late = target - fewest, most - target
+    after = min(cut + 2, edges[3] - 1)
+    return ["%d people must have waited less than %d minutes, so we need "
+            "%d more." % (fewest, cut, early),
+            "Of the %d people in the class %s, %d could have waited %d minutes "
+            "and the other %d could have waited %d minutes." % (
+                counts[2], classes(edges, "t")[2], early, cut - 1, late,
+                after)]
 
 
 def sure_of(case, rng):
@@ -480,20 +503,19 @@ def sure_of(case, rng):
     total, names = sum(counts), classes(edges, "t")
     seen = above(together(given(WAITING), draw()))
     return [
-        question("fewest", "What is the smallest possible number of people who "
-                 "waited less than %d minutes?" % cut, fewest,
+        question("fewest", "At least how many people must have waited less "
+                 "than %d minutes?" % cut, fewest,
                  ["Everyone in the first two classes did.",
                   "Perhaps no one in the third class did."], figure=seen),
-        question("most", "What is the largest possible number of people who "
-                 "waited less than %d minutes?" % cut, most,
+        question("most", "At most how many people could have waited less "
+                 "than %d minutes?" % cut, most,
                  ["Perhaps everyone in the third class did.",
                   "%s = %d" % (plus(counts[:3]), most)], figure=seen),
         question("could_be", "Could exactly %d people have waited less than %d "
-                 "minutes? Explain." % (target, cut),
+                 "minutes? Show how, or explain why it is impossible." % (
+                     target, cut),
                  "Yes" if possible else "No",
-                 ["%d is between %d and %d." % (target, fewest, most)
-                  if possible else "The number must be from %d to %d." % (
-                      fewest, most)], figure=seen),
+                 could_be(edges, counts, cut, target), figure=seen),
         question("exact_median", "Can you find the exact median from the "
                  "histogram? Explain.", "No",
                  ["The %d people have their middle in the class %s, but the "

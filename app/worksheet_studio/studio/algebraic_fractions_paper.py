@@ -18,8 +18,10 @@ TITLE = "Algebraic fractions"
 
 def source(sheet, style, key=False, cards=False, grades=True, stages=None):
     from questionbank import algebraic_fractions_v2
-    plans = {1: plan, 2: algebraic_fractions_v2}
+    # v3 is v2 with one more stage, so one module serves both.
+    plans = {1: plan, 2: algebraic_fractions_v2, 3: algebraic_fractions_v2}
     if sheet["ladder"] != plan.KEY:
         raise ValueError("Expected Algebraic fractions")
     edition = plans[sheet["version"]]
-    return base.compose(sheet, edition, TITLE, style, key, cards, grades, stages)
+    return base.compose(sheet, edition, TITLE, style, key, cards, grades, stages,
+                        once={32: ("Simplify fully.",)})

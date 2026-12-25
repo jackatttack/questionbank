@@ -28,6 +28,9 @@ worksheets and saved sets are kept.
   Easy, Medium or Hard worksheet with answers.
 - **Ladder**: each stage has a *Review* line underneath. Mark it *Happy with
   this* or *Needs work*, and add a note.
+- **Ink**: the buttons under a stage copy one question as handwriting, with its
+  diagram. Paste it into a GoodNotes page, where you can move, recolour and rub
+  it out like your own. *Note* adds the line printed above the questions.
 - **Review**: suggests what to look at next. **Send feedback** at the top puts
   all your notes in one file to share.
 
@@ -41,3 +44,10 @@ starts.
 | QuestionBank | `Documents/QuestionBank` |
 | [Foundry](https://github.com/jackatttack/foundry), the PDF engine | `Documents/foundry` |
 | [editorkit](https://github.com/jackatttack/editorkit), the windows | `site-packages-3` |
+
+## Credits
+
+Copy as ink was written from the GoodNotes format notes published by InkLift
+(yellowHatpro), parser-for-goodnotes (Kaih1825) and notability-goodnotes
+(jakubfabrici). QuestionBank is not connected with GoodNotes, and an update to
+GoodNotes could stop the ink from pasting.

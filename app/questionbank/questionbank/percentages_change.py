@@ -8,6 +8,7 @@ Compound balances are rounded once, at the end.
 """
 
 from fractions import Fraction as F
+from math import lcm
 
 from .percentages_work import (
     back_steps, bar, bars, by_multiplier, change_steps, factor, gbp, money,
@@ -632,6 +633,30 @@ def working_backwards(rng):
                  gbp(d), gbp(low)), d, low, t, False)]
 
 
+def whole_people(adults, more, less):
+    """The working for a group of adults and children. The group is the
+    smallest multiple of 100 that keeps every number of people whole."""
+    big, small = adults * factor(more, True), (100 - adults) * factor(
+        less, False)
+    times = lcm(F(big).denominator, F(small).denominator)
+    everyone = 100 * times
+    before = adults * times, (100 - adults) * times
+    after = big * times, small * times
+    total = sum(after)
+    change = abs(total - everyone)
+    return ["Use a group of %d people%s: %d adults and %d children." % (
+                everyone, "" if times == 1 else
+                ", so that every number is whole", *before),
+            "%d × %s = %s and %d × %s = %s" % (
+                before[0], full(factor(more, True)), full(after[0]),
+                before[1], full(factor(less, False)), full(after[1])),
+            "%s + %s = %s, which is %s %s than %d." % (
+                full(after[0]), full(after[1]), full(total), full(change),
+                "more" if total > everyone else "fewer", everyone),
+            "%s ÷ %d × 100 = %s" % (full(change), everyone,
+                                    full(F(change * 100, everyone)))]
+
+
 def practice_higher(rng):
     a, x, y = chosen(rng, (200, 15, 20), lambda r: (
         r.randrange(100, 900, 50), r.choice((5, 10, 15, 20, 25, 30)),
@@ -664,7 +689,6 @@ def practice_higher(rng):
     adults, more, less = chosen(rng, (60, 10, 5), group)
     kids = 100 - adults
     net = F(adults * more - kids * less, 100)
-    big, small = adults * factor(more, True), kids * factor(less, False)
     return [
         question("repeated_back", "A price goes up by %d%%, then down by %d%%. "
                  "It is now %s. Find the original price." % (x, y, gbp(now)),
@@ -690,13 +714,7 @@ def practice_higher(rng):
                  "of children falls by %d%%. Find the overall percentage "
                  "change." % (adults, more, less),
                  "%s %s" % (pct(abs(net)), way(net > 0)),
-                 ["Use a group of 100: %d adults and %d children." % (adults,
-                                                                    kids),
-                  "%d × %s = %s and %d × %s = %s" % (
-                      adults, full(factor(more, True)), full(big), kids,
-                      full(factor(less, False)), full(small)),
-                  "%s + %s = %s, compared with 100." % (
-                      full(big), full(small), full(big + small))])]
+                 whole_people(adults, more, less))]
 
 
 LINKED = {simple_interest, compound}

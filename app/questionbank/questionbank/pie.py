@@ -446,7 +446,7 @@ def precision(rng):
     angles = [c * unit for c in counts]
     near = [rounded(a, 0) for a in angles]
     early = rounded(unit, 0)
-    lost = 360 - early * total
+    lost = 360 - early * total         # an overlap when it is negative
     need(total in (7, 11, 13, 14, 17, 19, 21, 22, 23) and sum(near) == 360
          and min(near) >= 40 and lost)
     facts = together(
@@ -454,21 +454,24 @@ def precision(rng):
         table([[thing, *names], ["Votes", *counts]]))
     seen = above(together(*facts["parts"], BLANK))
     alone = above(facts)                 # when a question stands alone
+    fraction = dict(seen, card=facts)    # no blank circle before it is needed
     return [
         question("exact_unit", "Write the exact angle for one vote as a "
                  "fraction.", "%s°" % simplest(360, total),
                  ["360 ÷ %d is not a whole number, so leave it as a fraction."
-                  % total], figure=seen),
+                  % total], figure=fraction),
         question("rounded_angles", "Work out the three angles, each to the "
                  "nearest degree.", joined(degrees(n) for n in near),
                  ["%d × 360 ÷ %d ≈ %s" % (c, total, num(n))
                   for c, n in sorted(set(zip(counts, near)))]
                  + ["%s = 360" % plus(near)], figure=alone),
-        question("round_early", "A pupil rounds the angle for one vote to %s°, "
-                 "then multiplies. Why does the pie chart not work?" % num(
+        question("round_early", "A pupil uses %s° for every vote. Will the "
+                 "sectors leave a gap or overlap? By how many degrees?" % num(
                      early),
-                 "The angles add to %s°, not 360°." % num(early * total),
-                 ["%d × %s = %s" % (total, num(early), num(early * total))],
+                 "%s of %s°" % ("A gap" if lost > 0 else "An overlap",
+                                num(abs(lost))),
+                 ["%d × %s° = %s°" % (total, num(early), num(early * total)),
+                  "A full turn is 360°."],
                  figure=alone),
         question("draw_pie", "Draw and label the pie chart.",
                  joined("%s %s" % (n, degrees(a)) for n, a in zip(
@@ -492,21 +495,20 @@ def two_events(rng):
     sectors = [("Sprint", angles[0], degrees(angles[0])),
                ("Jumps", angles[1], degrees(angles[1])),
                ("Distance", angles[2], "")]
-    facts = given("%d people took part in the first event." % total,
-                  "%d people took part in the second event, and %d of them "
-                  "chose sprint." % (second, some))
-    first = pie(sectors, "First event")
-    seen = above(together(facts, pies(first, pie(title="Second event"),
+    facts = given("%d people took part in sports day A." % total,
+                  "%d people took part in sports day B, and %d of them chose "
+                  "sprint." % (second, some))
+    first = pie(sectors, "Sports day A")
+    seen = above(together(facts, pies(first, pie(title="Sports day B"),
                                       true=True)))
     alone = above(together(facts, pies(first)))  # one question by itself
     return [
-        question("count_of_rest", "How many people chose distance at the first "
-                 "event?", c,
+        question("count_of_rest", "How many people chose distance at sports day A?", c,
                  ["360 − %s − %s = %s" % (*map(num, angles[:2]),
                                           num(angles[2])),
                   "%s/360 × %d = %d" % (num(angles[2]), total, c)],
                  figure=seen),
-        question("draw_pie", "Draw a pie chart for the second event with two "
+        question("draw_pie", "Draw the pie chart for sports day B. Use two "
                  "sectors, Sprint and Other.",
                  "Sprint %s and Other %s" % (degrees(there),
                                              degrees(360 - there)),
@@ -514,15 +516,16 @@ def two_events(rng):
                  figure=seen,
                  worked=pies(labelled(("Sprint", "Other"),
                                       (there, 360 - there)))),
-        question("claim", "A reporter says that more people chose sprint at the "
-                 "second event. Is this true? Show how you know.", "No",
-                 ["First event: %s/360 × %d = %d" % (num(angles[0]), total,
+        question("claim", "A reporter says that more people chose sprint at "
+                 "sports day B. Is the reporter right? Compare the numbers.", "No",
+                 ["Sports day A: %s/360 × %d = %d" % (num(angles[0]), total,
                                                      a),
-                  "Second event: %d. Its share is larger, but its number is "
+                  "Sports day B: %d. Its share is larger, but its number is "
                   "smaller." % some], figure=alone),
-        question("choose_chart", "Which type of chart would let you compare the "
-                 "numbers of people directly?", "A bar chart",
-                 ["Bars on one scale show numbers. A pie chart shows shares."],
+        question("choose_chart", "Which type of chart would make the two sprint "
+                 "numbers easiest to compare?", "A bar chart",
+                 ["Draw one bar for each sports day, on the same scale. A pie "
+                  "chart shows shares."],
                  figure=alone)]
 
 

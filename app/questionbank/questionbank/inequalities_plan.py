@@ -1,4 +1,4 @@
-"""Inequalities: teaching plan (v1, all 32 stages).
+"""Inequalities: teaching plan (v2, all 33 stages).
 
 Role: plan · Part of: questionbank/inequalities · Pure
 
@@ -6,12 +6,14 @@ Built to docs/INEQUALITIES.txt. A solution is a set, so the ladder tests one
 value, then looks for all of them. Symbols and number lines come first, then
 solving, then the one operation that reverses the sign. Both ends, regions and
 quadratics follow after Foundation. x is any real number unless a question
-asks for integers. Stages 22, 23 and 32 are independent practice.
+asks for integers. Stages 22, 23 and 32 are independent practice. Version 2 added
+stage 33 and left stages 1 to 32 exactly as they were.
 """
 
 TOPIC = "Inequalities"
 KEY = "inequalities.full"
-VERSION = 1
+VERSION = 2
+SAME_STAGES = (1,)       # editions whose stages are all here, unchanged
 
 BLOCKS = (
     ("A", "What the symbols say", 1, 5),
@@ -23,6 +25,7 @@ BLOCKS = (
     ("G", "Two conditions", 24, 25),
     ("H", "Regions", 26, 28),
     ("I", "Quadratic inequalities", 29, 32),
+    ("J", "Harder quadratic inequalities", 33, 33),
 )
 
 MEANING = "inequality.meaning"
@@ -43,7 +46,8 @@ SKILLS = {
     WHOLE: "integer_limit integer_claim decision",
     DOUBLE: "double combine",
     REGION: "test_point shade_side shade_region count_pairs",
-    QUADRATIC: "read_graph quadratic repeated_root quadratic_context",
+    QUADRATIC: "read_graph quadratic repeated_root quadratic_context "
+               "leading",
 }
 OWNER = {code: skill for skill, codes in SKILLS.items()
          for code in codes.split()}
@@ -146,6 +150,10 @@ STAGES = (
      "Find all the real values of x that satisfy each inequality."),
     ("Inequalities: practice 3",
      "double quadratic count_pairs quadratic_context", "Give reasons."),
+
+    # J. Harder quadratic inequalities
+    ("A number in front of x²", "leading leading leading leading",
+     SOLVE_EACH + " Find where each bracket is zero first."),
 )
 
 

@@ -317,7 +317,7 @@ STAGES = (
     inherited(10),
     inherited(11),
     stage("Reversing squares and roots",
-          "Isolate the power or root before applying its inverse.",
+          "Get the squared term or the square root on its own first.",
           square_bridge,
           "subject.square subject.square subject.root subject.root"),
     inherited(12),

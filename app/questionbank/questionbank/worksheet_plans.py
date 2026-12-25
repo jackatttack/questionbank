@@ -25,6 +25,9 @@ Levels
 Every exercise is all Foundation or all Higher (progression.py), so a sheet
 can mark its Higher exercises.
 
+A ladder made shorter in shorter_ladders.py keeps its homework: the numbers
+here are the stages of the long ladder, which still makes the questions.
+
 The wording of an exercise is taken from the ladder's own questions. Give a
 wording here only when the ladder has none (a bare expression) or when it
 is written for teaching rather than for homework.
@@ -75,6 +78,8 @@ PERIMETER = "Find the value of x in each shape"
 FIND_ANGLE = "Find the angle marked x"
 FIND_BOTH = "Find the angles marked x and y"
 ONE_PLACE = "Find x to one decimal place"
+AREA_PLACE = ("Find the area to one decimal place. Lengths are in "
+              "centimetres")
 TWO_PLACES = "Solve. Give your answers to two decimal places"
 EXACT = "Solve. Give exact answers"
 NTH = "Find the nth term of each arithmetic sequence"
@@ -98,6 +103,8 @@ SHOWN_CENTRE = "Where O is shown, it is the centre"
 TANGENT = "UT is a tangent to the circle at A"
 
 # Keys are a stage, or a (stage, question) pair.
+SIMPLIFIED = "Work out. Simplify your answers"
+
 GIVENS = {
     "circle.theorems": {
         **dict.fromkeys((5, 8, 9, 11), CENTRE),
@@ -155,6 +162,7 @@ GIVENS = {
     "statistics.pie": {
         9: "Someone says that every angle on this chart is exact",
         10: "The charts show how two classes travel to school",
+        12: "At each sports day, each person chose one activity",
     },
     "statistics.tables": {
         1: "Each card shows the number of goals in one match",
@@ -211,6 +219,61 @@ GIVENS = {
         13: "Triangle ABC is rotated about (0, 0) and then translated. A "
             "finishes at P, B at Q and C at R",
     },
+    "trigonometry.connected": {
+        10: "Lengths are in centimetres",
+        12: "ABCD is a rectangle",
+    },
+    "trigonometry.area": {
+        1: "Lengths are in centimetres. AD is perpendicular to BC",
+        2: "Lengths are in centimetres. AD is perpendicular to BC",
+        3: "Lengths are in centimetres. AD is perpendicular to BC",
+        7: "Lengths are in centimetres",
+        11: "The two arms are in centimetres and stay the same length",
+        17: "ABCD is a parallelogram. Lengths are in centimetres",
+        18: "Lengths are in centimetres",
+    },
+    "area.circles": {
+        1: "O is the centre",
+        6: "Leave π in your answers",
+        7: "Give lengths and areas to 1 decimal place",
+        8: "Leave π in your answers",
+        9: "Leave π in your answers",
+        10: "Give answers to 1 decimal place",
+        12: "Leave π in your answers",
+        14: "The circle touches all four sides of the square. Leave π in "
+            "your answers",
+        15: "Each side of the triangle is the diameter of a semicircle. "
+            "Leave π in your answers",
+        16: "Give exact answers. Keep π where needed",
+        17: "A, B and C are on a circle with centre O. Round lengths and "
+            "areas to 1 decimal place",
+        18: "O is the centre. Leave π in your answers",
+        20: "Leave π in your answers",
+    },
+    "trigonometry.sine": {
+        3: "CD is perpendicular to AB",
+        8: "Lengths are in centimetres",
+        9: "Lengths are in centimetres",
+        10: "Lengths are in centimetres",
+        12: "Each angle is between 0° and 180°",
+        13: "Start at A and follow the ray. The circle marks every point at "
+            "distance BC from C. Lengths are in centimetres",
+        14: "Give answers to 1 decimal place",
+        15: "Give answers to 1 decimal place",
+        16: "Lengths are in centimetres. AC is a diagonal of ABCD",
+        17: "Lengths are in centimetres. ACD and BCE are straight lines",
+        20: "Lengths are in centimetres",
+    },
+    "trigonometry.cosine": {
+        3: "Lengths are in centimetres. AB and AC stay the same length",
+        5: "Lengths are in centimetres",
+        8: "Lengths are in centimetres",
+        23: "B is due east of A. Give the bearing to the nearest degree",
+        24: "Lengths are in centimetres. AC is a diagonal of ABCD",
+        25: "ABCD is a parallelogram. Lengths are in centimetres",
+        26: "Lengths are in centimetres",
+        27: "Lengths are in centimetres. Give answers to 1 decimal place",
+    },
     "trigonometry.exact": {
         4: "This triangle is half of an equilateral triangle",
         5: "This triangle is half of an equilateral triangle",
@@ -254,7 +317,9 @@ GIVENS = {
         17: "AB is parallel to CD. AD and BC are straight lines that cross at O",
         18: "The pole and the tree are vertical and the ground is level. The "
             "shadows are measured at the same time",
+        (22, 1): "The two badges are similar",
         (22, 2): "The two badges are similar",
+        (22, 3): "The two badges are similar",
         23: "The two rectangular panels are similar",
         24: "DE is parallel to BC",
         25: "DE is parallel to BC",
@@ -271,11 +336,11 @@ GIVENS = {
         31: "Give your answer to the nearest penny",
     },
     "standard_form.full": {
-        (45, 2): "Light travels approximately 3 × 10⁸ metres per second",
-        61: "Light and radio signals travel at approximately 3 × 10⁵ km/s",
-        63: "Two planets move in circles round the same star",
-        66: "Estimate by first rounding to one significant figure",
-        75: "Both sides of the rectangle are rounded to two significant "
+        (43, 2): "Light travels approximately 3 × 10⁸ metres per second",
+        59: "Light and radio signals travel at approximately 3 × 10⁵ km/s",
+        61: "Two planets move in circles round the same star",
+        64: "Estimate by first rounding to one significant figure",
+        71: "Both sides of the rectangle are rounded to two significant "
             "figures",
     },
     "factors.full": {
@@ -466,6 +531,84 @@ PLANS = {
             stretch(problems("61.3 62.1 62.3 68.4 69.3-4 77.4", 6)),
         ],
     },
+    "ratio.sharing": {
+        "easy": [
+            drill("9.2 9.4 10.1", FULLY),
+            drill("11.2-3", FULLY, 9),
+            drill("8.1-3", "Find the missing number"),
+            drill("14.1", "Write in the form 1 : n", 8),
+            drill("18.1-2", "Share", 8),
+            problems("4.2 5.4 18.3-4 20.2 20.4", 6),
+        ],
+        "medium": [
+            drill("12", FULLY),
+            drill("13.1-2", FULLY, 8),
+            drill("14.2", "Write in the form 1 : n", 8),
+            drill("19.2 24.1-2", "Share", 9),
+            problems("15.3 20.3 21.1-3 22.2-3 27.1", 8),
+        ],
+        "hard": [
+            drill("13.3-4", FULLY, 6),
+            drill("24.3", "Share", 4),
+            problems("22.4 23.2 23.4 27.3", 4),
+            problems("28.2 29.3 30.3-4", 4),
+            stretch(problems("25.3-4 29.4 31.2-3", 6)),
+        ],
+    },
+    "proportion.full": {
+        "easy": [
+            problems("2.3-4 3.1 3.3", 6),
+            problems("4.2 5.2 6.1-2 9.1", 6),
+            problems("12.1-2 13.1", 4),
+        ],
+        "medium": [
+            problems("5.1 7.2 7.4 8.1", 6),
+            problems("9.3-4 13.4 14.1-3", 6),
+            problems("15.1 15.3 16.2 17.3 18.1 18.4", 6),
+        ],
+        "hard": [
+            problems("8.2-4 18.2", 4),
+            problems("22.1-3 23.1-3", 6),
+            problems("25.1 25.3 26.1 26.3", 4),
+            stretch(problems("22.4 27.1-3 28.3-4", 6)),
+        ],
+    },
+    "number.mixed": {
+        "easy": [
+            problems("1.1-3 2.1-3", 6),
+            problems("3.1-2 4.1-2 5.1-2", 6),
+        ],
+        "medium": [
+            problems("2.4 3.3-4 4.4 5.3 7.1", 6),
+            problems("6.2 7.3 8.1 9.2 9.4 10.1", 6),
+        ],
+        "hard": [
+            problems("7.2 10.2 11.2-3 12.1-2", 6),
+            problems("13.2-4 14.1-2 14.4", 6),
+            stretch(problems("16.1 16.4 17.2 18.1", 4)),
+        ],
+    },
+    "ratio.problems": {
+        "easy": [
+            drill("10.1", "Find each ratio in its simplest form", 6),
+            problems("7.1 7.3-4 8.1", 6),
+            problems("2.1 2.3 3.1-2 6.3", 6),
+        ],
+        "medium": [
+            drill("9.1-3", RATIO_X, 6),
+            drill("10.2-3", "Find each ratio in its simplest form", 6),
+            problems("1.1 3.3 4.1 4.3", 6),
+            problems("8.3 15.1-2", 3),
+        ],
+        "hard": [
+            drill("11", "Find the value of each expression", 6),
+            drill("12.1-2", "Find the ratio x : y", 6),
+            problems("1.2-3 4.4 5.1 5.3", 5),
+            stretch(drill("13.1-3", "x and y are positive. Find the ratio "
+                          "x : y", 6)),
+            stretch(problems("1.4 12.4 14.2 14.4", 4)),
+        ],
+    },
     "simplifying.full": {
         "easy": [
             drill("1 2.1-2", SIMPLIFY),
@@ -592,6 +735,7 @@ PLANS = {
             drill("30", FULLY, 6),
             stretch(drill("26", ONE_FRACTION, 6)),
             stretch(drill("31.1-2", FULLY, 4)),
+            stretch(drill("32.1-3", FULLY, 4)),
             stretch(problems("31.3-4", 2)),
         ],
     },
@@ -624,6 +768,97 @@ PLANS = {
             drill("20.1-2", "Rationalise the denominator", 6),
             stretch(drill("20.3", "Rationalise the denominator", 4)),
             stretch(problems("20.4 22", 6)),
+        ],
+    },
+    "trigonometry.area": {
+        "easy": [
+            drill("6", "Write an expression for the area. Lengths are in "
+                  "centimetres", 4),
+            drill("19.1", AREA_PLACE, 4),
+            problems("1.3 5.4 10.1-2", 4),
+        ],
+        "medium": [
+            drill("8", "Find the exact area. Lengths are in centimetres", 6),
+            drill("13.3-4", "Find x. Give answers that are not whole numbers "
+                  "to one decimal place", 4),
+            problems("7.1-2 10.3-4 12.4 17.3", 6),
+        ],
+        "hard": [
+            problems("16", 4),
+            problems("11.4 15.4 17.4 18.4 19.3-4", 6),
+            stretch(problems("20.1-2 20.4", 3)),
+        ],
+    },
+    "area.circles": {
+        "easy": [
+            drill("3.1-2", "Find the circumference. Leave π in your answers",
+                  6),
+            drill("5.1-2", "Find the area. Leave π in your answers", 6),
+            problems("3.3 5.3 7.1", 4),
+        ],
+        "medium": [
+            drill("6.1 6.3", "Find the area", 4),
+            drill("6.2 6.4", "Find the perimeter", 4),
+            problems("7.2-4 8.2-3 12.3", 6),
+        ],
+        "hard": [
+            problems("9.4 11.1 11.4 13.2 14.4 15.3 16.2-4", 8),
+            stretch(problems("17.2 18.3 19.3-4", 4)),
+        ],
+    },
+    "trigonometry.sine": {
+        "easy": [
+            drill("5.1-2", "Write an equation with x on top. Do not work out "
+                  "x. Lengths are in centimetres", 4),
+            drill("7", "Find x to one decimal place. Lengths are in "
+                  "centimetres", 6),
+            problems("8.1-3", 4),
+        ],
+        "medium": [
+            drill("9.1-3", "Find x to one decimal place", 4),
+            drill("10.1-3", "Find angle x to one decimal place", 4),
+            problems("8.4 9.4 10.4 19.1 20.3", 5),
+        ],
+        "hard": [
+            problems("14.4 15.3-4 16.2-3 19.2 19.4 20.4", 8),
+            stretch(problems("17.4 21.2-4", 4)),
+        ],
+    },
+    "trigonometry.cosine": {
+        "easy": [
+            drill("7", "Write an equation for x². Do not work it out", 4),
+            drill("12.1-3", "Find the third side to one decimal place. "
+                  "Lengths are in centimetres", 4),
+            problems("5.4 8.1-2 12.4 19.1", 5),
+        ],
+        "medium": [
+            drill("10.1-3", "Find the exact value of x. Lengths are in "
+                  "centimetres", 4),
+            drill("17", "Find the angle to one decimal place. Lengths are "
+                  "in centimetres", 4),
+            problems("18.4 19.2-3 22.2 27.3", 5),
+        ],
+        "hard": [
+            problems("18.4 20.4 22.2 22.4 23.2 24.3 25.4 27.2-4", 8),
+            stretch(problems("26.1 26.3 28.1 28.4", 4)),
+        ],
+    },
+    "trigonometry.connected": {
+        "easy": [
+            drill("4", "Write an equation for h", 4),
+            drill("6.1-2", ONE_PLACE, 4),
+            problems("12.1-2 11.1", 4),
+        ],
+        "medium": [
+            drill("6.3-4", ONE_PLACE, 4),
+            drill("7.1-3", "Find angle x to one decimal place", 3),
+            drill("9.1 9.3-4", ONE_PLACE, 3),
+            problems("10.1 10.3 12.3-4", 4),
+        ],
+        "hard": [
+            problems("9.2 10.3 11.3", 3),
+            problems("13.1-3 14.1-4", 7),
+            stretch(problems("15.2-4 16.2-3", 4)),
         ],
     },
     "trigonometry.right": {
@@ -715,7 +950,8 @@ PLANS = {
             drill("28.1 28.3-4", "Write", 6),
             drill("29.2-4", SOLVE, 6),
             stretch(drill("24.2 27.3", "Work out", 6)),
-            stretch(drill("30", SOLVE, 6)),
+            stretch(drill("30 31.1", SOLVE, 6)),
+            stretch(problems("31.2-4", 3)),
         ],
     },
     "bearings.full": {
@@ -762,6 +998,7 @@ PLANS = {
             drill("16.3", "Find the height of each triangle, then its area", 2),
             drill("26.1 26.3-4", FIND_X, 3),
             stretch(problems("21.2 21.4 25.3-4 28.1 28.4", 6)),
+            stretch(problems("29", 4)),
         ],
     },
     "angles.foundations": {
@@ -855,6 +1092,7 @@ PLANS = {
             problems("15.1-4 17.3", 6),
             stretch(problems("16.2-3", 4)),
             stretch(problems("18.3-4", 2)),
+            stretch(problems("19", 4)),
         ],
     },
     "angles.connected": {
@@ -1101,6 +1339,7 @@ PLANS = {
             problems("5.4 7.4 15.2", 4),
             stretch(drill("11.4", "Each line meets y = x² exactly once. Find "
                           "the value of k", 3)),
+            stretch(problems("17", 4)),
             stretch(problems("8.4 12.3 13.3-4 15.4", 6)),
         ],
     },
@@ -1234,6 +1473,7 @@ PLANS = {
         "hard": [
             drill("19", "Solve each inequality", 4),
             drill("30", "Solve each inequality", 4),
+            drill("33.2-4", "Solve each inequality", 3),
             problems("20.4 23.4", 2),
             problems("25.2 28.3 29.1 31.3", 4),
             stretch(problems("32.2-4", 3)),
@@ -1444,18 +1684,222 @@ PLANS = {
             drill("28", IN_FORM, 6),
             drill("33.2-4", "How many times as large is the first number as "
                   "the second?", 3),
-            drill("38.2 42.3 43.3 47.2", WORK_IN_FORM, 8),
+            drill("40.2-3 41.3 45.2", WORK_IN_FORM, 8),
             problems("32.3", 2),
-            problems("45.2 61.1", 3),
+            problems("43.2 59.1", 3),
         ],
         "hard": [
-            drill("53.4 55.4", WORK_IN_FORM, 4),
-            drill("60.1-2 69.1 69.4", WORK_IN_FORM + " to three significant "
+            drill("51.4 53.4", WORK_IN_FORM, 4),
+            drill("58.1-2 65.1 65.4", WORK_IN_FORM + " to three significant "
                   "figures. You may use a calculator", 4),
-            drill("72.1-3", "Find the integer n", 6),
-            problems("63.4 66.4", 2),
-            problems("73.3-4", 3),
-            stretch(problems("75.2 76.3", 2)),
+            drill("68.1-3", "Find the integer n", 6),
+            problems("61.4 64.4", 2),
+            problems("69.3-4", 3),
+            stretch(problems("71.2 72.3", 2)),
+        ],
+    },
+    # The parts of long ladders. The numbers are stages of the long one.
+    "standard_form.writing": {
+        "easy": [
+            drill("5.1-3", "Complete each calculation", 6),
+            drill("12.2-4 13.3 17.3", IN_FORM, 12, pictures=False),
+            drill("16.3 20.1-2", IN_FULL, 9),
+            drill("30.3 31.2", COMPARE_FORMS, 8, pictures=False),
+        ],
+        "medium": [
+            drill("13.4 18.2-4", IN_FORM, 8, pictures=False),
+            drill("20.3-4", IN_FULL, 6),
+            drill("25.2-3 27.1-3", "Find each missing exponent", 6),
+            drill("31.3-4", COMPARE_FORMS, 6, pictures=False),
+            problems("32.1 32.3", 2),
+        ],
+        "hard": [
+            drill("19", IN_FORM, 6, pictures=False),
+            drill("26", "Find each missing number", 6),
+            drill("28", IN_FORM, 6),
+            drill("33.2-4", "How many times as large is the first number as "
+                  "the second?", 6),
+            stretch(problems("32.4 34.1-4", 4)),
+        ],
+    },
+    "standard_form.calculating": {
+        "easy": [
+            drill("35.1-2 36.1", WORK_IN_FORM, 9),
+            drill("39.1-3", WORK_IN_FORM, 9),
+            drill("44.1-3", WORK_IN_FORM, 9),
+        ],
+        "medium": [
+            drill("40.2-3 41.3 45.2", WORK_IN_FORM, 12),
+            drill("46.2-3", WORK_IN_FORM, 6),
+            drill("51.1 52.1 53.1", WORK_IN_FORM, 6),
+            problems("43.1-2", 2),
+        ],
+        "hard": [
+            drill("42.2 42.4 47.3-4", WORK_IN_FORM, 8),
+            drill("51.4 52.4 53.4", WORK_IN_FORM, 6),
+            drill("58.1-2 65.1 65.4", WORK_IN_FORM + " to three significant "
+                  "figures. You may use a calculator", 6),
+            stretch(problems("43.3-4", 3)),
+        ],
+    },
+    "standard_form.problems": {
+        "easy": [
+            problems("59.1-2 60.1-2", 7),
+            problems("63.1-2 66.1", 6),
+        ],
+        "medium": [
+            problems("59.3-4 60.3-4", 6),
+            problems("61.4 63.3-4", 4),
+            problems("64.1-2 66.2-4", 4),
+        ],
+        "hard": [
+            drill("68.1-3", "Find the integer n", 6),
+            problems("64.4 67.4", 2),
+            problems("69.3-4 70.4", 3),
+            stretch(problems("68.4 71.2 72.2-4", 5)),
+        ],
+    },
+    "fractions.understanding": {
+        "easy": [
+            drill("6", FULLY),
+            drill("4.4 5.2", "Find the missing number"),
+            drill("8.4", "Write as an improper fraction", 8),
+            drill("8.3", "Write as a mixed number", 8),
+            drill("13.4 14.1", "Work out", 8),
+        ],
+        "medium": [
+            drill("7.1-2", FULLY, 8),
+            drill("10.4", "Put these fractions in order, smallest first", 6),
+            drill("14.2-4", "Work out", 8),
+            problems("15.2-4 16.1-2", 5),
+        ],
+        "hard": [
+            drill("11.4", "Put these fractions in order, smallest first", 4),
+            problems("15.4 16.3-4", 4),
+            problems("17.2 17.4", 3),
+            stretch(problems("12.2 12.4", 4)),
+        ],
+    },
+    "fractions.calculating": {
+        "easy": [
+            drill("18", SIMPLIFIED),
+            drill("19", SIMPLIFIED),
+            drill("26.2", SIMPLIFIED, 8),
+        ],
+        "medium": [
+            drill("20 21.1-2", SIMPLIFIED),
+            drill("23.1-3", "Work out. Give mixed numbers as answers", 8),
+            drill("24.1-2", "Work out. Give mixed numbers as answers", 6),
+            drill("26.4 28.1", SIMPLIFIED, 8),
+            drill("30.2-3 31.1-2", SIMPLIFIED),
+        ],
+        "hard": [
+            drill("22.1-2", SIMPLIFIED, 6),
+            drill("24.3-4", "Work out. Give mixed numbers as answers", 6),
+            drill("28.2 32.1-2", "Work out. Give mixed numbers as answers", 6),
+            drill("28.4 32.4", SIMPLIFIED, 6),
+            stretch(drill("34", SIMPLIFIED, 9)),
+        ],
+    },
+    "fractions.problems": {
+        "easy": [
+            drill("37.1-3", SIMPLIFIED, 6),
+            problems("35.1 35.3 36.1-2", 7),
+        ],
+        "medium": [
+            problems("35.2 35.4 36.3-4", 7),
+            problems("39.1-3", 6),
+        ],
+        "hard": [
+            drill("41", SIMPLIFIED, 6),
+            drill("43.1-3", "Work out without a calculator. Give your "
+                  "answers as fractions", 6),
+            problems("42.1-2", 3),
+            stretch(drill("44.3 45.3", SIMPLIFIED, 4)),
+            stretch(problems("40.3 42.4 45.2 45.4", 5)),
+        ],
+    },
+    "straight_lines.equations": {
+        "easy": [
+            drill("1.1-3", "Find y and write the coordinate pair", 9),
+            drill("22.1", "State the gradient and the y-intercept of each "
+                  "line", 6),
+            drill("29.1", "Write the equation of each line", 6),
+            drill("11.1-2", "Find the gradient of each line", 4),
+            drill("18.1-3", "Write the coordinates of the point where each "
+                  "line crosses the y-axis", 4),
+        ],
+        "medium": [
+            drill("22.1-2", "State the gradient and the y-intercept of each "
+                  "line", 6),
+            drill("24.1 24.3", AS_ONE_LINE, 6),
+            drill("25.2-3", "Find the gradient of the line through each "
+                  "pair of points", 9),
+            drill("21.1 21.3", "Find the equation of each line", 4),
+            drill("27", "Write in the form y = mx + c. State the gradient "
+                  "and the y-intercept", 9),
+        ],
+        "hard": [
+            drill("24.4", AS_ONE_LINE, 4),
+            drill("26.1-3", AS_ONE_LINE, 8),
+            drill("29.2-3", AS_ONE_LINE, 6),
+            drill("21.2 30.1", "Find the equation of each line", 4),
+            stretch(problems("29.4 30.2-4", 5)),
+        ],
+    },
+    "straight_lines.perpendicular": {
+        "easy": [
+            drill("32.2", "Each part gives the gradients of two lines. "
+                  "Write the gradient of a line perpendicular to each one", 6),
+            drill("36.1", "Find the midpoint of each pair of points", 6),
+            drill("33.1", AS_ONE_LINE, 4),
+        ],
+        "medium": [
+            drill("33.2-3", AS_ONE_LINE, 6),
+            drill("36.2", "Find the midpoint of each pair of points", 6),
+            drill("39.1", "Find the point where each pair of lines meet", 6),
+            problems("36.3 38.4 40.1-2", 4),
+        ],
+        "hard": [
+            drill("33.4", AS_ONE_LINE, 4),
+            drill("37.3", "Find the equation of the perpendicular bisector "
+                  "of AB", 4),
+            drill("39.2", "Find the point where each pair of lines meet", 4),
+            problems("40.4 41.2-4 42.1-3", 6),
+            stretch(problems("42.4 43.1-2 43.4 44.1-3", 6)),
+        ],
+    },
+    "similarity.lengths": {
+        "easy": [
+            problems("4.3 5.3 6.4 7.3", 8),
+            problems("8.2 9.2 10.3", 6),
+        ],
+        "medium": [
+            problems("8.3-4 9.3 11.3-4", 6),
+            problems("13.1-3", 4),
+            problems("15.3-4 16.3", 4),
+        ],
+        "hard": [
+            problems("13.4 16.4 17.3-4 18.2-3", 6),
+            stretch(problems("19.1-4", 6)),
+        ],
+    },
+    "similarity.volumes": {
+        "easy": [
+            drill("33.4 36.1-2", "Change the units", 8, whole=True,
+                  pictures=False),
+            problems("21.1-2 22.1-2", 4),
+        ],
+        "medium": [
+            drill("35.4 36.3", "Change the units", 6, whole=True,
+                  pictures=False),
+            problems("22.3 23.2-3 24.2 25.3", 5),
+            problems("28.3-4", 3),
+        ],
+        "hard": [
+            problems("22.4 29.3-4 32.2-3", 5),
+            problems("30.3 31.1-2 37.1-3", 5),
+            stretch(problems("38.1-4 39.1 40.2-3", 8)),
         ],
     },
     "probability.foundations": {

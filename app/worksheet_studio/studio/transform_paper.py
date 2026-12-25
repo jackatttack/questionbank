@@ -92,9 +92,11 @@ def homework_size(fig, half, full):
     return min(full, (right - left) * transform_scene.SQUARE + edges), 268
 
 
-def renderer(plan, lines, above=ABOVE, cell=CELL, key=KEY, card=CARD):
+def renderer(plan, lines, above=ABOVE, cell=CELL, key=KEY, card=CARD,
+             **settings):
     return stage_paper.StagePaper(
         plan, plan.TOPIC, drawing, lines,
         shared_size=cell, cell_size=cell, card_size=card, key_size=key,
         above_size=above, steps=stage_paper.teaching_steps, prose=prose,
-        key_figure_space=(8, 5), key_row_gap=18, own_page=True)
+        key_figure_space=(8, 5), key_row_gap=18, own_page=True,
+        **settings)

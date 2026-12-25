@@ -1,4 +1,4 @@
-"""Polygon Angles: teaching plan (v1).
+"""Polygon Angles: teaching plan (v2).
 
 Role: plan · Part of: questionbank/angles · Pure
 
@@ -11,7 +11,7 @@ fitting polygons together.
 
 TOPIC = "Angles"
 KEY = "angles.polygons"
-VERSION = 1
+VERSION = 2
 
 # (title, form codes, instruction printed under the stage title)
 STAGES = (
@@ -96,6 +96,10 @@ STAGES = (
      "angles.poly_challenge",
      "Test general claims, justify regular tessellations, and prove the "
      "interior-sum formula."),
+    ("Polygons in harder diagrams",
+     "angles.poly_gap angles.poly_between angles.poly_hidden "
+     "angles.poly_extended",
+     "Mark every angle you know on the diagram first."),
 )
 
 

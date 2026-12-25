@@ -126,14 +126,23 @@ def effect(code, prompt, n, multiplier, percent=False):
             show(change), show(abs(shift)),
             "increase" if shift > 0 else "decrease")
 
+    sign = {F(2): "²", F(3): "³"}.get(abs(n), "")
+    size = show(multiplier) if multiplier.denominator == 1 or percent else (
+        "(%s)" % multiplier)
+    raised = size + sign
+    if n < 0:
+        raised = "1 ÷ " + raised
     return question(
         code, prompt, result,
         {"task": "effect", "n": str(n), "multiplier": str(multiplier),
          "percent": percent},
         working(
-            "x becomes %s × x." % show(multiplier),
-            "y is multiplied by %s to the power %s = %s." % (
-                show(multiplier), show(n), show(change)),
+            "The new x is %s times the old x." % (
+                show(multiplier) if percent or multiplier.denominator == 1
+                else multiplier),
+            "The multiplier for y is %s%s." % (
+                raised, "" if raised == show(change)
+                else " = " + show(change)),
         ),
     )
 

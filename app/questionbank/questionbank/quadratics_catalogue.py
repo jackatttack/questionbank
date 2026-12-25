@@ -323,6 +323,10 @@ CONNECTED_FORMS = (
     ("derive_finish", "Finish deriving the quadratic formula",
      (9, 9), 4, REASONING, "A18"),
     ("derive", "Derive and explain the quadratic formula", (9, 9), 6, REASONING, "A18"),
+    ("both_squared", "Solve simultaneous equations with both letters squared",
+     (8, 9), 5, TECHNIQUE, "A19"),
+    ("circle_gradient", "Use symmetry of a circle to find a line",
+     (9, 9), 5, PROBLEM, ("A16", "A9")),
 )
 
 

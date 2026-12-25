@@ -27,7 +27,36 @@ TITLES = {
     "quadratics.factorising": "Factorising quadratics",
     "quadratics.solving": "Solving quadratic equations",
     "simultaneous.linear": "Linear simultaneous equations",
+    "trigonometry.right": "Right-angled trigonometry",
+    "trigonometry.connected": "Connected right triangles",
+    "trigonometry.area": "Area of any triangle",
+    "trigonometry.cosine": "Cosine rule",
+    "trigonometry.sine": "Sine rule",
+    "area.circles": "Circles and sectors",
+    "ratio.full": "Ratio, in one ladder",
+    "ratio.sharing": "Ratio and sharing",
+    "proportion.full": "Proportion and rates",
+    "ratio.problems": "Ratio problems",
+    "number.mixed": "Fractions, percentages and ratio",
+    "standard_form.full": "Standard form, in one ladder",
+    "standard_form.writing": "Writing standard form",
+    "standard_form.calculating": "Calculating in standard form",
+    "standard_form.problems": "Using standard form",
+    "fractions.full": "Fractions, in one ladder",
+    "fractions.understanding": "Understanding fractions",
+    "fractions.calculating": "Calculating with fractions",
+    "fractions.problems": "Fraction problems",
+    "straight_lines.full": "Straight lines, in one ladder",
+    "straight_lines.equations": "Equations of straight lines",
+    "straight_lines.perpendicular": "Perpendicular lines and midpoints",
+    "similarity.full": "Similarity, in one ladder",
+    "similarity.lengths": "Similar shapes: lengths",
+    "similarity.volumes": "Similar shapes: areas and volumes",
 }
+
+# The shelf for ladders that newer ones replace. A module joins it with
+# OLDER = True. Its saved sets and reviews still open.
+OLDER = "Older ladders"
 
 AREA_ORDER = (
     "Number",
@@ -93,11 +122,13 @@ def build_catalogue(bank):
             "title": title,
             "version": getattr(module, "VERSION", None),
             "tier": progression.label(key, module.VERSION),
+            "older": getattr(module, "OLDER", False),
         })
 
     return sorted(
         rows,
         key=lambda row: (
+            row["older"],
             area_order(row["area"]),
             row["title"].casefold(),
         ),
@@ -105,10 +136,11 @@ def build_catalogue(bank):
 
 
 def collections(rows):
-    """Group catalogue rows without changing their order."""
+    """Group rows by area, in their order. Older ladders have one shelf."""
     grouped = {}
     for row in rows:
-        grouped.setdefault(row["area"], []).append(row)
+        shelf = OLDER if row.get("older") else row["area"]
+        grouped.setdefault(shelf, []).append(row)
     return grouped
 
 

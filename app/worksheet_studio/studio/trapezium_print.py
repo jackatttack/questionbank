@@ -70,10 +70,10 @@ def number_label(number):
     return '#text(11pt,fill:rust,weight:"bold")[Q%d]' % number
 
 
-def practice_cell(q, number, cards):
+def practice_cell(q, number, cards, local=True, alone=False):
     figure = q["figure"]
     prompt = q["prompt"]
-    independent = figure["support"] == "hidden"
+    independent = figure["support"] == "hidden"      # its line says how
     claim = len(prompt) > 1
 
     width = CARD_WIDTH if cards else PRACTICE_WIDTH
@@ -87,9 +87,9 @@ def practice_cell(q, number, cards):
         diagram(figure, width),
     ]
 
-    if independent or cards:
+    if local:
         instruction = prompt[0]
-        if independent and not cards:
+        if independent and not alone:
             instruction = instruction.replace(
                 " Give your answer to one decimal place.", "")
         parts.extend([
@@ -140,16 +140,16 @@ def answer_cell(q, number):
     parts = [
         "[#block(width:100%,breakable:false)[",
         number_label(number),
-        "#v(2pt)",
+        "#v(9pt)",
         diagram(figure, 132 if claim else ANSWER_WIDTH),
-        "#v(3pt)",
+        "#v(9pt)",
     ]
 
     if claim:
         parts.extend([
             "#text(9.5pt,fill:rust)[Proposed] "
             "#h(3pt)#text(10pt)[%s]" % notation(claim["claim"]),
-            "#v(3pt)",
+            "#v(9pt)",
         ])
 
     lines = []
@@ -169,12 +169,12 @@ def answer_cell(q, number):
 
     if lines:
         parts.append(
-            "#stack(dir:ttb,spacing:2pt,\n%s)"
+            "#stack(dir:ttb,spacing:7pt,\n%s)"
             % ",\n".join(lines))
 
     if claim:
         parts.extend([
-            "#v(3pt)",
+            "#v(9pt)",
             "#text(9.5pt)[%s]" % text(reason),
         ])
 
@@ -183,7 +183,7 @@ def answer_cell(q, number):
         raise ValueError("Unknown trapezium result: " + result)
 
     parts.extend([
-        "#v(4pt)",
+        "#v(9pt)",
         '#text(12pt,fill:forest,weight:"bold")[%s]' % final,
         "]]",
     ])

@@ -74,6 +74,9 @@ def stage_lines(events, titles):
             states[number]["verdict"] != stage_reviews.NEEDS_WORK, number))
         for number in order:
             state = states[number]
+            if not state["verdict"] and not any(
+                    event.get("note") for event in state["history"]):
+                continue             # a verdict that was taken off again
             verdict = stage_reviews.VERDICTS.get(state["verdict"], "Note")
             lines.append("  Stage %d, %s: %s" % (
                 number, state["title"], verdict.upper()

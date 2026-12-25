@@ -1,15 +1,22 @@
-"""Standard form: teaching plan (v1, all 76 stages).
+"""Standard form: teaching plan (v2, 72 stages).
 
 Role: plan · Part of: questionbank/standard_form · Pure
 
 Built to docs/STANDARD_FORM.txt. Shifting digits comes first, then the
 notation, converting, comparing and arithmetic in full. Index laws and common
-powers follow. Stages 23, 39, 56 and 67 to 71 are independent practice.
+powers follow. Stages 23, 54 and 65 to 67 are independent practice.
+
+AUTHORED holds the 76 stages of v1, which the question makers still build in
+order, so every set asks what it asked before. STAGES leaves out REPEATS.
 """
 
 TOPIC = "Standard form"
 KEY = "standard_form.full"
-VERSION = 1
+VERSION = 2
+
+# Stages of v1 that asked questions met elsewhere in the ladder: 38 returned as
+# 41, 42, 46 and 47, and 39, 67 and 68 practised what 37, 23 and 56 practise.
+REPEATS = (38, 39, 67, 68)
 
 BLOCKS = (
     ("A", "Why standard form exists", 1, 1),
@@ -20,13 +27,13 @@ BLOCKS = (
     ("F", "Mixed conversion", 21, 23),
     ("G", "Equivalent representations", 24, 29),
     ("H", "Comparing and ordering", 30, 34),
-    ("I", "Arithmetic through ordinary numbers", 35, 39),
-    ("J", "Multiplying and dividing using indices", 40, 50),
-    ("K", "Adding and subtracting using common powers", 51, 56),
-    ("L", "Calculators and rounding", 57, 60),
-    ("M", "Standard form in context", 61, 66),
-    ("N", "Independent practice", 67, 71),
-    ("O", "Higher connections", 72, 76),
+    ("I", "Arithmetic through ordinary numbers", 35, 37),
+    ("J", "Multiplying and dividing using indices", 38, 48),
+    ("K", "Adding and subtracting using common powers", 49, 54),
+    ("L", "Calculators and rounding", 55, 58),
+    ("M", "Standard form in context", 59, 64),
+    ("N", "Independent practice", 65, 67),
+    ("O", "Higher connections", 68, 72),
 )
 
 PLACE = "number.ten_shift"
@@ -60,7 +67,7 @@ ORDINARY = "Write each answer as an ordinary number."
 COMPARE = "Write <, > or = in each box to make a correct statement."
 
 # (title, form codes, instruction printed under the stage title)
-STAGES = (
+AUTHORED = (
     # A. Why standard form exists
     ("Very large and very small numbers",
      "write_big copy_big compare_tiny count_zeros",
@@ -274,16 +281,38 @@ STAGES = (
 )
 
 
+# ---- The stages a student meets --------------------------------------
+
+def kept():
+    """{stage of v1: stage now}"""
+    left = [n for n in range(1, len(AUTHORED) + 1) if n not in REPEATS]
+    return {old: new for new, old in enumerate(left, 1)}
+
+
+def renamed():
+    """The kept stages, with practice numbered from 1 again."""
+    count = 0
+    for old in kept():
+        title, codes, words = AUTHORED[old - 1]
+        if title.startswith("Standard form: practice"):
+            count += 1
+            title = "Standard form: practice %d" % count
+        yield title, codes, words
+
+
+STAGES = tuple(renamed())
+
+
 def form_id(code):
     return OWNER[code] + "." + code
 
 
-def expected_form(stage, position):
-    if type(stage) is not int or not 1 <= stage <= len(STAGES):
+def expected_form(stage, position, stages=STAGES):
+    if type(stage) is not int or not 1 <= stage <= len(stages):
         raise ValueError("Invalid Standard form stage")
     if type(position) is not int or not 1 <= position <= 4:
         raise ValueError("Invalid Standard form position")
-    return form_id(STAGES[stage - 1][1].split()[position - 1])
+    return form_id(stages[stage - 1][1].split()[position - 1])
 
 
 def instruction(stage):

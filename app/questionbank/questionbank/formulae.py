@@ -478,25 +478,37 @@ def shifted(code, out, sub, k, c, sign):
 
 
 def square(code, out, sub, k):
-    root_words = "Take the square root of both sides. Use the positive root."
+    root_words = ("Take the square root of both sides. %s is positive, so use "
+                  "the positive root." % sub)
     if k == 1:
-        return subject(code, "%s = %s²" % (out, sub), sub, "√%s" % out,
-                       (root_words, "%s = √%s" % (sub, out)), positive=True)
-    return subject(code, "%s = %d%s²" % (out, k, sub), sub,
-                   "√(%s/%d)" % (out, k),
-                   ("Divide both sides by %d." % k, "%s/%d = %s²" % (out, k, sub),
-                    root_words, "%s = √(%s/%d)" % (sub, out, k)), positive=True)
+        return noted(subject(
+            code, "%s = %s²" % (out, sub), sub, "√%s" % out,
+            (root_words, "%s = √%s" % (sub, out)), positive=True), root_words)
+    return noted(subject(
+        code, "%s = %d%s²" % (out, k, sub), sub, "√(%s/%d)" % (out, k),
+        ("Divide both sides by %d." % k, "%s/%d = %s²" % (out, k, sub),
+         root_words, "%s = √(%s/%d)" % (sub, out, k)), positive=True),
+        "Divide both sides by %d first. %s" % (k, root_words))
 
 
 def root(code, out, sub, k=None):
+    never = "%s is a square root, so it is never negative." % out
     if k is None:
-        return subject(code, "%s = √%s" % (out, sub), sub, "%s²" % out,
-                       ("Square both sides.", "%s² = %s" % (out, sub),
-                        on_left(sub), "%s = %s²" % (sub, out)))
-    return subject(code, "%s = √(%s/%d)" % (out, sub, k), sub,
-                   "%d%s²" % (k, out),
-                   ("Square both sides.", "%s² = %s/%d" % (out, sub, k),
-                    "Multiply both sides by %d." % k, "%s = %d%s²" % (sub, k, out)))
+        return noted(subject(
+            code, "%s = √%s" % (out, sub), sub, "%s²" % out,
+            ("Square both sides.", "%s² = %s" % (out, sub),
+             on_left(sub), "%s = %s²" % (sub, out))),
+            "Square both sides. " + never)
+    return noted(subject(
+        code, "%s = √(%s/%d)" % (out, sub, k), sub, "%d%s²" % (k, out),
+        ("Square both sides.", "%s² = %s/%d" % (out, sub, k),
+         "Multiply both sides by %d." % k, "%s = %d%s²" % (sub, k, out))),
+        "Square both sides, then multiply by %d. %s" % (k, never))
+
+
+def noted(q, reason):
+    """The question with a line for the key to print under its answer."""
+    return dict(q, solution=[q["result"], reason])
 
 
 def cube(code, out, sub, k):
@@ -832,8 +844,8 @@ def check_fraction(code, name, p, q):
         ["%s makes x the subject of the formula" % name,
          "y = (x + %d)/(x - %d)" % (p, q),
          "%s's answer is  x = (%s + %d)/(y + 1)" % (name, qy, p),
-         "Check the answer by substituting x = %d. Is %s correct? If not, "
-         "give the correct formula." % (x, name)],
+         "Use x = %d to test %s's answer. If it fails, find the correct "
+         "formula." % (x, name)],
         "%s is not correct. With x = %d, y = (%d + %d)/(%d - %d) = %d. %s's "
         "formula gives (%d × %d + %d)/(%d + 1) = %s, not %d. Collecting the x "
         "terms gives x(y - 1), so the correct formula is x = (%s + %d)/(y - 1)."

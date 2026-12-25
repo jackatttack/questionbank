@@ -1,4 +1,4 @@
-"""Connected quadratics: teaching plan (v1, all 16 stages).
+"""Connected quadratics: teaching plan (v2, all 17 stages).
 
 Role: plan · Part of: questionbank/quadratics · Pure
 
@@ -6,13 +6,19 @@ Built to docs/QUADRATICS_CONNECTED.txt (18 Dec 2026). Decide which tool
 to use, connect the different forms of a quadratic, then use them in
 geometry, with graphs and in reasoning. The main teaching ends after
 stage 15. Stage 16 derives the quadratic formula and is optional; no
-other stage depends on it. Higher throughout.
+other stage depends on it. Stage 17 takes the circle and line of stage 12
+further. Version 2 added it and left stages 1 to 16 exactly as they were.
+Higher throughout.
 """
 
 
+JUDGE = ("If it is true, explain why. If it is false, give an example that "
+         "shows it.")
+
 TOPIC = "Connected quadratics"
 KEY = "quadratics.connected"
-VERSION = 1
+VERSION = 2
+SAME_STAGES = (1,)       # editions whose stages are all here, unchanged
 
 BLOCKS = (
     ("A", "Representations and choices", 1, 4),
@@ -20,6 +26,7 @@ BLOCKS = (
     ("C", "Equations and graphical connections", 9, 12),
     ("D", "Independent reasoning", 13, 15),
     ("E", "Optional enrichment", 16, 16),
+    ("F", "Taking the circle and line further", 17, 17),
 )
 
 # (title, form codes, instruction printed under the stage title)
@@ -53,12 +60,15 @@ STAGES = (
     ("Reconstructing a quadratic", "rebuild not_unique rebuild_roots rebuild_turn",
      "Choose the form that makes best use of what you know."),
     ("Inspecting claims", "claim claim claim claim",
-     "Some of these claims are true. Give a reason or an example every time."),
+     "Decide whether each claim is true. " + JUDGE),
     ("Independent mixed review", "maximum area intersect find_range",
      "Decide how to start each one."),
     ("Where does the quadratic formula come from?",
      "derive_divide derive_square derive_finish derive",
      "Use letters all the way through. You can use the formula without knowing this."),
+    ("When both letters are squared",
+     "circle_line circle_line both_squared circle_gradient",
+     "Put the line into the other equation. Find both values for every solution."),
 )
 
 

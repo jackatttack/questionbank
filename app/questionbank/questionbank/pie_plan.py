@@ -81,8 +81,8 @@ STAGES = (
     ("When the angles are not whole numbers",
      "exact_unit rounded_angles round_early draw_pie",
      "Keep exact values until the last step."),
-    ("Two sports events", "count_of_rest draw_pie claim choose_chart",
-     "Everyone entered one event only."),
+    ("Two sports days", "count_of_rest draw_pie claim choose_chart",
+     "At each sports day, each person chose one activity."),
 
     # D. Independent practice
     ("Pie charts: practice 1",

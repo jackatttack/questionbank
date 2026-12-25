@@ -85,6 +85,7 @@ RENDERER = stage_paper.StagePaper(
     card_size=(CARD_MAX_WIDTH, CARD_HEIGHT),
     key_size=(KEY_MAX_WIDTH, KEY_HEIGHT),
     measure_size=(MEASURE_MAX_WIDTH, MEASURE_HEIGHT),
+    common=(28,),
 )
 
 

@@ -10,13 +10,17 @@ import json
 import re
 
 from questionbank import ladders, trig_right
+from questionbank.shorter_ladders import TRIGONOMETRY
 from . import geometry_typst, teaching_margin, trapezium_print
 
 
 TITLE = "Right-angled trigonometry"
+EDITIONS = {trig_right.VERSION: trig_right, TRIGONOMETRY.VERSION: TRIGONOMETRY}
 PRINT_WIDTH = 218
 CARD_WIDTH = 226
 ANSWER_WIDTH = 174
+
+NAMING = ("Label", "Which", "Write")     # prompts that need no calculation
 
 EQUATION = re.compile(
     r"^(sin|cos|tan)\((θ|[0-9]+°)\) = ([OAHx0-9]+)/([OAHx0-9]+)$")
@@ -167,7 +171,7 @@ def page_style(cards):
 """
 
 
-def heading(group, stage, seed, key, estimate, grades):
+def heading(group, stage, seed, key, estimate, grades, said):
     parts = [
         '#text(9pt,fill:rust,weight:"bold")['
         'QUESTIONBANK   /   GCSE GEOMETRY'
@@ -191,7 +195,7 @@ def heading(group, stage, seed, key, estimate, grades):
             % text(group["title"]))
         parts.extend([
             "#v(7pt)",
-            "#text(11pt)[%s]" % text(trig_right.instruction(stage)),
+            "#text(11pt)[%s]" % text(said),
         ])
         if grades:
             parts.extend(["#v(4pt)", teaching_margin.grade_note()])
@@ -234,7 +238,9 @@ def judgement_cell(q, number):
     ])
 
 
-def practice_cell(q, number, cards):
+def practice_cell(q, number, cards, local=True):
+    """local prints the question's own instruction. It is left out when the
+    line above the stage has said the same thing for all four."""
     parts = [
         "[#block(width:100%,breakable:false)[",
         number_label(number),
@@ -248,7 +254,7 @@ def practice_cell(q, number, cards):
         parts.append(diagram(
             q["figure"], CARD_WIDTH if cards else PRINT_WIDTH))
 
-    if cards and has_figure:
+    if local:
         parts.extend([
             "#v(5pt)",
             "#text(11pt)[%s]" % text(prompt[0]),
@@ -268,7 +274,7 @@ def practice_cell(q, number, cards):
     if not cards:
         if not has_figure:
             lines = 5 if len(prompt) >= 3 else 7
-        elif number > 52:
+        elif not prompt[0].startswith(NAMING):
             lines = 4 if len(prompt) > 1 else 5
         else:
             lines = 3 if len(prompt) > 1 else 2
@@ -292,7 +298,7 @@ def answer_cell(q, number):
     parts = [
         "[#block(width:100%,breakable:false)[",
         number_label(number),
-        "#v(3pt)",
+        "#v(9pt)",
     ]
 
     if "figure" in q:
@@ -300,13 +306,13 @@ def answer_cell(q, number):
             width = 128
         else:
             width = 138 if solving else ANSWER_WIDTH
-        parts.extend([diagram(q["figure"], width), "#v(4pt)"])
+        parts.extend([diagram(q["figure"], width), "#v(9pt)"])
 
     if claim:
         parts.extend([
             "#text(9.5pt,fill:rust)[Proposed answer] "
             "#h(4pt)#text(10.5pt)[%s]" % notation(claim["claim"]),
-            "#v(4pt)",
+            "#v(9pt)",
         ])
 
     if solving:
@@ -326,12 +332,12 @@ def answer_cell(q, number):
 
         if lines:
             parts.append(
-                "#stack(dir:ttb,spacing:3pt,\n%s)"
+                "#stack(dir:ttb,spacing:7pt,\n%s)"
                 % ",\n".join(lines))
 
         if claim:
             parts.extend([
-                "#v(4pt)",
+                "#v(9pt)",
                 "#text(9.5pt)[%s]" % text(reason),
             ])
 
@@ -340,21 +346,29 @@ def answer_cell(q, number):
         for step in q.get("teaching_steps", ()):
             if step["kind"] == "maths" and step["value"] != result:
                 parts.extend([
-                    "#v(5pt)",
+                    "#v(9pt)",
                     "#text(11pt)[%s]" % notation(step["value"]),
                 ])
 
     parts.extend([
-        "#v(5pt)",
+        "#v(9pt)",
         '#text(13pt,fill:forest,weight:"bold")[%s]' % notation(result),
         "]]",
     ])
     return "\n".join(parts)
 
 
+def without_task(rows, said):
+    """The questions without "Find the acute angle.", which their line says."""
+    if len(rows) == 1 or said != "Find each acute angle.":
+        return rows
+    return [dict(q, prompt=[q["prompt"][0].replace(
+        "Find the acute angle. ", "")] + q["prompt"][1:]) for q in rows]
+
+
 def source(sheet, style, key=False, cards=False, grades=True, stages=None):
-    if (sheet["ladder"], sheet["version"]) != (
-            trig_right.KEY, trig_right.VERSION):
+    plan = EDITIONS.get(sheet["version"])
+    if plan is None or sheet["ladder"] != plan.KEY:
         raise ValueError("Unknown trigonometry edition")
     if key and cards:
         raise ValueError("Choose answers or preview cards")
@@ -375,8 +389,10 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
     for stage in range(first, last+1):
         group = groups[stage-1]
         rows = group["questions"]
-        if len(rows) != 4:
+        said = plan.instruction(stage)
+        if len(rows) not in (1, 4):          # one, when it is copied alone
             raise ValueError("Expected four trigonometry questions")
+        rows = without_task(rows, said)
 
         if stage != first:
             parts.append("#pagebreak()")
@@ -386,15 +402,16 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
                 '#text(12pt,fill:forest,weight:"bold")[%s]'
                 % text(group["title"]),
                 "#v(6pt)",
-                "#text(10pt)[%s]" % text(trig_right.instruction(stage)),
+                "#text(10pt)[%s]" % text(said),
                 "#v(12pt)",
             ])
         else:
             parts.append(heading(
                 group, stage, visible["seed"], key,
                 estimates[stage-1] if estimates else None,
-                grades))
+                grades, said))
 
+        local = len(rows) == 1 or len({q["prompt"][0] for q in rows}) > 1
         cells = []
         for i, q in enumerate(rows):
             number = (stage-1)*4+i+1
@@ -402,13 +419,15 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
                 cell = (
                     trapezium_print.answer_cell(q, number)
                     if key else
-                    trapezium_print.practice_cell(q, number, cards))
+                    trapezium_print.practice_cell(
+                        q, number, cards, local, len(rows) == 1))
             elif key:
                 cell = answer_cell(q, number)
-            elif stage == 27 and not cards:
+            elif not cards and all(
+                    len(row["prompt"]) == 4 for row in rows):
                 cell = judgement_cell(q, number)
             else:
-                cell = practice_cell(q, number, cards)
+                cell = practice_cell(q, number, cards, local)
             cells.append(cell)
 
         parts.append(

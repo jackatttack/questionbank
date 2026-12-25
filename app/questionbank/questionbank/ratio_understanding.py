@@ -626,9 +626,9 @@ def split_drawn(group, count):
     totals = [part * count for part in group]
     return question(
         "notation.equivalent_groups",
-        "These counters are in %d equal groups. How many green counters and "
-        "how many orange counters are in one group? Write the ratio of green "
-        "to orange for one group and for all the counters." % count,
+        "These counters are in %d equal groups. Count each colour in one "
+        "group. Write green : orange for one group and for all %d groups." % (
+            count, count),
         "%d green and %d orange in each group; one group %s, all the "
         "counters %s" % (group[0], group[1], notation(group), notation(totals)),
         {"task": "groups", "group": list(group), "groups": count},
@@ -651,12 +651,10 @@ def split_given(group, count, rng):
     sequence = arrange(rng, totals, "grid", ("green", "orange"))
     return question(
         "notation.equivalent_groups",
-        "There are %s and %s. Split them into %d equal groups so that every "
-        "group is the same. How many green counters and how many orange "
-        "counters go in each group? Write the ratio of green to orange for all "
-        "the counters and for one group." % (
-            counted(totals[0], "green counter"),
-            counted(totals[1], "orange counter"), count),
+        "Share %d green and %s between %d identical groups. How many of each "
+        "colour go in one group? Write green : orange for the whole set and "
+        "for one group." % (
+            totals[0], counted(totals[1], "orange counter"), count),
         "%d green and %d orange in each group; %s = %s" % (
             group[0], group[1], notation(totals), notation(group)),
         {"task": "groups", "group": list(group), "groups": count},
@@ -675,11 +673,9 @@ def split_bags(group, bags):
     totals = [part * bags for part in group]
     return question(
         "notation.equivalent_groups",
-        "Ella shares %s and %s equally between %d bags, so every bag holds "
-        "the same sweets. How many red sweets and how many blue sweets are in "
-        "one bag? Write the ratio of red sweets to blue sweets for one bag." % (
-            counted(totals[0], "red sweet"), counted(totals[1], "blue sweet"),
-            bags),
+        "Ella packs %d red and %s into %d identical bags. How many of each "
+        "colour are in one bag? Write red : blue for one bag." % (
+            totals[0], counted(totals[1], "blue sweet"), bags),
         "%d red and %d blue in one bag; %s = %s" % (
             group[0], group[1], notation(totals), notation(group)),
         {"task": "groups", "group": list(group), "groups": bags},
@@ -697,12 +693,10 @@ def most_groups(group, count, rng):
     sequence = arrange(rng, totals, "grid", ("green", "orange"))
     return question(
         "notation.equivalent_groups",
-        "There are %s and %s. Split them into equal groups, with the same "
-        "number of green counters and the same number of orange counters in "
-        "every group. What is the largest number of groups you can make? "
-        "Write the ratio of green to orange for one group." % (
-            counted(totals[0], "green counter"),
-            counted(totals[1], "orange counter")),
+        "Make as many identical groups as possible from %d green and %s. "
+        "Use them all. How many groups can you make? Write green : orange "
+        "for one group." % (
+            totals[0], counted(totals[1], "orange counter")),
         "%d groups, each with %d green and %d orange; %s = %s" % (
             count, group[0], group[1], notation(totals), notation(group)),
         {"task": "groups", "group": list(group), "groups": count},

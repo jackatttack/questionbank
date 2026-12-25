@@ -14,7 +14,7 @@ from . import ladder_kit
 from . import sampling_plan as plan
 from .probability_work import chosen, need, pick
 from .statistics_work import (
-    above, asker, cards, given, joined, numbered, ordinal, simplest,
+    above, asker, cards, given, joined, numbered, on_card, ordinal, simplest,
     table, together)
 
 
@@ -121,14 +121,16 @@ def ask_everyone(rng):
     things, one, aim, uses = pick(rng, TESTED[0], TESTED)
     few, many = chosen(rng, (16, 5000), lambda r: (
         r.randint(8, 24), 500 * r.randint(4, 20)))
-    seen = above(given(team % few,
-                       "A factory makes %d %s and wants to know %s." % (
-                           many, things, aim), uses))
+    factory = "A factory makes %d %s and wants to know %s." % (
+        many, things, aim)
+    both = above(given(team % few, factory, uses))
+    asked = on_card(both, team % few)
+    seen = on_card(both, factory, uses)
     return [
         question("choose_method", "Should the %s use a census or a sample? "
                  "Give a reason." % who, "Census",
                  ["Every person’s answer is needed, and there are only %d."
-                  % few], figure=seen),
+                  % few], figure=asked),
         question("choose_method", "Should the factory use a census or a "
                  "sample? Give a reason.", "Sample",
                  [uses + " A census would leave nothing to sell."],
@@ -145,53 +147,59 @@ def ask_everyone(rng):
                   "another."], figure=seen)]
 
 
-# (what is wanted, how it asks, who is easy, who is missed, better list,
-#  the same place)
+# (what is wanted, how it asks, who is easy, who is missed, a larger sample,
+#  who to select, better list, how many it asks). Every size must be sensible
+#  when it is five times as large.
+MANY = (40, 50, 60, 80, 100, 120, 150)
 MISSED = (
-    ("A council wants to know how people travel around a town.",
-     "It asks %d passengers on the first bus of the morning.",
-     "People who use the early bus",
-     "People who never take the bus, such as drivers",
-     "a list of everyone who lives in the town", "passengers on the same bus"),
-    ("A town wants to know how much exercise people do.",
-     "It asks %d people as they leave a gym.",
-     "People who go to the gym",
-     "People who never go to a gym",
-     "a list of everyone who lives in the town", "people at the same gym"),
+    ("A council wants to know how residents travel around town.",
+     "Over several weeks it asks %d residents who use the early bus.",
+     "Residents who use the early bus",
+     "Residents who never use the bus, such as drivers",
+     "early-bus users", "residents", "every resident", MANY),
+    ("A town wants to know how much exercise its residents do.",
+     "Over several weeks it asks %d residents as they leave a gym.",
+     "Residents who use the gym",
+     "Residents who never go to a gym",
+     "gym users", "residents", "every resident", MANY),
     ("A school wants to know how much its pupils read.",
-     "It asks %d pupils who are in the library at lunch.",
-     "Pupils who like the library",
+     "Over a term it asks %d pupils who are in the library at lunch.",
+     "Pupils who use the library at lunch",
      "Pupils who never go to the library",
-     "a list of every pupil in the school", "pupils in the same library"),
-    ("A city wants to know people’s favourite sport.",
-     "It asks %d people at a football match.",
-     "Football fans",
-     "People who do not like football",
-     "a list of everyone who lives in the city", "people at the same match"),
+     "library users", "pupils", "every pupil in the school",
+     (20, 25, 30, 35, 40)),
+    ("A city wants to know its residents’ favourite sport.",
+     "Over several weeks it asks %d residents at football matches.",
+     "Residents who go to football matches",
+     "Residents who never go to football matches",
+     "people at football matches", "residents", "every resident", MANY),
     ("A shop wants to know what its customers think of its opening hours.",
-     "It asks %d customers at 10 am on a Tuesday.",
-     "Customers who are free on a weekday morning",
-     "Customers who are at work or at school then",
-     "a list of all its customers", "customers at the same time"),
+     "Over several weeks it asks %d customers who come in on weekday "
+     "mornings.",
+     "Customers who are free on weekday mornings",
+     "Customers who are always at work or school on weekday mornings",
+     "weekday-morning customers", "customers", "every customer", MANY),
 )
 
 
 def who_is_missing(rng):
-    aim, asks, easy, missed, better, same = pick(rng, MISSED[0], MISSED)
-    some = pick(rng, 100, (40, 50, 60, 80, 100, 120, 150))
+    aim, asks, easy, missed, larger, people, everyone, sizes = pick(
+        rng, MISSED[0], MISSED)
+    some = pick(rng, 100, sizes)
     seen = above(given(aim, asks % some))
+    left_out = missed[0].lower() + missed[1:]
     return [
-        question("easy_to_reach", "Which people does this survey reach most "
-                 "easily?", easy, ["They are the ones in that place at that "
-                                   "time."], figure=seen),
-        question("missed_group", "Name a group of people who could be missed "
-                 "out.", missed, [OTHERS], figure=seen),
-        question("bigger_same", "Would asking %d %s solve the problem? "
-                 "Explain." % (5 * some, same), "No",
-                 ["A bigger sample from the same place still misses the same "
-                  "people."], figure=seen),
-        question("better_way", "Describe a better way to choose the sample.",
-                 "Choose people at random from %s" % better,
+        question("easy_to_reach", "Who is most likely to be asked?", easy,
+                 ["They are the ones in that place at that time."],
+                 figure=seen),
+        question("missed_group", "Give one group that this survey misses.",
+                 missed, [OTHERS], figure=seen),
+        question("bigger_same", "Would asking %d %s remove the bias? "
+                 "Explain." % (5 * some, larger), "No",
+                 ["The larger sample comes from the same group. It still "
+                  "misses " + left_out + "."], figure=seen),
+        question("better_way", "Describe a fairer way to select %s." % people,
+                 "Choose people at random from a list of " + everyone,
                  ["Then everyone has a chance of being asked.", OTHERS],
                  figure=seen)]
 
@@ -561,24 +569,23 @@ def council(rng):
     need(52 <= fair <= 66 and fair + 12 <= online <= 95)
     estimate = scaled(yes, some, total)
     seen = above(given(
-        "A council asks if the %d households in a town want %s." % (total,
-                                                                    idea),
-        "Online poll: %d households choose to answer, and %d say yes." % (
+        "A town has %d households. Should it have %s?" % (total, idea),
+        "Online poll: %d households chose to reply. %d said yes." % (
             crowd, loud),
-        "Random sample: %d households are chosen. All of them answer, and %d "
-        "say yes." % (some, yes)))
+        "Random sample: all %d selected households replied. %d said yes." % (
+            some, yes)))
     return [
-        question("two_percents", "What percentage say yes in each survey?",
+        question("two_percents", "What percentage said yes in each survey?",
                  "Online %d%%, random %d%%" % (online, fair),
                  ["%d/%d × 100 = %d" % (loud, crowd, online),
                   "%d/%d × 100 = %d" % (yes, some, fair)], figure=seen),
-        question("better_sample", "Which survey is more likely to represent "
-                 "all the households? Explain.", "The random sample",
+        question("better_sample", "Which result is more likely to represent "
+                 "the town? Explain.", "The random sample",
                  ["People with strong views may be more likely to answer an "
                   "online poll. A larger number does not correct this."],
                  figure=seen),
-        question("scale_up", "Use the better survey to estimate how many of "
-                 "the %d households want %s." % (total, idea), estimate,
+        question("scale_up", "Use the more representative sample to estimate "
+                 "how many households want %s." % idea, estimate,
                  [share_step(yes, some, total)], figure=seen),
         question("certain_majority", "Can the council be certain that more "
                  "than half of all the households want %s? Explain." % idea,

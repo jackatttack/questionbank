@@ -61,7 +61,10 @@ def search_text(row):
 
 
 def search(rows, query):
-    """Rank exact topics first, then title prefixes and stage words."""
+    """Exact topics first, then title prefixes and stage words.
+
+    An older ladder comes after every other match.
+    """
     import re
 
     query = query.casefold().strip()
@@ -91,7 +94,8 @@ def search(rows, query):
             continue
         results.append((rank, row))
 
-    return [row for rank, row in sorted(results, key=lambda item: item[0])]
+    return [row for rank, row in sorted(
+        results, key=lambda item: (item[1].get("older", False), item[0]))]
 
 
 def stage_matches(row, query):
@@ -171,6 +175,11 @@ def remember(data, key):
     data["recent"] = (
         [key] + [item for item in data["recent"] if item != key]
     )[:RECENT_LIMIT]
+
+
+def in_use(rows):
+    """Every ladder that a newer one has not replaced."""
+    return [row for row in rows if not row.get("older")]
 
 
 def selected(rows, keys):

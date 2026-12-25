@@ -34,7 +34,7 @@ WORK_LINES = {
     "connected_plan": 3, "connected": 6, "semicircle": 5, "tangent": 5,
     "chord": 5, "solid_name": 2, "solid_triangle": 4, "solid_length": 5,
     "solid_formula": 4, "solid_exact": 6, "algebraic": 7, "mixed": 7,
-    "challenge": 9,
+    "challenge": 9, "backwards": 11,
 }
 
 art = stage_paper.art

@@ -353,7 +353,7 @@ def family(area, rows, pins):
         '<span class="family-count">%d %s</span></summary>'
         '%s</details>'
         % (
-            escape(area.lower()), icon(rows[0]), escape(area), len(rows),
+            escape(area.lower().replace(" ", "-")), icon(rows[0]), escape(area), len(rows),
             "ladder" if len(rows) == 1 else "ladders",
             grid(rows, pins),
         )
@@ -416,8 +416,9 @@ FACTS_LINK = (
 
 
 def page_html(rows, preferences, search_field):
-    stage_count = sum(row["stages"] or 0 for row in rows)
-    subtitle = "%d teaching ladders" % len(rows)
+    current = library_data.in_use(rows)
+    stage_count = sum(row["stages"] or 0 for row in current)
+    subtitle = "%d teaching ladders" % len(current)
     if all(row["stages"] is not None for row in rows):
         subtitle += " · %d stages" % stage_count
 

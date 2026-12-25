@@ -348,8 +348,9 @@ def pi_compare(code, name, r, approximation):
     reason = ("%s is %s than π, so %s × %d = %s is %s than the exact area %s."
               % (approximation, "less" if small else "more", approximation,
                  r * r, shown, "less" if small else "more", pi_text(r * r)))
-    return item(code, ["%s works out the area of a circle with radius %d cm "
-                       "using π = %s." % (name, r, approximation),
+    return item(code, ["%s uses %s as an approximation to π to work out the "
+                       "area of a circle with radius %d cm." % (
+                           name, approximation, r),
                        "Is the answer too big or too small? Explain."],
                 answer, {"task": "pi_compare", "radius": r,
                          "approximation": approximation},

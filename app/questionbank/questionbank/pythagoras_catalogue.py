@@ -51,6 +51,8 @@ FORMS = (
      ("G20", "A17"), (6, 7), 3, TECHNIQUE),
     ("mixed", "Choose a strategy for an unfamiliar Pythagoras problem",
      "G20", (5, 7), 3, APPLIED),
+    ("backwards", "Use Pythagoras between a perimeter and an area",
+     ("G20", "G16"), (6, 8), 4, APPLIED),
 )
 
 # Calculator forms.

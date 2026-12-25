@@ -217,8 +217,10 @@ def spending(fixed, each, budget, sign, unit=gbp):
     lines = ["Subtract %s: %sn %s %s" % (num(fixed), num(each), sign,
                                          num(budget - fixed)),
              "Divide by %s: n %s %s" % (num(each), sign, ans(end)),
-             "n = %d gives %s. n = %d gives %s." % (
-                 n, unit(fixed + each * n), other, unit(fixed + each * other))]
+             "n = %d gives %s. n = %d gives %s, which is %s %s." % (
+                 n, unit(fixed + each * n), other, unit(fixed + each * other),
+                 {"<": "not less than", "≤": "more than",
+                  "≥": "less than"}[sign], unit(budget))]
     return model, int(n), lines
 
 

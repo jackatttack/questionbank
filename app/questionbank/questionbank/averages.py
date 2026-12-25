@@ -2087,7 +2087,11 @@ def s28_enough(rng):
     template = with_blanks(values, {1, 3})
     mean_value = sum(values) // 5
     found = model.completions(template, values[4], mean=mean_value)
-    opening = ("The positive integers %s are in ascending order and have mean %d."
+    pair = values[1] + values[3]
+    firsts = [row[1] for row in found]
+    only_two = len(found) == 2
+    opening = ("The positive integers %s are in ascending order and have mean %d. "
+               "Numbers can repeat."
                % (template_text(template), mean_value))
     narrow = (centre_value - 2, centre_value - 1, centre_value, centre_value + 1,
               centre_value + 2)
@@ -2105,10 +2109,14 @@ def s28_enough(rng):
                  % (centre, centre, last, centre, share))
     return [
         question("enough", [opening, "Find two different possible completed lists."],
-                 "For example, %s and %s. Both total %d. Other choices exist."
-                 % (listed(found[0]), listed(found[1]), 5 * mean_value),
-                 [words("Any pair that keeps the order and totals %d works."
-                        % (5 * mean_value - values[0] - values[2] - values[4]))],
+                 "%s%s and %s. Both total %d. %s"
+                 % ("" if only_two else "For example, ", listed(found[0]),
+                    listed(found[1]), 5 * mean_value,
+                    "These are the only two lists." if only_two
+                    else "Other answers are possible."),
+                 [words("The missing pair totals %d. To keep the order, the first "
+                        "missing number can only be from %d to %d."
+                        % (pair, min(firsts), max(firsts)))],
                  task("enough", [])),
         question("enough",
                  [opening, "Add the condition that the unique mode is %d. Is the "

@@ -71,7 +71,7 @@ STAGES = (
      "Simplify fully."),
     ("Exact values with π",
      "exact.pi_sum exact.pi_product exact.circle exact.compare",
-     "Leave answers exact, in terms of π."),
+     "Give the first three answers in terms of π."),
     ("Using surds",
      "apply.area apply.rectangle apply.triangle apply.equation",
      "Give every answer exactly, in its simplest form."),

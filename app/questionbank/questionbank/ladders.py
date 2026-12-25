@@ -7,11 +7,11 @@ import hashlib
 import json
 from . import linear_ladder, connections
 from . import perimeter_full, factorising_v3
-from . import fraction_ladder, ratio_ladder
+from . import fraction_ladder, ratio_ladder, ratio_family
 from . import expanding_v2
-from . import simplifying_v2, substitution_v2, algebraic_fractions_v2
+from . import substitution_v2, algebraic_fractions_v2
 from . import formulae_v2, surds_v2
-from . import trig_right, straight_lines_v2
+from . import straight_lines_v2
 from . import exact_trig
 from . import indices
 from . import bearings
@@ -21,6 +21,13 @@ from . import angles_parallel
 from . import angles_triangles
 from . import angles_polygons
 from . import angles_connected
+from . import trig_connected
+from . import trig_area
+from . import trig_cosine
+from . import trig_sine
+from . import circle_area
+from . import mixed_problems
+from . import shorter_ladders
 from . import averages
 from . import factors
 from . import quadratics_factorising
@@ -29,7 +36,6 @@ from . import quadratics_graphs
 from . import quadratics_formula
 from . import quadratics_square
 from . import quadratics_connected
-from . import simultaneous_linear
 from . import circle_theorems
 from . import circle_tangents
 from . import circle_connected
@@ -61,12 +67,12 @@ LADDERS = {
     perimeter_full.KEY: perimeter_full,
     fraction_ladder.KEY: fraction_ladder,
     ratio_ladder.KEY: ratio_ladder,
-    simplifying_v2.KEY: simplifying_v2,
+    **{ladder.KEY: ladder for ladder in ratio_family.LADDERS},
+    **{ladder.KEY: ladder for ladder in shorter_ladders.LADDERS},
     substitution_v2.KEY: substitution_v2,
     formulae_v2.KEY: formulae_v2,
     algebraic_fractions_v2.KEY: algebraic_fractions_v2,
     surds_v2.KEY: surds_v2,
-    trig_right.KEY: trig_right,
     exact_trig.KEY: exact_trig,
     straight_lines_v2.KEY: straight_lines_v2,
     indices.KEY: indices,
@@ -77,6 +83,12 @@ LADDERS = {
     angles_triangles.KEY: angles_triangles,
     angles_polygons.KEY: angles_polygons,
     angles_connected.KEY: angles_connected,
+    trig_connected.KEY: trig_connected,
+    trig_area.KEY: trig_area,
+    trig_cosine.KEY: trig_cosine,
+    trig_sine.KEY: trig_sine,
+    circle_area.KEY: circle_area,
+    mixed_problems.KEY: mixed_problems,
     averages.KEY: averages,
     factors.KEY: factors,
     quadratics_factorising.KEY: quadratics_factorising,
@@ -85,7 +97,6 @@ LADDERS = {
     quadratics_formula.KEY: quadratics_formula,
     quadratics_square.KEY: quadratics_square,
     quadratics_connected.KEY: quadratics_connected,
-    simultaneous_linear.KEY: simultaneous_linear,
     circle_theorems.KEY: circle_theorems,
     circle_tangents.KEY: circle_tangents,
     circle_connected.KEY: circle_connected,
@@ -153,8 +164,21 @@ def digest(data):
     return hashlib.sha256(raw).hexdigest()
 
 
-def build(bank, key, seed):
+def parent(key):
+    """The long ladder that this one's questions come from, or itself."""
+    return getattr(LADDERS.get(key), "PARENT", key)
+
+
+def homework(bank, key, seed):
+    """The sheet that homework draws from. worksheet_plans.py names the
+    stages of the long ladder when this one was made shorter."""
     plan = LADDERS[key]
+    return build(bank, parent(key), seed, getattr(plan, "LONG", plan))
+
+
+def build(bank, key, seed, plan=None):
+    """plan is an earlier edition of the ladder, or None for today's."""
+    plan = plan or LADDERS[key]
     groups = []
     seen = set()
     for name, items in plan.sections(seed):

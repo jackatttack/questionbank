@@ -33,6 +33,7 @@ from .straight_lines_v2 import grid
 TOPIC = plan.TOPIC
 KEY = plan.KEY
 VERSION = plan.VERSION
+SAME_STAGES = (1,)        # stage 29 was added after them
 
 
 # ---- Settings (editable) ---------------------------------------------
@@ -1681,6 +1682,96 @@ def s28_challenge(rng):
                   "The negative root is not a length."],
                  tri((a, a + k), {"a": "x", "b": "x + %d" % k, "h": str(c)}, 35)),
     ]
+def s29_backwards(rng):
+    """A perimeter gives an area, or an area gives a perimeter."""
+    if rng is None:
+        (half, tall, side), (run, height, slope), top = (8, 15, 17), (
+            6, 8, 10), 10
+        (short, long, edge), (width, length, across) = (5, 12, 13), (6, 8, 10)
+    else:
+        pool = [t for t in POOL if t[2] <= 30 and t[1] <= 3 * t[0]]
+        half, tall, side = rng.choice(pool)
+        if rng.random() < .5:
+            half, tall = tall, half
+        run, height, slope = rng.choice(pool)
+        top = rng.randint(6, 16)
+        short, long, edge = rng.choice(pool)
+        width, length, across = rng.choice(pool)
+        used = [tuple(sorted((half, tall))), (run, height), (short, long),
+                (width, length)]
+        need(len(set(used)) == 4 and .5 <= height / (top + run) <= 1.2)
+    base = 2 * half
+    around = base + 2 * side
+    bottom = top + run
+    area = height * (top + bottom) / 2
+    lozenge = shape(
+        {"A": (0, short), "B": (long, 0), "C": (0, -short), "D": (-long, 0)},
+        [seg("A", "B"), seg("B", "C"), seg("C", "D"), seg("D", "A"),
+         seg("A", "C", str(2 * short), "construction", away="D")],
+        names="ABCD",
+        ticks=((("A", "B"), 1), (("B", "C"), 1), (("C", "D"), 1),
+               (("D", "A"), 1)))
+    total = width + length
+    box = width * length
+    return [
+        question("backwards",
+                 ["This isosceles triangle has a perimeter of %d cm. Its base "
+                  "is %d cm." % (around, base), "Find its area."],
+                 "%d cm²" % (half * tall),
+                 ["Each equal side = (%d − %d) ÷ 2 = %d" % (around, base,
+                                                          side),
+                  "Height² = %d² − %d² = %d, so the height is %d" % (
+                      side, half, tall * tall, tall),
+                  "Area = %d × %d ÷ 2 = %d" % (base, tall, half * tall)],
+                 shape({"B": (0, 0), "C": (base, 0), "A": (half, tall)},
+                       [seg("A", "B"), seg("A", "C"),
+                        seg("B", "C", str(base), away="A")],
+                       ticks=((("A", "B"), 1), (("A", "C"), 1))),
+                 isosceles(half, tall, str(side), str(base), str(tall))),
+        question("backwards",
+                 ["This trapezium has an area of %s cm²." % num(area),
+                  "Find its perimeter."], "%d cm" % (
+                      top + bottom + height + slope),
+                 ["%d × (%d + b) ÷ 2 = %s, so the longer parallel side b is "
+                  "%d" % (height, top, num(area), bottom),
+                  "Slope² = %d² + (%d − %d)² = %d, so the slope is %d" % (
+                      height, bottom, top, slope * slope, slope),
+                  "%d + %d + %d + %d = %d" % (
+                      top, bottom, height, slope,
+                      top + bottom + height + slope)],
+                 trapezium(top, run, height,
+                           {"short": str(top), "height": str(height)}),
+                 trapezium(top, run, height,
+                           {"short": str(top), "height": str(height),
+                            "base": str(bottom), "slope": str(slope)},
+                           "shown")),
+        question("backwards",
+                 ["ABCD is a rhombus with a perimeter of %d cm. The diagonal "
+                  "AC is %d cm." % (4 * edge, 2 * short),
+                  "Find the area of the rhombus."],
+                 "%d cm²" % (2 * short * long),
+                 ["Each side = %d ÷ 4 = %d" % (4 * edge, edge),
+                  "The diagonals cross at right angles and cut each other in "
+                  "half.",
+                  "Half of BD: √(%d² − %d²) = %d" % (edge, short, long),
+                  "Area = 4 × (%d × %d ÷ 2) = %d" % (short, long,
+                                                   2 * short * long)],
+                 lozenge),
+        question("backwards",
+                 ["A rectangle has a perimeter of %d cm and a diagonal of "
+                  "%d cm." % (2 * total, across),
+                  "Find its area. You do not need the length and the width."],
+                 "%d cm²" % box,
+                 ["Let the sides be a and b. Then a + b = %d and a² + b² = "
+                  "%d" % (total, across * across),
+                  "(a + b)² = a² + b² + 2ab, so %d = %d + 2ab" % (
+                      total * total, across * across),
+                  "ab = (%d − %d) ÷ 2 = %d" % (total * total,
+                                              across * across, box)],
+                 rectangle(length, width, {"diagonal": str(across)})),
+    ]
+
+
 # ---- Assembly ------------------------------------------------------------
 
 BUILDERS = (
@@ -1691,7 +1782,7 @@ BUILDERS = (
     s15_hidden, s16_put_to_work, s17_grid, s18_no_grid,
     s19_connected, s20_semicircle, s21_tangent, s22_chords,
     s23_which_triangle, s24_across, s25_further,
-    s26_algebra, s27_what_can_we_find, s28_challenge,
+    s26_algebra, s27_what_can_we_find, s28_challenge, s29_backwards,
 )
 
 # Linked stages share data drawn once per seed. Each group has its own

@@ -80,8 +80,24 @@ def is_it_a_term(rng):
         r.randint(3, 9), r.randint(1, 12), r.randint(6, 20), r.randint(1, 5),
         r.randint(1, 8)))
     need(off < d and c != d)
-    return [question("is_term", *member(d, c, target)) for target in (
-        value((d, c), p), value((d, c), p) + off, c, value((d, c), -q))]
+    rows = []
+    for target in (value((d, c), p), value((d, c), p) + off, c,
+                   value((d, c), -q)):
+        place = F(target - c, d)
+        _, result, steps = member(d, c, target)
+        if place.denominator != 1:
+            steps = steps + ["n would be %s, which is not a whole number."
+                             % num(place)]
+        elif target < 0:
+            steps = steps + ["A term can be negative. It is n that rules "
+                             "this number out."]
+        rows.append(question(
+            "is_term", ["The nth term of a sequence is %s." % rule(d, c),
+                        "What value of n would give %s? Is %s a term? Explain."
+                        % (num(target), num(target))],
+            "n = %s, so %s" % (num(place), "yes" if result != "No" else "no"),
+            steps))
+    return rows
 
 
 def recovering(rng):
@@ -386,8 +402,8 @@ def constant_ratio(rng):
     b = m * s ** power
     last = a * r1 ** (n - 1)
     return [
-        question("jump_count", [start, "How many multiplications take you from "
-                                "term 1 to term %d?" % n], n - 1,
+        question("jump_count", [start, "How many times do you multiply by %d to "
+                                "get from term 1 to term %d?" % (r1, n)], n - 1,
                  ["Term 2 needs one, so term %d needs %d − 1 = %d." % (
                      n, n, n - 1)]),
         question("geometric_term", [start, "Find term %d." % n], last,
@@ -475,12 +491,14 @@ def practice_five(rng):
     return [
         question("equal_terms", ["Two sequences have nth terms %s and %s."
                                  % (curve, line),
-                                 "Find all the positions where their terms are "
-                                 "equal."], "Positions %d and %d" % (p, q),
+                                 "For which positions n do they have the same "
+                                 "nth term?"], "n = %d and n = %d" % (p, q),
                  ["%s = %s" % (curve, line),
                   "%s = 0" % rule(1, -p - q, p * q),
                   "(n − %d)(n − %d) = 0" % (p, q),
-                  "Both are positive whole numbers, so both count."]),
+                  "Both are positive whole numbers, so both count.",
+                  "The terms must match at the same position. A number that is "
+                  "in both sequences at different positions does not count."]),
         question("quadratic_member", "Is %d a term of the sequence with nth "
                  "term %s? Explain." % (target, rule(1, 0, e)),
                  "No" if off else "Yes, position %d" % n,

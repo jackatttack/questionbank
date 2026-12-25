@@ -1,4 +1,4 @@
-"""Connected quadratics v1: all 16 stages (blocks A-E).
+"""Connected quadratics v2: all 17 stages (blocks A-F).
 
 Role: generate · Part of: questionbank/quadratics · Pure
 
@@ -7,7 +7,7 @@ returns the authored Set A; a Random gives a fresh set that keeps each
 position's teaching purpose. Lengths, meeting points and solutions are
 chosen first and the equations are built back from them.
 
-Stages 9-12 and stage 15 Q3 solve a line and a curve simultaneously. Their
+Stages 9-12, stage 15 Q3 and stage 17 Q1-3 solve a line and a curve simultaneously. Their
 forms are registered in connections.py as "quadratics.simultaneous", so a
 Simultaneous equations ladder can borrow them.
 
@@ -43,6 +43,7 @@ from .quadratics_graphs import SQUARE, at, curve, line_text, make_meeting, task
 TOPIC = plan.TOPIC
 KEY = plan.KEY
 VERSION = plan.VERSION
+SAME_STAGES = plan.SAME_STAGES
 
 
 # ---- Settings (editable) ---------------------------------------------
@@ -641,13 +642,14 @@ def s13_rebuild(rng):
     end = model.from_square(turn)[2]
     need(end != 0)
     return [
-        question("rebuild", ["A quadratic starts with x². It has roots %d and %d." % (a, b),
+        question("rebuild", ["The number in front of x² in a quadratic is 1. The roots "
+                             "are %d and %d." % (a, b),
                              "Write its rule in factorised form and in expanded form."],
                  "y = %s and y = %s" % (search.bracket_text(pair),
                                         search.quadratic_text(pair))),
-        question("not_unique", ["A quadratic has roots %d and %d. Explain why this is not "
-                                "enough to know its rule." % (p, q)],
-                 "Multiplying the rule by any number except 0 keeps the same roots.",
+        question("not_unique", ["A quadratic has roots %d and %d. Is there only one "
+                                "possible quadratic? Justify your answer." % (p, q)],
+                 "No. Multiplying the rule by any number except 0 keeps the same roots.",
                  [words("For example:"), maths("y = " + text),
                   maths("y = %d%s" % (n, text))]),
         question("rebuild_roots", ["A quadratic has roots %d and %d. Its graph goes "
@@ -665,32 +667,37 @@ def s13_rebuild(rng):
     ]
 
 
+def claimed(claim, result, steps):
+    return question("claim", [claim, "Is this true? " + plan.JUDGE], result, steps)
+
+
 def s14_claims(rng):
     c = chosen(rng, 1, lambda r: r.randint(1, 9))
     h, k = chosen(rng, (3, 7), lambda r: (r.randint(1, 9), r.randint(1, 12)))
     n = chosen(rng, 2, lambda r: r.choice((2, 3, 5, 6, 7, 10, 11)))
-    code = "claim"
+    hidden = polynomial(-1, 2 * h, k - h * h)
     return [
-        question(code, ["Sam says that every quadratic with a negative constant has two "
-                        "different real roots.", "Is this always true? Explain."],
-                 "No. For example, y = -x² - %d is always negative, so it has no real "
-                 "roots." % c,
-                 [words("It is always true when the number in front of x² is positive.")]),
-        question(code, ["A quadratic graph has two different real roots. Mia says that its "
-                        "turning point must be halfway between them, from left to right.",
-                        "Is she correct? Explain."],
-                 "Yes. The graph is symmetrical, so its axis goes through the middle of the "
-                 "roots.", [words("The turning point is on the axis of symmetry.")]),
-        question(code, ["A student says that completing the square only helps you to find "
-                        "minimum values.", "Give an example to show that this is wrong."],
-                 "For example, y = -(x - %d)² + %d has a maximum value of %d." % (h, k, k),
-                 [words("Any negative number in front of the square gives a maximum.")]),
-        question(code, ["A student says that if you cannot factorise a quadratic using "
-                        "integers, the equation has no real solutions.",
-                        "Give an example to show that this is wrong."],
-                 "For example, x² - %d = 0 has the solutions x = ±sqrt(%d)." % (n, n),
-                 [words("No integer brackets work, because %d is not a square number."
-                        % n)]),
+        claimed("Every quadratic with a negative constant term has two different real "
+                "roots.",
+                "False. For example, y = -x² - %d is always negative, so it has no real "
+                "roots." % c,
+                [words("It is true when the number in front of x² is positive. Then ac is "
+                       "negative, so b² - 4ac is positive.")]),
+        claimed("If a quadratic graph has two different real roots, the x-coordinate of its "
+                "turning point is the mean of the roots.",
+                "True. The graph is symmetrical, so its axis goes through the middle of the "
+                "roots.",
+                [words("The turning point is on the axis of symmetry."),
+                 words("One example with numbers would not prove this for every graph.")]),
+        claimed("Completing the square can only help us to find a minimum value.",
+                "False. For example, y = %s has a maximum value of %d." % (hidden, k),
+                [maths("y = -(x - %d)² + %d" % (h, k)),
+                 words("The square is never negative, so y is never more than %d." % k)]),
+        claimed("If a quadratic cannot be factorised into brackets with integers, the "
+                "equation has no real solutions.",
+                "False. For example, x² - %d = 0 has the solutions x = ±sqrt(%d)." % (n, n),
+                [words("No integer brackets work, because %d is not a square number."
+                       % n)]),
     ]
 
 
@@ -766,13 +773,146 @@ def s16_derive(rng):
     ]
 
 
+# ---- Block F: both letters squared -----------------------------------
+
+def fractional_points(points):
+    """(1, 3) and (-9/5, -13/5)."""
+    return " and ".join("(%s, %s)" % (model.exact(x), model.exact(y))
+                        for x, y in points)
+
+
+def cleared(roots):
+    """The two brackets, as (a, b, c, d), for two exact roots, 0 first."""
+    return tuple(n for r in sorted(roots, key=bool) for n in (Fraction(r).denominator,
+                                            -Fraction(r).numerator))
+
+
+def second_input(p, q, m):
+    """Where y = mx + (q - mp) meets the circle through (p, q) again."""
+    c = q - m * p
+    return Fraction(-2 * m * c, 1 + m * m) - p
+
+
+def make_whole_line(r):
+    """A steep line through two whole-number points of a circle."""
+    m = r.choice((2, 3, -2))
+    p, q = r.randint(-6, 6), r.randint(-6, 6)
+    other = second_input(p, q, m)
+    need(other.denominator == 1 and other != p and q - m * p)
+    need(p * p + q * q > 4)
+    return m, p, q
+
+
+def make_fraction_line(r):
+    """The same, but the second point is not whole."""
+    m = r.choice((2, 3, -2))
+    p, q = r.randint(1, 5), r.randint(-5, 5)
+    other = second_input(p, q, m)
+    need(other.denominator > 1 and q and q - m * p
+         and abs(q - m * p) <= 9)
+    return m, p, q
+
+
+def make_both(r):
+    """x² + ky² = n meets x = my + c at (a, b), with a second fraction."""
+    k, m = r.choice((2, 3)), r.choice((2, -2, 3))
+    a, b = r.randint(-5, 5), r.randint(1, 4)
+    c = a - m * b
+    other = Fraction(-2 * m * c, m * m + k) - b
+    need(a and c and abs(c) <= 9 and (m > 0 or c > 0) and other != b and other.denominator > 1)
+    return k, m, a, b
+
+
+def mirror_lines():
+    """(p, q, s, t): circle points P(p, q) and Q(-s, ±t), one line rising.
+
+    t > q, so only Q(-s, -t) is below P's left. The y-intercept is whole.
+    """
+    found = []
+    for p in range(1, 13):
+        for q in range(1, 13):
+            for s in range(1, 13):
+                t = isqrt(max(p * p + q * q - s * s, 0))
+                if s * s + t * t == p * p + q * q and t > q and (
+                        p * (q + t)) % (p + s) == 0 and (p, q) != (5, 10):
+                    found.append((p, q, s, t))
+    return tuple(found)
+
+
+MIRRORS = mirror_lines()
+
+
+def line_and_circle(m, p, q):
+    """A question on the circle through (p, q) and y = mx + c."""
+    c, size = q - m * p, p * p + q * q
+    other = second_input(p, q, m)
+    points = [(Fraction(p), Fraction(q)), (other, m * other + c)]
+    product = cleared([p, other])
+    rule = 1 + m * m, 2 * m * c, c * c - size
+    small = gcd(gcd(rule[0], rule[1]), rule[2])
+    steps = [maths("x² + (%s)² = %d" % (linear(m, c), size)),
+             maths(equation(rule))]
+    if small > 1:
+        steps.append(maths(equation(tuple(n // small for n in rule))))
+    return question(
+        "circle_line", ["Solve these simultaneous equations.",
+                        "x² + y² = %d" % size, "y = %s" % linear(m, c)],
+        fractional_points(points), steps + solved_lines(product)
+        + [words("Put each value of x into the line to find y.")])
+
+
+def s17_both_squared(rng):
+    first = chosen(rng, (2, 4, 3), make_whole_line)
+    second = chosen(rng, (2, 1, 3), make_fraction_line)
+    k, m, a, b = chosen(rng, (2, 2, 1, 1), make_both)
+    p, q, s, t = chosen(rng, (5, 5, 1, 7), lambda r: r.choice(MIRRORS))
+    need(first[1] ** 2 + first[2] ** 2 != second[1] ** 2 + second[2] ** 2)
+
+    c, size = a - m * b, a * a + k * b * b
+    other = Fraction(-2 * m * c, m * m + k) - b
+    points = [(Fraction(a), Fraction(b)), (m * other + c, other)]
+    rule = m * m + k, 2 * m * c, c * c - size
+    small = gcd(gcd(rule[0], rule[1]), rule[2])
+    line = (linear(m, c) if m > 0 else "%d - %dx" % (c, -m)).replace("x", "y")
+    in_y = lambda n: equation(n).replace("x", "y")
+    product = cleared([b, other])
+    third = question(
+        "both_squared", ["Solve these simultaneous equations.",
+                         "x² + %dy² = %d" % (k, size), "x = %s" % line],
+        fractional_points(points),
+        [words("x is already the subject, so replace x."),
+         maths("(%s)² + %dy² = %d" % (line, k, size)), maths(in_y(rule))]
+        + ([maths(in_y(tuple(n // small for n in rule)))] if small > 1 else [])
+        + [maths("%s = 0" % factored(product).replace("x", "y")),
+           words(model.solution_text(model.roots(product)).replace("x", "y"))])
+
+    gradient = Fraction(q + t, p + s)
+    k4 = q - gradient * p
+    fourth = question(
+        "circle_gradient",
+        ["The centre of a circle is (0, 0). P(%d, %d) and Q are points on the "
+         "circle. The x-coordinate of Q is %d." % (p, q, -s),
+         "The straight line through P and Q has a positive gradient. It crosses "
+         "the y-axis at (0, k). Find the value of k."],
+        "k = %d" % k4,
+        [maths("%d² + %d² = %d" % (p, q, p * p + q * q)),
+         maths("y² = %d - %d = %d" % (p * p + q * q, s * s, t * t)),
+         words("So Q is (%d, %d) or (%d, %d)." % (-s, t, -s, -t)),
+         words("P is lower than (%d, %d), so that line goes down. Q must be "
+               "(%d, %d)." % (-s, t, -s, -t)),
+         maths("(%d + %d)/(%d + %d) = %s" % (q, t, p, s,
+                                              model.exact(gradient))),
+         maths("%d - %s × %d = %d" % (q, model.exact(gradient), p, k4))])
+    return [line_and_circle(*first), line_and_circle(*second), third, fourth]
+
+
 # ---- Public teaching stages ------------------------------------------
 
 BUILDERS = (
     s01_three_ways, s02_find, s03_method, s04_change,
     s05_rectangle, s06_border, s07_missing_sides, s08_greatest,
     s09_same_output, s10_meet, s11_how_many, s12_circle,
-    s13_rebuild, s14_claims, s15_review, s16_derive,
+    s13_rebuild, s14_claims, s15_review, s16_derive, s17_both_squared,
 )
 
 signature = ladder_kit.signature

@@ -8,7 +8,7 @@ import json
 from fractions import Fraction
 
 from . import paper, fraction_print, geometry_typst
-from .fraction_paper import prose, text
+from .fraction_paper import PARTS, place_of, prose, text, title_of
 from .fraction_scene import (
     FractionScene, GREEN, PALE, PEACH, RUST, DEEP, PAPER,
 )
@@ -421,6 +421,7 @@ def solution(item, number):
 
 def page_groups(sheet):
     pages = []
+    place = place_of(sheet)
 
     for stage, group in enumerate(sheet["sections"], 1):
         rows = group["questions"]
@@ -430,9 +431,9 @@ def page_groups(sheet):
             len(item["teaching_steps"]) for item in rows
         )
 
-        split = stage in SPLIT_STAGES or density > 27
+        split = place(stage) in SPLIT_STAGES or density > 27
 
-        if stage == 45:
+        if place(stage) == 45:
             pages.append((stage, group, 0, rows[:2]))
             pages.append((stage, group, 2, rows[2:3]))
             pages.append((stage, group, 3, rows[3:]))
@@ -446,7 +447,7 @@ def page_groups(sheet):
 
 
 def source(sheet):
-    if sheet["ladder"] != "fractions.full":
+    if sheet["ladder"] != "fractions.full" and sheet["ladder"] not in PARTS:
         raise ValueError("Expected the Fractions ladder")
 
     parts = [
@@ -458,13 +459,13 @@ def source(sheet):
  fill:cream,
  footer:context [
   #set text(size:9pt,fill:forest)
-  Fractions   ·   Worked solutions
+  %s   ·   Worked solutions
   #h(1fr)
   #counter(page).display("1 / 1",both:true)
  ],
 )
 #set par(leading:3pt)
-""",
+""" % title_of(sheet),
     ]
 
     for index, (stage, group, offset, rows) in enumerate(
@@ -489,7 +490,7 @@ def source(sheet):
             "#v(7pt)",
             "#line(length:100%,stroke:1pt+forest)",
             "#v(9pt)",
-            '#text(21pt,fill:forest,weight:"bold")[Fractions]',
+            '#text(21pt,fill:forest,weight:"bold")[%s]' % title_of(sheet),
             "#v(6pt)",
             '#text(14pt,fill:forest,weight:"bold")[%02d   %s]'
             % (

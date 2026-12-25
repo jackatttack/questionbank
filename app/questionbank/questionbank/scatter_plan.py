@@ -77,7 +77,7 @@ STAGES = (
      "An equation will give an answer even when the answer makes no sense."),
     ("Cause or link?",
      "sign_of cause_or_link common_cause curved_pattern",
-     "Two things can change together without one causing the other."),
+     "Think about what the evidence shows, and what it does not."),
     ("Delivery rounds", "plot_pairs estimate_y whole_inputs far_forecast",
      "Draw your own line of best fit."),
 

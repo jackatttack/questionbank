@@ -1,6 +1,6 @@
-"""Polygon Angles v1: slicing polygons, interior sum 180(n - 2), exterior
+"""Polygon Angles v2: slicing polygons, interior sum 180(n - 2), exterior
 turns summing to 360°, regular polygons, existence tests, algebra and
-fitting polygons together (stages 1-18).
+fitting polygons together (stages 1-18), then harder diagrams (stage 19).
 
 Role: generate · Part of: questionbank/angles · Pure
 
@@ -9,15 +9,19 @@ exterior/interior angles and linear_model for algebraic stages.
 """
 
 from fractions import Fraction
+import math
 
 from . import angles_polygons_plan as plan
 from . import angles_foundations as af
+from . import geometry_constructions as geo
 from . import ladder_kit
+from .geometry_figure import figure
 
 
 TOPIC = plan.TOPIC
 KEY = plan.KEY
 VERSION = plan.VERSION
+SAME_STAGES = (1,)        # stage 19 was added after them
 
 need = af.need
 deg = af.deg
@@ -745,6 +749,150 @@ def s18_challenge(rng):
     ]
 
 
+# ---- Section 05: Harder diagrams (Stage 19) ----------------------------
+
+def inside(sides):
+    return 180 - Fraction(360, sides)
+
+
+def built_on(sides, below=False):
+    """A regular polygon on the edge from (0, 0) to (1, 0), corner by corner.
+
+    The first corner after (1, 0) comes third.
+    """
+    turn = 360 / sides * (-1 if below else 1)
+    corners, heading = [(0.0, 0.0), (1.0, 0.0)], 0
+    while len(corners) < sides:
+        heading += turn
+        corners.append(geo.polar(corners[-1], 1, heading))
+    return corners
+
+
+# Two polygons whose shared corner leaves a gap that fits a label.
+GAPS = tuple((m, n) for m in (4, 5, 6, 8) for n in (6, 8, 9, 10)
+             if m < n and 75 <= 360 - inside(m) - inside(n) <= 120)
+# (sides seen, sides hidden)
+HIDDEN = tuple((m, n) for m in (4, 5, 6) for n in range(8, 21)
+               if inside(n).denominator == 1
+               and 64 <= 360 - inside(m) - inside(n) <= 136)
+EXTENDED = (9, 10, 12, 15, 18, 20)
+
+
+def edges(names):
+    return [a + b for a, b in zip(names, names[1:] + names[:1])]
+
+
+def s19_harder_diagrams(rng):
+    if rng is None:
+        (m, n), (b, d), (seen, hidden), many = (6, 9), (118, 104), (5, 10), 9
+    else:
+        (m, n), (seen, hidden) = rng.choice(GAPS), rng.choice(HIDDEN)
+        b, d = rng.randrange(96, 142, 2), rng.randrange(96, 142, 2)
+        many = rng.choice(EXTENDED)
+        need(b != d and 96 <= 360 - b - d <= 156 and hidden != many)
+
+    # Q1: polygons above and below AB. C and D are the next corners after B.
+    gap = 360 - inside(m) - inside(n)
+    base = (180 - gap) / 2
+    upper, lower = built_on(m), built_on(n, below=True)
+    top = "AB" + "CEFGHIJKLMNO"[:m - 2]
+    low = "AB" + "DPQRSTUVWXYZ"[:n - 2]
+    points = dict(zip(top, upper))
+    points.update(zip(low, lower))
+    pair = figure(
+        points, edges(top) + [e for e in edges(low) if e != "AB"] + ["CD"],
+        names_visible="ABCD", angles=[{"vertices": "BCD", "label": "x"}],
+        fills=[{"vertices": top, "tone": "green"},
+               {"vertices": low, "tone": "peach"}])
+
+    # Q2: a pentagon ABCDE with AB parallel to ED.
+    c = 360 - b - d
+    p = {"A": (0, 0), "B": (2.4, 0)}
+    p["C"] = geo.polar(p["B"], 1.7, 180 - b)
+    p["D"] = geo.polar(p["C"], 1.7, 360 - b - c)
+    p["E"] = (min(p["D"][0] - 1.4, 0.5), p["D"][1])
+    need(p["D"][0] - p["E"][0] > 1.2 and p["E"][0] > -1.1)
+    between = figure(
+        p, edges("ABCDE"), names_visible="ABCDE",
+        parallels=[{"edges": ["AB", "ED"]}],
+        angles=[{"vertices": "ABC", "label": deg(b)},
+                {"vertices": "CDE", "label": deg(d)},
+                {"vertices": "BCD", "label": "x"}])
+
+    # Q3: one whole polygon, two sides of a hidden one, and triangle BCD.
+    space = 360 - inside(seen) - inside(hidden)
+    small = (180 - space) / 2
+    upper, lower = built_on(seen), built_on(hidden, below=True)
+    names = "AB" + "CEFGHIJK"[:seen - 2]
+    points = dict(zip(names, upper))
+    points["D"] = lower[2]
+    part = figure(
+        points, edges(names) + ["BD", "CD"], names_visible="ABCD",
+        angles=[{"vertices": "BCD", "label": fmt_angle(small)}],
+        ticks=[{"edges": ["AB", "BC", "BD"]}],
+        fills=[{"vertices": names, "tone": "green"}])
+
+    # Q4: AB, BC and CD are sides, and AB and DC meet at P.
+    turn = Fraction(360, many)
+    peak = 180 - 2 * turn
+    points = {"B": (0, 0), "C": (1, 0),
+              "A": geo.polar((0, 0), 1, 180 + float(turn)),
+              "D": geo.polar((1, 0), 1, -float(turn))}
+    points["P"] = (0.5, 0.5 * math.tan(math.radians(float(turn))))
+    meeting = figure(
+        points, ["AB", "BC", "CD", {"ends": "BP", "role": "construction"},
+                 {"ends": "CP", "role": "construction"}],
+        names_visible="ABCDP",
+        angles=[{"vertices": "BPC", "label": fmt_angle(peak)}])
+
+    return [
+        question("poly_gap",
+                 ["A regular %s and a regular %s share the side AB." % (
+                     poly_name(m), poly_name(n)),
+                  "Find angle BCD, marked x."], "x = " + fmt_angle(base),
+                 ["Interior angles: %s and %s" % (fmt_angle(inside(m)),
+                                                 fmt_angle(inside(n))),
+                  "CBD = 360° − %s − %s = %s" % (
+                      fmt_angle(inside(m)), fmt_angle(inside(n)),
+                      fmt_angle(gap)),
+                  "BC = AB = BD, so triangle BCD is isosceles.",
+                  "x = (180° − %s) ÷ 2 = %s" % (fmt_angle(gap),
+                                               fmt_angle(base))], pair),
+        question("poly_between",
+                 ["ABCDE is a pentagon. AB is parallel to ED.",
+                  "Find angle BCD, marked x."], "x = " + deg(c),
+                 ["The angles of a pentagon add up to 540°.",
+                  "Angles EAB and AED add up to 180° (co-interior angles).",
+                  "x = 540° − 180° − %d° − %d° = %d°" % (b, d, c)], between),
+        question("poly_hidden",
+                 ["AB is a side of a regular %s. It is also a side of a "
+                  "regular polygon with n sides." % poly_name(seen),
+                  "BD is the next side of that polygon. Angle BCD = %s. "
+                  "Find n." % fmt_angle(small)], "n = %d" % hidden,
+                 ["BC = BD, so CBD = 180° − 2 × %s = %s" % (
+                     fmt_angle(small), fmt_angle(space)),
+                  "Angle ABC = %s" % fmt_angle(inside(seen)),
+                  "Angle ABD = 360° − %s − %s = %s" % (
+                      fmt_angle(inside(seen)), fmt_angle(space),
+                      fmt_angle(inside(hidden))),
+                  "Exterior angle = %s, so n = 360 ÷ %s = %d" % (
+                      fmt_angle(Fraction(360, hidden)),
+                      str(fmt_angle(Fraction(360, hidden))).rstrip("°"),
+                      hidden)], part),
+        question("poly_extended",
+                 ["AB, BC and CD are three sides of a regular polygon. AB "
+                  "and DC are extended to meet at P.",
+                  "Angle BPC = %s. How many sides does the polygon have?"
+                  % fmt_angle(peak)], "%d sides" % many,
+                 ["Angles PBC and PCB are exterior angles, so they are "
+                  "equal.",
+                  "(180° − %s) ÷ 2 = %s" % (fmt_angle(peak),
+                                           fmt_angle(turn)),
+                  "360 ÷ %s = %d" % (fmt_angle(turn).rstrip("°"), many)],
+                 meeting),
+    ]
+
+
 # ---- Assembly ---------------------------------------------------------
 
 BUILDERS = (
@@ -753,7 +901,7 @@ BUILDERS = (
     s08_sharing_turn, s09_finding_interior, s10_finding_sides,
     s11_reversing, s12_independent,
     s13_can_exist, s14_returning_sum, s15_algebra, s16_fitting,
-    s17_what_can_we_find, s18_challenge,
+    s17_what_can_we_find, s18_challenge, s19_harder_diagrams,
 )
 
 signature = ladder_kit.signature

@@ -8,8 +8,8 @@ in an exam.
 """
 
 from .cards import (
-    card, fact, group, idea, mistake, mistakes, reading, row, rules, step,
-    steps, table)
+    card, fact, group, idea, method, mistake, mistakes, reading, row, rules,
+    step, steps, table)
 
 
 # ---- Angles ----------------------------------------------------------
@@ -318,6 +318,175 @@ TRIGONOMETRY = card(
                "in {degrees}.", picture="right_triangle")))
 
 
+CONNECTED_TRIANGLES = card(
+    "trigonometry.connected",
+    method("Two triangles, one shared side",
+          step("8 tan 35 degree = {5.60...}",
+               "Start with the triangle where you know {two} things."),
+          step("h", "Use the {shared side} in the other triangle."),
+          step("5.60... times tan 40 degree = {4.7}",
+               "{Round} only at the end.")),
+    group("What do you know in the first triangle?",
+          fact("Two sides", "h^2 = 13^2 - 5^2", "Use {Pythagoras}.",
+               check="13**2-5**2 ~ 144"),
+          fact("A side and an angle", "tan 40 degree = h/5",
+               "Use {trigonometry}.")),
+    group("Where to look for a right angle",
+          fact("Isosceles triangle", '"BC" = {2} times 13 sin 24 degree',
+               "Halve the angle, then {double} the answer."),
+          fact("Any triangle", '"area" = 1/2 times "base" times {h}',
+               "Draw the {height} first."),
+          fact("Rectangle", '"AC"^2 = "AB"^2 + "BC"^2',
+               "A {diagonal} makes two right-angled triangles.")),
+    group("Further problems",
+          fact("Line and plane", 'tan theta = {"CG"/"AC"}',
+               "Find the {diagonal of the base} first.", higher=True),
+          fact("Two angles, one height",
+               "x tan 38 degree = {(24 - x) tan 57 degree}",
+               "Write the height in {two ways}.", higher=True)),
+    mistakes("Watch out",
+             mistake("Rounding too soon", "5.6 times tan 40 degree",
+                     "{8 tan 35 degree} times tan 40 degree",
+                     "Keep the full answer on the calculator."),
+             mistake("Not using the inverse", "theta = sin(6/11)",
+                     "theta = {sin^(-1)}(6/11)",
+                     "$6/11$ is the sine of the angle.")))
+
+
+TRIANGLE_AREA = card(
+    "trigonometry.area",
+    method("Area from two sides and the angle between them",
+          step('"area" = 1/2 a b sin C = 1/2 times 8 times 5 times sin 30 '
+               'degree',
+               "Use the angle {between} the two sides."),
+          step("{10}", "The units are {square} units.",
+               check="1/2*8*5*sin(30) ~ 10")),
+    group("Why it works",
+          fact("The height", 'h = {"side" times sin theta}',
+               "The height is {opposite} the angle.", picture="trig_height"),
+          fact("Obtuse angles", "sin 150 degree = {sin 30 degree}",
+               "The sines of $x$ and $180 degree - x$ are {equal}.",
+               check="sin(150) ~ sin(30)")),
+    group("Working backwards",
+          fact("A side", "12 = 1/2 times 8 times x times sin 30 degree",
+               "Put in what you know, then {solve}.", "$x = {6}$",
+               check="1/2*8*6*sin(30) ~ 12"),
+          fact("An angle", "sin x = 1/2",
+               "Check for {two} answers.",
+               "$x = {30 degree}$ or $x = {150 degree}$",
+               check="sin(30) ~ 1/2; sin(150) ~ 1/2")),
+    group("Further facts",
+          fact("Largest area", '"area" = {1/2 a b}',
+               "When the angle is {90°}, because $sin 90 degree = 1$.",
+               check="sin(90) ~ 1"),
+          fact("Parallelogram", '"area" = {a b sin C}',
+               "{Two} equal triangles.")),
+    mistakes("Watch out",
+             mistake("Leaving out the half", "8 times 5 times sin 30 degree",
+                     "{1/2} times 8 times 5 times sin 30 degree"),
+             mistake("Using the wrong angle", '"AB, AC and angle" B',
+                     '"AB, AC and angle" {A}',
+                     "The angle must be {between} the two sides.")))
+
+
+COSINE_RULE = card(
+    "trigonometry.cosine",
+    rules("One rule, three ways to use it",
+          fact("Find a side", "a^2 = b^2 + c^2 - 2 b c {cos A}",
+               "You know {two sides} and the angle {between} them."),
+          fact("Find an angle",
+               "cos A = (b^2 + c^2 - {a^2})/(2 b c)",
+               "You know {all three} sides. Take away the side "
+               "{across}."),
+          fact("Other letters", "b^2 = a^2 + c^2 - 2 a c {cos B}",
+               "The side on the left {matches} the angle."),
+          say="Side $a$ is {across} from angle $A$."),
+    group("What the angle does to the side across",
+          fact("Less than 90°", "a^2 {<} b^2 + c^2",
+               "The cosine is {positive}."),
+          fact("Exactly 90°", "a^2 {=} b^2 + c^2",
+               "$cos 90 degree = 0$. This is {Pythagoras}.",
+               check="cos(90) ~ 0"),
+          fact("More than 90°", "a^2 {>} b^2 + c^2",
+               "The cosine is {negative}.")),
+    group("Worked examples",
+          fact("A side", "x^2 = 3^2 + 5^2 - 2 times 3 times 5 times cos 120 "
+               "degree = {49}", "Then take the {square root}.",
+               "$x = {7}$", check="3**2+5**2-2*3*5*cos(120) ~ 49"),
+          fact("An angle", "cos x = (3^2 + 5^2 - 7^2)/(2 times 3 times 5) = "
+               "{-1/2}", "Then use the {inverse} button.", "$x = {120 degree}$",
+               check="(3**2+5**2-7**2)/(2*3*5) ~ -1/2")),
+    mistakes("Watch out",
+             mistake("Stopping too soon", "x^2 = 49 => x = 49",
+                     "x^2 = 49 => x = {7}", "Take the square root.",
+                     check="7**2 ~ 49"),
+             mistake("Taking away too soon", "100 - 96 cos A = 4 cos A",
+                     "100 - {96 cos A}",
+                     "Work out $96 cos A$ {first}.")))
+
+
+SINE_RULE = card(
+    "trigonometry.sine",
+    rules("One rule, both ways up",
+          fact("Find a side", "{a}/(sin A) = b/(sin B)",
+               "Put the {side} on top."),
+          fact("Find an angle", "(sin A)/a = (sin B)/b",
+               "Put the {sine} on top."),
+          say="Side $a$ is {opposite} angle $A$. You need one {complete "
+          "pair}."),
+    group("Worked examples",
+          fact("A side", "x/(sin 60 degree) = 8/(sin 40 degree)",
+               "$x = (8 times sin 60 degree)/(sin 40 degree) = {10.8}$",
+               check="floor(80*sin(60)/sin(40)+0.5)/10 ~ 10.8"),
+          fact("An angle", "(sin x)/8 = (sin 70 degree)/15",
+               "$sin x = (8 times sin 70 degree)/15 = 0.501$",
+               "$x = {30.1 degree}$",
+               check="floor(8000*sin(70)/15+0.5)/1000 ~ 0.501")),
+    group("Two angles with the same sine",
+          fact("Always", "sin x = sin(180 degree - x)",
+               "The calculator gives the {acute} one.",
+               check="sin(40) ~ sin(140)"),
+          fact("Check both", "30 degree {+} 134 degree < 180 degree",
+               "Use an angle only if the triangle has {room} for it.")),
+    mistakes("Watch out",
+             mistake("The wrong pair", "x/(sin 40 degree) = 8/(sin 60 degree)",
+                     "x/(sin {60 degree}) = 8/(sin {40 degree})",
+                     "Match each side with the angle {opposite}."),
+             mistake("One upside down", "a/(sin A) = (sin B)/b",
+                     "a/(sin A) = {b/(sin B)}",
+                     "Keep both sides on {top}, or both sines.")))
+
+
+CIRCLE_MEASURES = card(
+    "area.circles",
+    rules("The whole circle",
+          fact("Circumference", "C = {pi d}", "The {distance round}."),
+          fact("Area", "A = {pi r^2}", "Square the {radius} first."),
+          say="The diameter is {twice} the radius, so $d = 2 r$."),
+    group("Part of a circle",
+          fact("Arc length", "x/360 times {2 pi r}",
+               "Angle $x$ is part of a {full turn}."),
+          fact("Sector area", "x/360 times {pi r^2}",
+               "Radius 6 and 60°: $1/6 times 36 pi = 6 pi$",
+               check="60/360*pi*6**2 ~ 6*pi")),
+    group("Shapes with curves",
+          fact("Perimeter of a sector", "\"arc\" + {2 r}",
+               "Add the two {straight} edges."),
+          fact("Ring", "pi R^2 - {pi r^2}",
+               "{Subtract} the smaller circle."),
+          fact("Segment", "\"sector\" - {\"triangle\"}",
+               "The triangle is $1/2 r^2 sin x$.", higher=True)),
+    mistakes("Watch out",
+             mistake("Diameter in the area", "pi times 10^2",
+                     "pi times {5^2}",
+                     "For a diameter of 10, {halve} it first.",
+                     check="10/2 ~ 5"),
+             mistake("Subtracting radii", "pi (5 - 3)^2",
+                     "pi times 5^2 - {pi times 3^2}",
+                     "Find each {area} first.",
+                     check="5**2-3**2 ~ 16; (5-3)**2 !~ 16")))
+
+
 # ---- Similarity ----------------------------------------------------------
 
 SIMILARITY = card(
@@ -574,4 +743,5 @@ EXACT = card(
 
 CARDS = (MOVES, TURN, SCALE, COMBINE, VECTORS, SIMILARITY, ANGLES, PARALLEL,
          TRIANGLES, POLYGONS, CONNECTED, BEARINGS, PERIMETER, PYTHAGORAS,
-         TRIGONOMETRY, EXACT)
+         TRIGONOMETRY, CONNECTED_TRIANGLES, TRIANGLE_AREA, COSINE_RULE,
+         SINE_RULE, CIRCLE_MEASURES, EXACT)

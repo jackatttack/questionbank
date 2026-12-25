@@ -9,6 +9,31 @@ from . import output, library, diagram_gallery, fraction_gallery, ratio_gallery,
 
 esc = html.escape
 LADDER_TITLES = {
+    "trigonometry.right": "Right-angled trigonometry",
+    "trigonometry.connected": "Connected right triangles",
+    "trigonometry.area": "Area of any triangle",
+    "trigonometry.cosine": "Cosine rule",
+    "trigonometry.sine": "Sine rule",
+    "area.circles": "Circles and sectors",
+    "ratio.full": "Ratio, in one ladder",
+    "ratio.sharing": "Ratio and sharing",
+    "proportion.full": "Proportion and rates",
+    "ratio.problems": "Ratio problems",
+    "number.mixed": "Fractions, percentages and ratio",
+    "standard_form.full": "Standard form, in one ladder",
+    "standard_form.writing": "Writing standard form",
+    "standard_form.calculating": "Calculating in standard form",
+    "standard_form.problems": "Using standard form",
+    "fractions.full": "Fractions, in one ladder",
+    "fractions.understanding": "Understanding fractions",
+    "fractions.calculating": "Calculating with fractions",
+    "fractions.problems": "Fraction problems",
+    "straight_lines.full": "Straight lines, in one ladder",
+    "straight_lines.equations": "Equations of straight lines",
+    "straight_lines.perpendicular": "Perpendicular lines and midpoints",
+    "similarity.full": "Similarity, in one ladder",
+    "similarity.lengths": "Similar shapes: lengths",
+    "similarity.volumes": "Similar shapes: areas and volumes",
     "angles.foundations": "Angle foundations",
     "angles.parallel": "Parallel lines",
     "angles.triangles": "Triangles and quadrilaterals",
@@ -33,9 +58,8 @@ def ladder_title(topic, plan):
     return "%s · %s" % (topic["title"], suffix)
 from collections import Counter
 
-from editorkit.web import fields
 
-from . import stage_reviews
+from . import feedback_panel, stage_reviews
 CSS = """
 /* The studio pages share the paper palette. Native window controls keep their theme. */
 body {background:#fffef8!important;margin:0!important;padding:0!important}
@@ -61,13 +85,8 @@ body {background:#fffef8!important;margin:0!important;padding:0!important}
 .qb summary:before {content:"›";display:inline-block;width:15px;font:600 17px/1 system-ui}
 .qb details[open]>summary:before {transform:rotate(90deg)}
 .qb .stage {position:relative;border-top:1px solid var(--edge);margin:0 auto;max-width:490px}
-.qb .stage .fold>summary {padding:10px 65px 9px 4px;min-height:40px;font-size:15px}
+.qb .stage .fold>summary {padding:10px 95px 9px 4px;min-height:40px;font-size:15px}
 .qb .range {color:var(--warm);font-size:13px;margin-right:7px;font-variant-numeric:tabular-nums}
-.qb .review>summary {position:absolute;top:0;right:0;color:var(--warm);font-size:13px;padding:11px 5px}
-.qb .review>summary:before {display:none}
-.qb .review[open]>summary {text-decoration:underline}
-.qb .review>div {background:#eef3eb;padding:6px 9px;border-bottom:1px solid var(--edge)}
-.qb .qid {display:block;font-size:14px;font-weight:600;cursor:pointer;color:var(--pine);padding:6px 4px}
 .qb img {display:block;width:100%;max-width:100%;height:auto;margin:0;padding:0;border:none}
 .qb .qb-topic,.qb .qb-form {border-top:1px solid var(--edge)}
 .qb .qb-topic summary small {margin:3px 0 0 16px}
@@ -81,13 +100,6 @@ body {background:#fffef8!important;margin:0!important;padding:0!important}
 .qb .qb-boundary div {font:600 20px/1.3 Georgia,serif;color:var(--pine);margin-top:8px}
 .qb .bar .qb-grades {font-size:12px;padding-left:5px;padding-right:5px}
 .qb .qb-msg:empty,.qb [hidden] {display:none!important}
-.qb .rv-ok {color:var(--pine)}
-.qb .rv-bad {color:var(--warm)}
-.qb .review>.rv-panel {background:#f6f3ea;padding:10px 10px 6px;border-bottom:1px solid var(--edge)}
-.qb .rv-hist div {font-size:13px;color:var(--sub);padding:2px 0 5px}
-.qb .rv-hist b {color:var(--pine);font-weight:600;margin-right:5px}
-.qb .rv-q>summary {font-size:13px;padding:8px 4px}
-.qb .rv-q>div {background:#eef3eb;padding:6px 9px;border-bottom:1px solid var(--edge)}
 .qb .home-bar>summary {background:var(--pine);color:#fffef8;border-radius:10px;padding:11px 12px;margin:10px 3px 4px}
 .qb .home-bar>summary:before {display:none}
 .qb .home-bar .n {background:#fffef8;color:var(--pine);border-radius:9px;padding:0 7px;font-size:13px;margin-left:7px}
@@ -101,10 +113,7 @@ body {background:#fffef8!important;margin:0!important;padding:0!important}
 .qb .badge {display:inline-block;margin-top:5px;padding:2px 7px;border-radius:7px;background:#f6e7e0;color:var(--warm);font:600 11px/1.3 -apple-system,system-ui,sans-serif}
 .qb .home-fold {border-top:1px solid var(--edge);margin:4px 3px 0}
 .qb .rv-row {padding:2px 0 6px}
-.qb .rv-panel textarea,.qb .rv-panel .ek-input {color:var(--ink)!important;background:var(--paper)!important;
-  border:1px solid #aabeb3!important;border-radius:8px!important;caret-color:var(--pine)!important;-webkit-text-fill-color:var(--ink)!important}
-.qb .rv-panel textarea::placeholder {color:#7f948d!important;-webkit-text-fill-color:#7f948d!important}
-"""
+""" + feedback_panel.CSS
 JS = """
 ekTouch.buttons('data-qb',function(node){
   var data={item:node.getAttribute('data-qb')};
@@ -165,43 +174,6 @@ PANEL_LOOK = dict(
     edge="#0e3a30",       # the frame's hairline
 )
 
-REVIEW_HISTORY = 4   # notes shown in a stage's review panel, newest last
-
-
-def review_mark(state):
-    """A stage's Review label: plain until it has a verdict."""
-    verdict = state["verdict"] if state else None
-    if verdict == stage_reviews.HAPPY:
-        return '<span class="rv-ok">✓ Happy</span>'
-    if verdict == stage_reviews.NEEDS_WORK:
-        return '<span class="rv-bad">● Needs work</span>'
-    return "Review"
-
-
-def review_panel(index, state):
-    """A stage's review panel: its latest notes, a note box and the verdict
-    buttons. The buttons carry the box's text (JS), so one tap saves both."""
-    history = (state or {}).get("history", [])[-REVIEW_HISTORY:]
-    notes = "".join(
-        "<div><b>%s</b>%s%s</div>" % (
-            esc(stage_reviews.short_date(event["time"])),
-            esc(stage_reviews.VERDICTS.get(event.get("verdict"), "Note")),
-            " · " + esc(event["note"]) if event.get("note") else "",
-        )
-        for event in history
-    )
-    return (
-        '<div class="rv-hist">%s</div>' % notes
-        + fields.area("stage-note-%d" % index,
-                      placeholder="Notes on this section…")
-        + '<div class="bar">'
-        + act("Happy with this ✓", "verdict:%d:happy" % index, "act first")
-        + act("Needs work", "verdict:%d:needs_work" % index)
-        + act("Save note", "verdict:%d:note" % index)
-        + "</div>"
-    )
-
-
 class Inbox(tiles.Cards):
     def tick(self, now):
         parent = getattr(super(), "tick", None)
@@ -241,8 +213,9 @@ class Studio:
         self.mail = queue.Queue()
         self.serial = 0
         self.ladder.receive = self.receive
-        # Stage notes save with their verdict buttons, not on leaving the box.
-        self.ladder.on_field(lambda key, text, how: None)
+        self.feedback = feedback_panel.StageFeedback(self)
+        self.focus, self.focus_label = None, "full"
+        self.ladder.on_field(self.feedback.typed)
         self.bank = gcse.build()
         self.topics = library.inventory(self.bank)
         self.sheet = None
@@ -442,6 +415,10 @@ class Studio:
             parts.append("</details>")
         return parts
 
+    def stage_tools(self, stage, first, count):
+        """Extra buttons under a stage's picture. QuestionBank adds some."""
+        return ""
+
     def paint(self, message=""):
         s = self.sheet
         parts = [
@@ -457,10 +434,8 @@ class Studio:
             + act("Key", "key")
             + (
                 act("Worked", "worked")
-                if (s["ladder"], s["version"]) in (
-                    ("fractions.full", 1),
-                    ("expanding.full", 2),
-                )
+                if (s["ladder"], s["version"]) == ("expanding.full", 2)
+                or ladders.parent(s["ladder"]) == "fractions.full"
                 else ""
             )
             + act(
@@ -536,9 +511,12 @@ class Studio:
                 )
 
             rows = g["questions"]
+            state = states.get(i + 1)
             parts.append(
-                '<div class="stage"><details open class="fold" id="stage%d"><summary><span class="range">%d–%d</span>%s%s</summary><img alt="%s" src="%s">'
+                '<div class="stage"><span id="fbm%d">%s</span><details open class="fold" id="stage%d"><summary><span class="range">%d–%d</span>%s%s</summary><img alt="%s" src="%s">'
                 % (
+                    i,
+                    self.feedback.mark(state),
                     i,
                     number,
                     number + len(rows) - 1,
@@ -549,36 +527,24 @@ class Studio:
                     image,
                 )
             )
-            state = states.get(i + 1)
-            parts.append(
-                '</details><details class="review" id="info%d"><summary>'
-                '<span id="rvs%d">%s</span></summary>'
-                '<div class="rv-panel" data-review-panel id="rvp%d">%s</div>'
-                '<details class="rv-q" id="rvq%d"><summary>Questions · '
-                'layout notes</summary>'
-                % (i, i, review_mark(state), i, review_panel(i, state), i)
-            )
-            for q in rows:
-                h = q.get("layout") or spacing.hint(q)
-                parts.append(
-                    "<div>"
-                    + act(
-                        "Q%d · %s · %d lines · Add note"
-                        % (
-                            number,
-                            "Half width" if h["columns"] == 2 else "Full width",
-                            h["working_lines"],
-                        ),
-                        "note:%d" % number,
-                        "qid",
-                    )
-                    + "<small>"
-                    + esc(q["form"])
-                    + "</small></div>"
-                )
-                number += 1
-            parts.append("</details></details></div>")
+            parts.append(self.stage_tools(i, number, len(rows)))
+            parts.append("</details>")
+            parts.append(self.feedback.panel(i, number, len(rows), state))
+            parts.append("</div>")
+            number += len(rows)
+        if focus and chosen == "review" and self.images:
+            parts.append(self.review_end())
         show(self.ladder, parts)
+
+    def show_ladder(self):
+        """The sheet at the stages chosen now, typesetting any not made yet."""
+        first, last = self.focus or (0, len(self.sheet["sections"]))
+        if self.images and all(self.images[first:last]):
+            self.paint()
+            return
+        self.images = []
+        self.paint("Typesetting…")
+        self.work("ladder")
 
     def load(self, key, seed, snapshot=None):
         self.sheet = snapshot or ladders.build(self.bank, key, seed)
@@ -622,11 +588,19 @@ class Studio:
                         data = json.loads(path.read_text(encoding="utf8"))
                 else:
                     focus = selected_focus
-                    ranged = focus and kind in ("pdf", "share", "key")
+                    ranged = focus and kind in (
+                        "ladder", "pdf", "share", "key")
                     data = output.prepare(
                         s, mode=kind, grades=grades,
                         stages=(focus[0] + 1, focus[1]) if ranged else None,
+                        wanted=lambda: token == self.serial,
                     )
+                    if data is None:
+                        return
+                    if kind == "ladder" and ranged:
+                        # Only these stages were typeset. The rest are None.
+                        data = ([None] * focus[0] + data
+                                + [None] * (len(s["sections"]) - focus[1]))
                 mail.put((token, kind, data, ""))
             except KeyboardInterrupt:
                 mail.put((token, "cancel", None, ""))
@@ -789,24 +763,55 @@ class Studio:
         else:
             self.load_geometry(0)
 
-    def review_stage(self, index, choice, text):
-        """Save the teacher's verdict or note on stage index (0-based), then
-        refresh that stage's mark and panel in place, and the home shelf."""
-        s = self.sheet
-        verdict = None if choice == "note" else choice
-        event = stage_reviews.record(
-            s["ladder"], s["version"], index + 1,
-            s["sections"][index]["title"], verdict, text)
-        if event is None:
-            console.hud_alert("Type a note first")
+    def give_feedback(self, rest, text):
+        """A button under a stage. In a review, Good moves on to the next."""
+        good = self.feedback.tapped(rest, text)
+        if self.feedback.failed:
+            console.hud_alert(self.feedback.failed, "error", 3)
             return
-        state = stage_reviews.stages(
-            s["ladder"], stage_reviews.events(), s["version"]
-        ).get(index + 1)
-        self.ladder.patch("#rvs%d" % index, review_mark(state))
-        self.ladder.patch("#rvp%d" % index, review_panel(index, state))
         self.catalogue()
-        console.hud_alert(stage_reviews.VERDICTS.get(verdict, "Note saved"))
+        if good and self.focus_label == "review":
+            index = int(rest.partition(":")[0]) + 1
+            self.scroll_to("stage%d" % index if index < self.focus[1]
+                           else "fb-end")
+
+    def scroll_to(self, name):
+        self.ladder.run(
+            "(function(){var n=document.getElementById('%s');"
+            "if(n){(n.closest('.stage')||n).scrollIntoView("
+            "{behavior:'smooth',block:'start'});}})()" % name)
+
+    def approve_rest(self):
+        first, last = self.focus or (0, len(self.sheet["sections"]))
+        count = self.feedback.all_good(range(first, last))
+        self.catalogue()
+        console.hud_alert("%d marked good" % count if count
+                          else "Every stage here has a verdict")
+
+    def next_review(self):
+        """The next open block: this ladder's first, then the newest."""
+        from questionbank import review_queue
+
+        waiting = stage_reviews.waiting(
+            review_queue.ENTRIES, stage_reviews.events())
+        start = self.focus[1] if self.focus else 0
+        here = sorted((row for row in waiting if row[1]["ladder"] ==
+                       self.sheet["ladder"] and row[1]["first"] > start),
+                      key=lambda row: row[1]["first"])
+        others = [row for row in waiting
+                  if row[1]["ladder"] != self.sheet["ladder"]]
+        found = here or others
+        if not found:
+            console.hud_alert("Nothing else to review", "success")
+            return
+        self.pick({"item": "review:%d" % found[0][0]})
+
+    def review_end(self):
+        """After a review block's last stage."""
+        return ('<div class="fb-end" id="fb-end">'
+                + act("The rest are good ✓", "allgood")
+                + act("Next to review ›", "nextreview", "act first")
+                + "</div>")
 
     def pick(self, data):
         kind, *args = data["item"].split(":")
@@ -861,8 +866,14 @@ class Studio:
             self.geometry_action(kind, args)
             return
         s = self.sheet
-        if kind == "verdict":
-            self.review_stage(int(args[0]), args[1], data.get("text", ""))
+        if kind == "fb":
+            self.give_feedback(":".join(args), data.get("text"))
+            return
+        if kind == "allgood":
+            self.approve_rest()
+            return
+        if kind == "nextreview":
+            self.next_review()
             return
         if kind == "stage":
             number = int(args[1])
@@ -872,7 +883,7 @@ class Studio:
             if args[0] != s["ladder"]:
                 self.load(args[0], 0)
             else:
-                self.paint()
+                self.show_ladder()
             return
         if kind == "scope":
             from questionbank import progression
@@ -882,7 +893,7 @@ class Studio:
             else:
                 self.focus = plan.bounds(args[0])
                 self.focus_label = args[0]
-            self.paint()
+            self.show_ladder()
             return
         if kind == "review":
             from questionbank import review_queue
@@ -893,7 +904,7 @@ class Studio:
             if entry["ladder"] != s["ladder"]:
                 self.load(entry["ladder"], 0)
             else:
-                self.paint()
+                self.show_ladder()
             return
         if kind == "plan":
             self.focus, self.focus_label = None, "full"
@@ -903,7 +914,7 @@ class Studio:
             if key != s["ladder"]:
                 self.load(key, 0)
             else:
-                self.paint()
+                self.show_ladder()
         elif kind in ("A", "17", "fresh", "retry"):
             seed = {"A": 0, "17": 17, "retry": s["seed"]}.get(
                 kind, secrets.randbelow(999999) + 1

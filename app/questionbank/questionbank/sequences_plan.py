@@ -106,7 +106,8 @@ STAGES = (
     ("Other step sizes",
      "nth_fraction nth_fraction nth_fraction nth_fraction", ARITHMETIC),
     ("Is it a term?", "is_term is_term is_term is_term",
-     "Give the position of the number, or explain why it is not a term."),
+     "The first term is at n = 1. Find the value of n that each number "
+     "would need."),
     ("Recovering a rule",
      "step_between step_between first_term rule_from_two",
      "Each sequence is arithmetic."),

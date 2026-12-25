@@ -1,8 +1,8 @@
-"""Inequalities v1: two conditions, regions and quadratic inequalities.
+"""Inequalities v2: two conditions, regions and quadratic inequalities.
 
 Role: generate · Part of: questionbank/inequalities · Pure
 
-Stages 24 to 32 of docs/INEQUALITIES.txt, after the Foundation route. Regions
+Stages 24 to 33 of docs/INEQUALITIES.txt, after the Foundation route. Regions
 are built from their corners and quadratics from their roots, so every answer
 is exact. Repeated roots and empty sets are kept as cases of their own.
 """
@@ -10,7 +10,7 @@ is exact. Repeated roots and empty sets are kept as cases of their own.
 from fractions import Fraction as F
 
 from .inequalities_work import (
-    answer, between, br, describe, drawn, grid, lin, num, number_line, outside,
+    ans, answer, between, br, describe, drawn, grid, lin, num, number_line, outside,
     picture, plus, question, ray)
 from .probability_work import chosen, need, pick
 
@@ -348,6 +348,66 @@ def practice_three(rng):
                   "A width must be positive, so x > 0."])]
 
 
+# ---- J. A number in front of x² --------------------------------------
+
+def leading_text(a, b, c):
+    """2x² + 5x − 3, or 2 + 5x − 3x² when a is negative."""
+    middle = " %s %s" % ("−" if b < 0 else "+", lin(abs(b))) if b else ""
+    if a < 0:
+        return "%s%s − %dx²" % (num(c), middle, -a)
+    return "%dx²%s%s" % (a, middle, " " + plus(c) if c else "")
+
+
+def two_ends(low, high, sign, up=True):
+    """The solutions as text, with exact ends."""
+    equal, less = sign in "≤≥", sign in "<≤"
+    if less == up:
+        mark = "≤" if equal else "<"
+        return "%s %s x %s %s" % (ans(low), mark, mark, ans(high))
+    return "x %s %s or x %s %s" % ("≤" if equal else "<", ans(low),
+                                    "≥" if equal else ">", ans(high))
+
+
+def leading(rng):
+    """Brackets given, the same quadratic expanded, rearranged, negative."""
+    def draw(r):
+        a, b, c = r.randint(2, 5), r.randint(1, 9), r.randint(1, 6)
+        d, e, f = r.choice((2, 3, 5)), r.randint(1, 7), r.randint(1, 6)
+        g, h, k = r.choice((2, 3, 4, 5)), r.randint(1, 7), r.randint(1, 5)
+        return a, b, c, d, e, f, g, h, k
+    a, b, c, d, e, f, g, h, k = chosen(rng, (2, 1, 3, 3, 2, 4, 3, 1, 2), draw)
+    # (ax − b)(x + c), (dx + e)(x − f) and (gx + h)(x − k), no common factor.
+    need(b % a and e % d and h % g)
+    need(all(F(p, q).denominator == q for p, q in ((b, a), (e, d), (h, g))))
+    need(a * c != b and d * f != e and g * k != h)
+    need((d, e, f) != (g, h, k))
+    first = "(%s)(%s)" % (lin(a, -b), lin(1, c))
+    opened = leading_text(a, a * c - b, -b * c)
+    second = "(%s)(%s)" % (lin(d, e), lin(1, -f))
+    third = "(%s)(%s)" % (lin(g, h), lin(1, -k))
+    zero = lambda low, high: "The brackets are zero at x = %s and x = %s." % (
+        ans(low), ans(high))
+    shape = ("The number in front of x² is %s, so the graph is %s 0 between "
+             "them.")
+    up, down = shape % ("positive", "below"), shape % ("negative", "above")
+    ends1 = F(-c), F(b, a)
+    ends2 = F(-e, d), F(f)
+    ends3 = F(-h, g), F(k)
+    move = e - d * f
+    return [
+        question("leading", "%s < 0" % first, two_ends(*ends1, "<"),
+                 [zero(*ends1), up]),
+        question("leading", "%s ≥ 0" % opened, two_ends(*ends1, "≥"),
+                 ["Factorise: %s ≥ 0" % first, zero(*ends1), up]),
+        question("leading", "%s ≤ %d" % (leading_text(d, move, 0), e * f),
+                 two_ends(*ends2, "≤"),
+                 ["Make one side 0: %s ≤ 0" % leading_text(d, move, -e * f),
+                  "Factorise: %s ≤ 0" % second, zero(*ends2), up]),
+        question("leading", "%s > 0" % leading_text(-g, g * k - h, h * k),
+                 two_ends(*ends3, ">", False),
+                 ["Factorise: −%s > 0" % third, zero(*ends3), down])]
+
+
 BUILDERS = (
     doubles, both_or_either, testing_points, one_side, a_region,
-    positive_graph, solving_quadratics, touching, practice_three)
+    positive_graph, solving_quadratics, touching, practice_three, leading)

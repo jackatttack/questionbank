@@ -17,6 +17,7 @@ from . import ratio_exact, ratio_review
 TOPIC = plan.TOPIC
 VERSION = plan.VERSION
 KEY = plan.KEY
+OLDER = True         # ratio_family has the ladders to use now
 PLACEMENTS = plan.PLACEMENTS
 
 BLOCKS = (

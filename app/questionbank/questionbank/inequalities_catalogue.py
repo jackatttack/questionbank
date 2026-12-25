@@ -91,6 +91,9 @@ HIGHER_FORMS = (
      REASONING),
     (QUADRATIC, "quadratic_context", "Use a quadratic inequality in context",
      ("A22", "A18"), (8, 9), 4, PROBLEM),
+    (QUADRATIC, "leading",
+     "Solve a quadratic inequality with a number in front of x²", "A22",
+     (8, 9), 4, TECHNIQUE),
 )
 
 

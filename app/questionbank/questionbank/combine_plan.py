@@ -40,6 +40,11 @@ SKILLS = {
 OWNER = {code: skill for skill, codes in SKILLS.items()
          for code in codes.split()}
 
+SECOND_MIRROR = (
+    "A shape is reflected in the first mirror line, then in a second line "
+    "parallel to it. Can these two reflections give the translation? Find the "
+    "equation of the second line, or explain why there is none.")
+
 # (title, form codes, instruction printed under the stage title)
 STAGES = (
     # A. Does the order matter?
@@ -75,9 +80,9 @@ STAGES = (
      "Both enlargements have the same centre."),
 
     # D. Undo, compare and find a missing step
-    ("Undo in reverse", "two_steps undo_first undo_point undo_both",
-     "P and Q are corners of the shape, and Q finishes at Q″. To undo two "
-     "steps, start with the last one."),
+    ("Finding the starting point", "two_steps undo_first undo_point undo_both",
+     "P and Q are corners of the shape. The grid shows P at the start and Q″, "
+     "where Q finishes."),
     ("What is kept?",
      "combined_area combined_perimeter combined_angles combined_order",
      "Think about each step on its own."),
@@ -90,7 +95,7 @@ STAGES = (
      "P, B at Q and C at R."),
     ("Find a missing mirror",
      "missing_mirror missing_mirror missing_mirror missing_mirror",
-     "Only the first mirror line is drawn. The two lines are parallel."),
+     SECOND_MIRROR),
 
     # E. Practice
     ("Combined transformations: practice 1",

@@ -436,9 +436,9 @@ def s13_negative_first(rng, link):
     return [
         solve_pair("first_sign", first, second, "y",
                    prompt=[first.text(), second.text(),
-                           "Eliminate y. Is the coefficient of x that is left positive or "
-                           "negative? Then solve the pair."],
-                   result="%s, because %s. %s" % (
+                           "Subtract the second equation from the first. Before solving, "
+                           "predict the sign of the x coefficient. Now solve the pair."],
+                   result="%s: %s. %s" % (
                        sign, way.left.text(), values(*way.solution))),
         solve_pair("solve_negative", *turned, "y"),
         solve_pair("solve_negative", *c, "y", into=1),

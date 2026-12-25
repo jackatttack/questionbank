@@ -63,7 +63,8 @@ STAGES = (
      "Multiply both sides by the denominator first."),
     ("Squares and square roots",
      "subject.square subject.square subject.root subject.root",
-     "A square root undoes a square, and squaring undoes a square root."),
+     "For a positive number, taking the square root reverses squaring. To "
+     "remove a square root, square both sides."),
     ("Cubes and checking",
      "subject.cube subject.cube subject.check subject.check",
      "A cube root undoes a cube. Check a rearrangement by substituting "

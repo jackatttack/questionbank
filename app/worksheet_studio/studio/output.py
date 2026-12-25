@@ -32,16 +32,22 @@ def tidy(home=library.HOME, keep=30):
 
 
 def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
-            stages=None):
+            stages=None, wanted=None):
+    """wanted() is asked when this job's turn comes. False skips the work,
+    because the teacher has since opened something else."""
     folder = home / "sets" / sheet["id"]
     with LOCK:
+        if wanted is not None and not wanted():
+            return None
         folder.mkdir(exist_ok=True, parents=True)
         snapshot = folder / "sheet.json"
         if not snapshot.exists():
             write(snapshot, json.dumps(sheet, ensure_ascii=False).encode())
         if mode == "ladder":
-            images = render.card_pictures(paper.source(sheet, cards=True))
-            if len(images) != len(sheet["sections"]):
+            images = render.card_pictures(
+                paper.source(sheet, cards=True, stages=stages))
+            first, last = stages or (1, len(sheet["sections"]))
+            if len(images) != last - first + 1:
                 raise ValueError("Unexpected number of preview sections")
             return [render.data_uri(p) for p in images]
         key = mode == "key"
@@ -51,7 +57,7 @@ def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
             if edition == ("expanding.full", 2):
                 from . import expanding_solutions
                 source = expanding_solutions.source(sheet)
-            elif edition == ("fractions.full", 1):
+            elif ladders.parent(edition[0]) == "fractions.full":
                 from . import fraction_solutions
                 source = fraction_solutions.source(sheet)
             else:
@@ -67,7 +73,9 @@ def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
                 " stages %d-%d" % stages if stages else "")
 
         label = str(sheet["seed"] or "A")
-        name = sheet["topic"] + " - " + label + suffix + ".pdf"
+        title = getattr(ladders.LADDERS.get(sheet["ladder"]), "TITLE",
+                        sheet["topic"])
+        name = title.replace(":", "") + " - " + label + suffix + ".pdf"
         dest = folder / ladders.digest(source)[:16] / name
         if not dest.exists():
             dest.parent.mkdir(exist_ok=True)

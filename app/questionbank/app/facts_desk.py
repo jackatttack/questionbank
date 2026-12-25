@@ -73,7 +73,8 @@ class FactsDesk:
         """Ladders with a card, at the tier chosen in the Library, in the
         order the wall shows them."""
         tier = self.app.preferences.get("tier", "All")
-        chosen = [row for row in library_data.in_tier(self.app.rows, tier)
+        chosen = [row for row in library_data.in_tier(
+                      library_data.in_use(self.app.rows), tier)
                   if row["key"] in facts.CARDS]
         return [row for group in catalogue_data.collections(chosen).values()
                 for row in group]

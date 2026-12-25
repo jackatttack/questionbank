@@ -9,11 +9,12 @@ figures.py. Worksheet Studio's facts_paper.py prints them. How to write a
 card: docs/FACTS_CARDS.txt.
 """
 
-from . import algebra, circles, geometry, number, probability, quadratics
+from . import algebra, circles, geometry, number, parts, probability
+from . import quadratics
 from . import statistics
 from .cards import facts_of
 
 CARDS = {item.key: item
          for module in (number, algebra, quadratics, geometry, circles,
-                        probability, statistics)
+                        probability, statistics, parts)
          for item in module.CARDS}

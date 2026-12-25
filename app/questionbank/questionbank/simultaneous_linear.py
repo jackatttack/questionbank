@@ -36,6 +36,8 @@ from .simultaneous_work import chosen, need, scaled_both
 TOPIC = plan.TOPIC
 KEY = plan.KEY
 VERSION = plan.VERSION
+STAGES = plan.STAGES
+instruction = plan.instruction
 
 BUILDERS = (simultaneous_opening.BUILDERS + simultaneous_scaling.BUILDERS
             + simultaneous_forming.BUILDERS + simultaneous_higher.BUILDERS)

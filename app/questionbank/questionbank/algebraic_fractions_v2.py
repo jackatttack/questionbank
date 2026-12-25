@@ -1,11 +1,12 @@
-"""Algebraic fractions v2: establish factors before hiding them.
+"""Algebraic fractions v2 and v3: establish factors before hiding them.
 
 Role: plan, generate · Part of: questionbank/algebraic_fractions · Pure
 
 Extends the original exact rational engine. Numerical examples lead into
 single variables, powers, visible brackets and hidden factors. Operations
 restart with familiar numerical denominators before introducing algebraic
-ones. Version one remains intact for saved worksheets.
+ones. Version one remains intact for saved worksheets. Version three added
+stage 32 and left stages 1 to 31 exactly as they were in version two.
 """
 
 from fractions import Fraction as F
@@ -20,7 +21,8 @@ from .expanding_questions import maths, words
 
 TOPIC = original.TOPIC
 KEY = original.KEY
-VERSION = 2
+VERSION = 3
+SAME_STAGES = (2,)       # editions whose stages are all here, unchanged
 
 
 # ---- Teaching helpers ------------------------------------------------
@@ -306,6 +308,121 @@ def straightforward_division(rng):
     ]
 
 
+# ---- Long questions with short answers -------------------------------
+
+def collapsing(given, answer, outside, *lines):
+    """outside holds the values of x where the question has no value. They
+    come from its own denominators, as the short answer hides some of them."""
+    values = [str(v).replace("-", "−") for v in sorted(set(outside))]
+    note = "The question has no value when x = %s or %s." % (
+        ", ".join(values[:-1]), values[-1])
+    return old.item("ops.collapse", ["Simplify fully.", given], answer,
+                    {"task": "simplify", "given": given},
+                    old.teaching(*lines), solution=note)
+
+
+def number_left(a, b, c, d):
+    """(x + a)(x - b)/(x - b) - (x - c)(x + d)/(x + d) = a + c."""
+    old.need(b != d and a != b and c != d)
+    tops = [old.poly(old.times(old.lin(p), old.lin(q)))
+            for p, q in ((a, -b), (-c, d))]
+    bottoms = [old.poly(old.lin(-b)), old.poly(old.lin(d))]
+    given = "%s - %s" % tuple(map(old.over, tops, bottoms))
+    return collapsing(
+        given, str(a + c), (b, -d), "Factorise both quadratics.",
+        "((x + %d)(x - %d))/(x - %d) - ((x - %d)(x + %d))/(x + %d)" % (
+            a, b, b, c, d, d),
+        "Cancel, but keep the brackets because of the minus sign.",
+        "(x + %d) - (x - %d)" % (a, c), "Nothing with x is left.",
+        str(a + c))
+
+
+def hidden_bracket(c, d, p, h):
+    """The bracket's numerator is x + g, which cancels a factor below.
+
+    1/(x - p) - (c - 1)/(cx - d) = (x + g)/((x - p)(cx - d)).
+    """
+    g = (c - 1) * p - d
+    old.need(g > 0 and gcd(c, d) == 1 and c * p != d and c * h != d
+             and h != p and h != g)
+    under = old.poly(old.times(old.lin(g), old.lin(-h)))
+    given = "(%dx² - %d)/(%s) × (1/(x - %d) - %d/(%dx - %d))" % (
+        c * c, d * d, under, p, c - 1, c, d)
+    low, high = sorted((h, p))
+    answer = "(%dx + %d)/((x - %d)(x - %d))" % (c, d, low, high)
+    return collapsing(
+        given, answer, (-g, h, p, F(d, c)),
+        "Write the bracket as one fraction.",
+        "(x + %d)/((x - %d)(%dx - %d))" % (g, p, c, d),
+        "Factorise the first fraction.",
+        "((%dx - %d)(%dx + %d))/((x + %d)(x - %d))" % (c, d, c, d, g, h),
+        "Multiply, then cancel (%dx - %d) and (x + %d)." % (c, d, g), answer)
+
+
+def one_term_left(a, b, c):
+    """(x² - p²) ÷ (ax + b)(x - p)/x - cx leaves only x² when p = bc."""
+    old.need(gcd(a, b) == 1)
+    p, left = b * c, a * c - 1
+    quadratic = old.poly(old.times(old.lin(b, a), old.lin(-p)))
+    given = "(x² - %d) ÷ (%s)/x - %dx" % (p * p, quadratic, c)
+    answer = "-(%dx²)/(%dx + %d)" % (left, a, b)
+    return collapsing(
+        given, answer, (0, p, F(-b, a)),
+        "Factorise, flip the fraction and cancel (x - %d)." % p,
+        "(x(x + %d))/(%dx + %d) - %dx" % (p, a, b, c),
+        "Write both parts over %dx + %d." % (a, b),
+        "(x² + %dx - %dx² - %dx)/(%dx + %d)" % (p, a * c, b * c, a, b),
+        "The terms in x cancel.", answer)
+
+
+def nearly_nothing(a, b, c, d, p, q):
+    """Two fractions multiplied, plus e - ax, leave a number on top."""
+    e = a * (p + q) - b
+    number = e * p - b * q
+    old.need(e > 0 and number > 1 and p != q
+             and gcd(a, b) == gcd(c, d) == 1
+             and c * q != d and c * p != d)
+    first = old.over(old.poly(old.times(old.lin(b, a), old.lin(-p))),
+                     old.poly(old.lin(-d, c)))
+    second = old.over(old.poly(old.times(old.lin(-d, c), old.lin(-q))),
+                      old.poly((1, 0, -p * p)))
+    given = "%s × %s + (%d - %dx)" % (first, second, e, a)
+    answer = "%d/(x + %d)" % (number, p)
+    top = old.poly(old.times(old.lin(b, a), old.lin(-q)))
+    return collapsing(
+        given, answer, (p, -p, F(d, c)),
+        "Factorise and cancel (%dx - %d) and (x - %d)." % (c, d, p),
+        "((%dx + %d)(x - %d))/(x + %d) + (%d - %dx)" % (a, b, q, p, e, a),
+        "Write both parts over x + %d. The new numerator is:" % p,
+        "%s + (%d - %dx)(x + %d)" % (top, e, a, p),
+        "The terms in x² and x cancel.", answer)
+
+
+def settled(rng, authored, build, *highest):
+    """One question from Set A's numbers, or from a draw that works.
+
+    highest gives each number's range as (low, high).
+    """
+    if rng is None:
+        return build(*authored)
+    for _ in range(300):
+        try:
+            return build(*(rng.randint(low, high) for low, high in highest))
+        except (ValueError, ZeroDivisionError):
+            continue
+    raise ValueError("No variant found")
+
+
+def short_answers(rng):
+    small, digit = (1, 6), (2, 5)
+    return [
+        settled(rng, (3, 2, 4, 1), number_left, *[(1, 7)] * 4),
+        settled(rng, (3, 2, 3, 1), hidden_bracket, digit, small, (2, 6), small),
+        settled(rng, (2, 1, 3), one_term_left, digit, (1, 3), (2, 4)),
+        settled(rng, (2, 1, 3, 1, 4, 1), nearly_nothing,
+                digit, small, digit, small, (2, 6), small)]
+
+
 # ---- Authored positions ----------------------------------------------
 
 def inherited(stage):
@@ -379,6 +496,9 @@ STAGES = (
           straightforward_division, "ops.divide"),
     inherited(15),
     inherited(16),
+    stage("Mixed algebraic fractions",
+          "Simplify fully. Show your working.",
+          short_answers, "ops.collapse"),
 )
 
 

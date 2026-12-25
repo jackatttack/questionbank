@@ -85,6 +85,11 @@ EDITIONS[("quadratics.connected", 1)] = {
     "practice": tuple(range(16)),
     "answers": tuple(range(0, 16, 3)),
 }
+EDITIONS[("quadratics.connected", 2)] = {
+    "renderer": "quadratics_paper",
+    "practice": tuple(range(17)),
+    "answers": tuple(range(0, 17, 3)),
+}
 EDITIONS[("quadratics.square", 1)] = {
     "renderer": "quadratics_paper",
     "practice": tuple(range(29)),
@@ -130,6 +135,11 @@ EDITIONS[("angles.polygons", 1)] = {
     "practice": tuple(range(18)),
     "answers": tuple(range(0, 18, 3)),
 }
+EDITIONS[("angles.polygons", 2)] = {
+    "renderer": "angles_paper",
+    "practice": tuple(range(19)),
+    "answers": tuple(range(0, 19, 3)),
+}
 EDITIONS[("angles.connected", 1)] = {
     "renderer": "angles_paper",
     "practice": tuple(range(17)),
@@ -140,6 +150,11 @@ EDITIONS[("pythagoras.full", 1)] = {
     "practice": tuple(range(28)),
     "answers": tuple(range(0, 28, 3)),
 }
+EDITIONS[("pythagoras.full", 2)] = {
+    "renderer": "pythagoras_paper",
+    "practice": tuple(range(29)),
+    "answers": tuple(range(0, 29, 3)),
+}
 EDITIONS[("bearings.full", 1)] = {
     "renderer": "bearings_paper",
     "practice": tuple(range(28)),
@@ -149,6 +164,11 @@ EDITIONS[("indices.full", 1)] = {
     "renderer": "indices_paper",
     "practice": tuple(range(30)),
     "answers": tuple(range(0, 30, 3)),
+}
+EDITIONS[("indices.full", 2)] = {
+    "renderer": "indices_paper",
+    "practice": tuple(range(31)),
+    "answers": tuple(range(0, 31, 3)),
 }
 
 EDITIONS[("averages.full", 1)] = {        # all 28 stages
@@ -206,6 +226,11 @@ EDITIONS[("inequalities.full", 1)] = {
     "practice": tuple(range(32)),
     "answers": tuple(range(0, 32, 3)),
 }
+EDITIONS[("inequalities.full", 2)] = {
+    "renderer": "inequalities_paper",
+    "practice": tuple(range(33)),
+    "answers": tuple(range(0, 33, 3)),
+}
 EDITIONS[("sequences.full", 1)] = {
     "renderer": "sequences_paper",
     "practice": tuple(range(32)),
@@ -256,10 +281,50 @@ EDITIONS[("standard_form.full", 1)] = {
     "practice": tuple(range(76)),
     "answers": tuple(range(0, 76, 3)),
 }
+EDITIONS[("standard_form.full", 2)] = {
+    "renderer": "standard_form_paper",
+    "practice": tuple(range(72)),
+    "answers": tuple(range(0, 72, 3)),
+}
 EDITIONS[("factors.full", 1)] = {         # all 30 stages
     "renderer": "factors_paper",
     "practice": tuple(range(30)),
     "answers": tuple(range(0, 30, 3)),
+}
+EDITIONS[("trigonometry.connected", 1)] = {
+    "renderer": "trig_connected_paper",
+    "practice": tuple(range(16)),
+    "answers": tuple(range(0, 16, 3)),
+}
+EDITIONS[("trigonometry.cosine", 1)] = {
+    "renderer": "trig_cosine_paper",
+    "practice": tuple(range(28)),
+    "answers": tuple(range(0, 28, 3)),
+}
+EDITIONS[("area.circles", 1)] = {
+    "renderer": "circle_area_paper",
+    "practice": tuple(range(20)),
+    "answers": tuple(range(0, 20, 3)),
+}
+EDITIONS[("trigonometry.sine", 1)] = {
+    "renderer": "trig_sine_paper",
+    "practice": tuple(range(27)),
+    "answers": tuple(range(0, 27, 3)),
+}
+EDITIONS[("trigonometry.sine", 2)] = {
+    "renderer": "trig_sine_paper",
+    "practice": tuple(range(21)),
+    "answers": tuple(range(0, 21, 3)),
+}
+EDITIONS[("number.mixed", 1)] = {
+    "renderer": "mixed_paper",
+    "practice": tuple(range(18)),
+    "answers": tuple(range(0, 18, 3)),
+}
+EDITIONS[("trigonometry.area", 1)] = {
+    "renderer": "trig_area_paper",
+    "practice": tuple(range(20)),
+    "answers": tuple(range(0, 20, 3)),
 }
 EDITIONS[("trigonometry.right", 1)] = {
     "renderer": "trig_paper",
@@ -347,6 +412,32 @@ EDITIONS[("ratio.full", 1)] = {
     "practice": tuple(range(80)),
     "answers": tuple(range(0, 80, 3)),
 }
+for _edition, _renderer, _stages in (
+        (("trigonometry.right", 2), "trig_paper", 22),
+        (("simplifying.full", 3), "simplifying_paper", 26),
+        (("simultaneous.linear", 2), "simultaneous_paper", 32),
+        (("standard_form.writing", 1), "standard_form_paper", 34),
+        (("standard_form.calculating", 1), "standard_form_paper", 25),
+        (("standard_form.problems", 1), "standard_form_paper", 13),
+        (("fractions.understanding", 1), "fraction_paper", 17),
+        (("fractions.calculating", 1), "fraction_paper", 17),
+        (("fractions.problems", 1), "fraction_paper", 11),
+        (("straight_lines.equations", 1), "straight_lines_paper", 29),
+        (("straight_lines.perpendicular", 1), "straight_lines_paper", 14),
+        (("similarity.lengths", 1), "similarity_paper", 19),
+        (("similarity.volumes", 1), "similarity_paper", 21)):
+    EDITIONS[_edition] = {
+        "renderer": _renderer,
+        "practice": tuple(range(_stages)),
+        "answers": tuple(range(0, _stages, 3)),
+    }
+for _key, _stages in (("ratio.sharing", 31), ("proportion.full", 29),
+                      ("ratio.problems", 16)):
+    EDITIONS[(_key, 1)] = {
+        "renderer": "ratio_family_paper",
+        "practice": tuple(range(_stages)),
+        "answers": tuple(range(0, _stages, 3)),
+    }
 EDITIONS[("simplifying.full", 1)] = {
     "renderer": "simplifying_paper",
     "practice": tuple(range(13)),
@@ -376,6 +467,11 @@ EDITIONS[("algebraic_fractions.full", 2)] = {
     "renderer": "algebraic_fractions_paper",
     "practice": tuple(range(31)),
     "answers": tuple(range(0, 31, 3)),
+}
+EDITIONS[("algebraic_fractions.full", 3)] = {
+    "renderer": "algebraic_fractions_paper",
+    "practice": tuple(range(32)),
+    "answers": tuple(range(0, 32, 3)),
 }
 EDITIONS[("algebraic_fractions.full", 1)] = {
     "renderer": "algebraic_fractions_paper",
@@ -712,7 +808,9 @@ footer:context text(size:9pt,fill:forest)[%s  ·  Set %s #h(1fr) #counter(page).
             parts.append("#v(%dpt)" % (14 if key else (30 if i < 4 else 15)))
         if practice:
             estimate = estimates[i] if estimates else None
-            parts.append(teaching_margin.marker(i + 1, estimate))
+            # In a block, so each number sits beside its own title.
+            parts.append("#block(width:100%%,height:0pt,above:0pt,below:0pt)"
+                         "[%s]" % teaching_margin.marker(i + 1, estimate))
 
         split = tweaks.get("split_answers", {}).get(i)
         if key and not cards and split:

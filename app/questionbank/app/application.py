@@ -17,9 +17,10 @@ from editorkit.web import cards, fields, tiles
 from objc_util import on_main_thread
 
 from questionbank import gcse, review_queue
-from studio import desk, stage_reviews
+from studio import desk, feedback_panel, stage_reviews
 
 from . import feedback_file, library_data, library_page, review_page
+from . import ink_desk
 from .facts_desk import FactsDesk
 from .visual_browser import VisualLibrary
 from .worksheet_desk import WorksheetDesk
@@ -61,7 +62,7 @@ class QuestionBank(desk.Studio):
             extra_js=library_page.JS,
         )
         self.ladder = desk.Inbox(
-            self.win, extra_css=desk.CSS, extra_js=desk.JS
+            self.win, extra_css=desk.CSS + ink_desk.CSS, extra_js=desk.JS
         )
         self.review = tiles.Cards(
             self.win,
@@ -72,6 +73,7 @@ class QuestionBank(desk.Studio):
         self.diagrams = self.visual_library.tile
         self.worksheet_desk = WorksheetDesk(self)
         self.facts_desk = FactsDesk(self)
+        self.ink_desk = ink_desk.InkDesk(self)
 
         self.mail = queue.Queue()
         self.serial = 0
@@ -83,7 +85,8 @@ class QuestionBank(desk.Studio):
         self.focus_label = "full"
 
         self.ladder.receive = self.receive
-        self.ladder.on_field(lambda key, text, how: None)
+        self.feedback = feedback_panel.StageFeedback(self)
+        self.ladder.on_field(self.feedback.typed)
         self.bankpage.on_field(self.search_field)
         self.bankpage.on_message("library", self.library_action)
 
@@ -190,11 +193,8 @@ class QuestionBank(desk.Studio):
 
     def open_ladder(self, key, focus=None, label=None):
         """focus is (first, last) stages, counted from 0, or None for all.
-        label says why: "foundation", "higher" or a review."""
-        if self.pending:
-            console.hud_alert("Finishing the current worksheet…")
-            return
-
+        label says why: "foundation", "higher" or a review. A ladder still
+        being typeset gives way to this one."""
         self.focus = focus
         self.focus_label = label or ("review" if focus else "full")
         self.win.set_page("Ladder")
@@ -204,7 +204,7 @@ class QuestionBank(desk.Studio):
             and self.sheet["ladder"] == key
             and self.sheet["version"] == self.lookup[key]["version"]
         ):
-            self.paint()
+            self.show_ladder()
         else:
             try:
                 self.load(key, 0)
@@ -243,6 +243,9 @@ class QuestionBank(desk.Studio):
 
     def show_diagram_home(self):
         self.visual_library.home()
+
+    def stage_tools(self, stage, first, count):
+        return self.ink_desk.buttons(stage, first, count)
 
     def pick(self, data):
         item = data["item"]
@@ -313,6 +316,10 @@ class QuestionBank(desk.Studio):
 
         if self.sheet is None:
             self.win.set_page("Library")
+            return
+
+        if kind == "ink":
+            self.ink_desk.pick(rest)
             return
 
         super().pick(data)

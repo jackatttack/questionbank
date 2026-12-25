@@ -799,8 +799,8 @@ def inverses(rng):
             (hours, speed), faster, "hours", "speed", "time"),
         inverse_rate(
             "rates.inverse",
-            "A bag of food feeds %d dogs for %d days. How long would it "
-            "feed %d dogs?" % (dogs, lasts, more),
+            "A bag of food feeds %d dogs for %d days. Every dog eats the "
+            "same amount each day. How long would it feed %d dogs?" % (dogs, lasts, more),
             (dogs, lasts), more, "days", "dogs", "days"),
     ]
 

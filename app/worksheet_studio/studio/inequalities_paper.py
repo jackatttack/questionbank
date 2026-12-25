@@ -25,7 +25,7 @@ LINES = {
     "integer_limit": 7, "integer_claim": 7, "decision": 10, "double": 7,
     "combine": 3, "test_point": 4, "shade_side": 1, "shade_region": 1,
     "count_pairs": 10, "read_graph": 3, "quadratic": 10, "repeated_root": 6,
-    "quadratic_context": 13,
+    "quadratic_context": 13, "leading": 12,
 }
 SIZE = {"lines": 232, "reflect": 222, "grid": 214, "curve": 215}   # a question
 IN_KEY = {"lines": 216, "reflect": 216, "grid": 186, "curve": 150}
@@ -71,6 +71,7 @@ RENDERER = stage_paper.StagePaper(
     prose=prose,
     key_figure_space=(8, 5),
     key_row_gap=18,
+    common=(21,),
 )
 
 

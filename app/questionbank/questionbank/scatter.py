@@ -456,37 +456,39 @@ def limits(case, rng):
                   "different."], figure=seen)]
 
 
-# (first, second, both are higher when, ban, less, what explains both)
+# (what goes up together, a cause to doubt, what explains both, how).
+# The first line must not give the explanation away.
 LINKS = (
-    ("ice cream sales", "beach rescues",
-     "On hot days a beach has more ice cream sales and more beach rescues.",
-     "banning ice cream mean fewer rescues", "The temperature",
-     "More people buy ice cream and more people swim on a hot day."),
-    ("umbrella sales", "wet pavements",
-     "On some days a town has more umbrella sales and more wet pavements.",
-     "banning umbrellas mean fewer wet pavements", "The rain",
-     "Rain makes people buy umbrellas and makes the pavements wet."),
-    ("shoe size", "reading age",
-     "In a primary school, pupils with larger shoes usually have a higher "
-     "reading age.", "larger shoes help a pupil to read", "The pupils’ ages",
+    ("On days when more ice creams are sold at a beach, there tend to be more "
+     "rescues.",
+     "banning ice cream would reduce rescues", "The temperature",
+     "Hot weather brings more people to the beach. More people buy ice creams "
+     "and more people swim."),
+    ("On days when more umbrellas are sold in a town, the pavements tend to "
+     "stay wet for longer.",
+     "banning umbrellas would keep the pavements dry", "The amount of rain",
+     "More rain makes more people buy umbrellas, and keeps the pavements "
+     "wet."),
+    ("In a primary school, pupils with larger shoes tend to have a higher "
+     "reading age.",
+     "wearing larger shoes helps a pupil to read", "The pupils’ ages",
      "Older pupils have larger feet and have had more practice at reading."),
-    ("sunglasses sales", "cases of sunburn",
-     "In weeks with more sunglasses sales there are more cases of sunburn.",
-     "banning sunglasses mean fewer cases of sunburn", "The sunshine",
+    ("In weeks when more sunglasses are sold, there tend to be more cases of "
+     "sunburn.",
+     "banning sunglasses would reduce sunburn", "The amount of sunshine",
      "On sunny days more people buy sunglasses and more people burn."),
-    ("glove sales", "heating bills",
-     "In months with more glove sales, heating bills are higher.",
-     "banning gloves mean lower heating bills", "The cold weather",
-     "In cold months people buy gloves and use more heating."),
-    ("fire engines", "damage",
-     "When more fire engines go to a fire, there is usually more damage.",
-     "sending fewer fire engines mean less damage", "The size of the fire",
+    ("In months when more gloves are sold, heating bills tend to be higher.",
+     "banning gloves would make heating bills lower", "Cold weather",
+     "In cold months people buy more gloves and use more heating."),
+    ("When more fire engines go to a fire, there tends to be more damage.",
+     "sending fewer fire engines would reduce the damage",
+     "The size of the fire",
      "A larger fire needs more engines and does more damage."),
 )
 
 
 def cause_or_link(rng):
-    first, second, fact, ban, both, why = pick(rng, LINKS[0], LINKS)
+    fact, claim, both, why = pick(rng, LINKS[0], LINKS)
     size, base, up = chosen(rng, (1, 0, True), lambda r: (
         r.choice((1, 2)), r.randint(0, 2), r.random() < 0.5))
     ys = [size * v * v + base for v in range(-2, 3)]
@@ -496,21 +498,21 @@ def cause_or_link(rng):
                   lines=[cloud(list(zip(range(-2, 3), ys)))])
     seen = above(given(fact))
     return [
-        question("sign_of", "What type of correlation would you expect between "
-                 "%s and %s?" % (first, second), "Positive",
+        question("sign_of", "What type of correlation does this suggest?",
+                 "Positive",
                  ["When one is higher, the other is usually higher too."],
                  figure=seen),
-        question("cause_or_link", "Would %s? Explain." % ban,
-                 "Not necessarily" if first != "shoe size" else "No",
+        question("cause_or_link", "Does this evidence show that %s? Explain."
+                 % claim, "No",
                  ["Correlation does not show that one thing causes the "
                   "other."], figure=seen),
-        question("common_cause", "What else could explain why %s and %s go up "
-                 "together?" % (first, second), both, [why], figure=seen),
-        question("curved_pattern", "A pupil says that this graph has no pattern "
-                 "at all, because the points do not follow a straight line. Is "
-                 "the pupil correct? Explain.", "No",
-                 ["The points make a curve, %s." % (
-                     "down and then up" if up else "up and then down")],
+        question("common_cause", "Suggest a factor that could increase both "
+                 "numbers. Explain how.", both, [why, OTHERS], figure=seen),
+        question("curved_pattern", "“No straight-line trend means no "
+                 "relationship.” Do you agree? Describe the pattern.", "No",
+                 ["The points make a curve, %s. A straight line would miss "
+                  "this." % ("down and then up" if up else
+                             "up and then down")],
                  figure=curve)]
 
 
@@ -622,31 +624,46 @@ def practice_two(rng):
     y = scale("Race time (minutes)", 36, 4, 1, 20)
     facts = table([["Hours"] + [p[0] for p in pairs], ["Minutes"] + ys])
     seen = above(together(
-        given("The table shows the weekly training and the race times of "
-              "seven runners."), facts, chart(x, y)))
+        given("Seven runners ran the same distance. The table shows their "
+              "weekly training and their race times."), facts, chart(x, y)))
     alone = above(together(*seen["parts"][:2]))
     a, b = pairs[rises[0]], pairs[rises[0] + 1]
+    proof = ["The runner with %d hours trained more, but was slower." % b[0]]
+    level = [(p, q) for p, q in zip(pairs, pairs[1:]) if p[1] == q[1]]
+    if level:
+        p, q = level[0]
+        proof.append("Another pair is %d and %d hours. Both runners took %d "
+                     "minutes." % (p[0], q[0], p[1]))
+    proof.append("Any pair works if the runner who trained more was not "
+                 "faster.")
     return [
-        question("plot_pairs", "Draw a scatter graph for this information.",
+        question("plot_pairs", "Plot the results of the seven runners.",
                  "Seven points, in the order of the table",
                  ["The vertical axis starts at 20. Do not join the points."],
                  figure=seen, worked=chart(x, y, lines=[cloud(pairs)])),
-        question("estimate_y", "Draw a line of best fit. Use it to estimate the "
-                 "race time for %d hours of training." % hours,
+        question("estimate_y", "Draw a line of best fit. Use your line to "
+                 "estimate a typical time for a runner who trains for %d "
+                 "hours a week." % hours,
                  "About %s minutes" % num(estimate),
-                 ["Go up from %d to the line, then across." % hours, OWN_LINE],
+                 ["Go up from %d to the line, then across." % hours, OWN_LINE,
+                  "The runner who trained for %d hours took %d minutes. The "
+                  "line shows a typical time, so the two can differ." % (
+                      hours, dict(pairs)[hours])],
                  figure=seen, worked=chart(x, y, lines=[
                      cloud(pairs), fit(F(-3, 2), top, 0, 10, 36, 20)])),
-        question("every_extra", "A coach says, “Every extra hour of training "
-                 "gives a shorter time.” Is this true for these runners? Give "
-                 "evidence.", "No",
-                 ["The runner with %d hours took %d minutes, but the runner "
-                  "with %d hours took %d." % (a[0], a[1], b[0], b[1])],
-                 figure=alone),
-        question("other_causes", "Can training alone explain the race times? "
-                 "Explain.", "No",
-                 ["Age or fitness, for example, could also make a "
-                  "difference.", OTHERS], figure=alone)]
+        question("every_extra", "A coach says, “The runner who trains more "
+                 "always runs faster.” Use two results to show that this is "
+                 "not true.",
+                 "%d hours: %d minutes. %d hours: %d minutes." % (*a, *b),
+                 proof, figure=alone),
+        question("other_causes", "Do these results prove that extra training "
+                 "causes faster times? Explain. Suggest one other factor that "
+                 "could affect race time.", "No",
+                 ["The graph shows a link between different runners. It does "
+                  "not show what caused it, or that training has no effect.",
+                  "Fitness, experience or how hard they train could also "
+                  "matter. Other sensible factors are fine."],
+                 figure=alone)]
 
 
 # ---- The ladder ------------------------------------------------------

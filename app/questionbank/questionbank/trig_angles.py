@@ -114,7 +114,7 @@ def reversal(name, angle):
 
     q = lengths.item(
         "reverse_angle",
-        ["Use the given fact to find the acute angle to the nearest degree.",
+        ["Find the acute angle. Use the fact shown. Give the nearest degree.",
          given, target],
         result,
         {"task": "reverse_angle", "ratio": name,
@@ -153,7 +153,8 @@ def supplied(code, name, shown):
     ]
 
     q = lengths.item(
-        code, ["Find the acute angle to one decimal place.", equation],
+        code, ["Find the acute angle. Use an inverse function. "
+               "Give 1 decimal place.", equation],
         result,
         {"task": "inverse_angle", "ratio": name,
          "displayed_ratio": shown, "value": str(ratio),

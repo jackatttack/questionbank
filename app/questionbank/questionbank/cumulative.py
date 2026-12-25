@@ -505,13 +505,16 @@ def delivery_target(rng):
     sure, _ = certain_and_possible(edges, counts, cut)
     target = pick(rng, 65, range(50, 95, 5))
     must = F(target * everyone, 100)
-    need(ordinary(share) and ordinary(must) and sure < must < under
+    need(ordinary(share) and must.denominator == 1 and sure < must < under
          and share - target <= 10)
     middle, step = reading(edges, counts, F(everyone, 2))
     exact = finite(middle, 1)
     near = rounded(middle, 1)
     x = scale("Time (hours)", edges[-1], 2, 1)
-    words = given("The table shows the delivery times for %s." % shop)
+    words = given("The table shows the times of %d deliveries from %s." % (
+        everyone, shop))
+    inside, short = counts[2], int(must) - sure
+    late = cut + 1 if cut + 1 < edges[3] else cut
     groups = partial(group_table, "Time, t (hours)", "t", edges, counts)
     seen = above(together(words, groups(across=True),
                           graph(edges, counts, x, blank=True)))
@@ -529,18 +532,21 @@ def delivery_target(rng):
                   CLOSE], figure=alone,
                  worked=graph(edges, counts, x, guides=[(middle,
                                                          everyone // 2)])),
-        question("percent_below", "Estimate the percentage of the deliveries "
+        question("percent_below", "Estimate the percentage of these deliveries "
                  "that took less than %d hours." % cut, num(share) + "%",
                  ["%s of the %d deliveries: %s/%d × 100 = %s" % (
                      num(under), everyone, num(under), everyone,
                      num(share))], figure=alone),
-        question("certain_target", "The owner says, “At least %d%% of our "
-                 "deliveries take less than %d hours.” Is this certain? Give "
-                 "evidence." % (target, cut), "No",
-                 ["The estimate of %s%% supports it, but it needs %s "
-                  "deliveries." % (num(share), num(must)),
-                  "Only %d are certain, because %d hours is inside a class."
-                  % (sure, cut)], figure=alone)]
+        question("certain_target", "The owner says that at least %d%% of these "
+                 "%d deliveries took less than %d hours. Does the table prove "
+                 "this? Use the frequencies to explain." % (
+                     target, everyone, cut), "No. It is possible, but not certain.",
+                 ["%d%% of %d is %s deliveries. Only %d must have taken less "
+                  "than %d hours." % (target, everyone, num(must), sure, cut),
+                  "At least %d of the %d in the class %s would also be needed."
+                  % (short, inside, classes(edges, "t")[2]),
+                  "The table does not show this. All %d could have taken %d "
+                  "hours." % (inside, late)], figure=alone)]
 
 
 # ---- D. Independent practice -----------------------------------------

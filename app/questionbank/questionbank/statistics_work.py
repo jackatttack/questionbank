@@ -181,6 +181,12 @@ def above(figure):
     return dict(figure, above=True)
 
 
+def on_card(figure, *lines):
+    """The panel to use on a preview card, where a question needs only part of
+    the one over the page."""
+    return dict(figure, card=given(*lines))
+
+
 def beside(figure, *facts):
     """A question's own figure, with facts to repeat when it stands alone."""
     return dict(figure, **{"with": list(facts)})

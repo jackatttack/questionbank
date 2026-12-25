@@ -117,6 +117,12 @@ LAYOUTS = {
         (r"(.+), where x and y are positive\. Find x : y\.", ("{0}",)),
         (r"(.+)\. Find (?:x|the ratio x : y|A : B : C)\.", ("{0}",)),
     ],
+    "ratio.problems": [
+        (r"(.+)\. Find (.+) in its simplest form\.", ("{1}", "when {0}")),
+        (r"(.+)\. Find the value of (.+)\.", ("{1}", "when {0}")),
+        (r"(.+), where x and y are positive\. Find x : y\.", ("{0}",)),
+        (r"(.+)\. Find (?:x|the ratio x : y|A : B : C)\.", ("{0}",)),
+    ],
     "circle.theorems": [
         (r"Find angle [A-Z]{3}, marked x\.", ()),
     ],
@@ -189,7 +195,7 @@ class SeededSets:
             seed = 1 + (self.seed * 1000 + 7919 * self.tried) % 999983
             self.tried += 1
             try:
-                self.sets.append(ladders.build(self.bank, self.key, seed))
+                self.sets.append(ladders.homework(self.bank, self.key, seed))
             except ValueError:
                 # A ladder rarely finds no numbers for one seed. Any other
                 # set serves as well, but a broken ladder must still fail.
@@ -299,7 +305,7 @@ def separate(samples, pictured):
 def laid_out(key, lines):
     """The prompt in a ladder's homework layout, or None."""
     joined = " | ".join(lines)
-    for pattern, parts in LAYOUTS.get(key, ()):
+    for pattern, parts in LAYOUTS.get(ladders.parent(key), ()):
         match = re.fullmatch(pattern, joined)
         if match:
             return [part.format(*match.groups()) for part in parts]
@@ -326,7 +332,7 @@ def draw(sets, places, most):
 
 def given(key, places):
     """What the ladder tells the student above these questions."""
-    facts = GIVENS.get(key, {})
+    facts = GIVENS.get(ladders.parent(key), {})
     found = [facts.get(place) or facts.get(place[0]) for place in places]
     return ". ".join(dict.fromkeys(fact for fact in found if fact))
 
@@ -388,7 +394,7 @@ def exercise(key, plan, sets):
             fact = given(key, [(record["stage"], record["position"])])
             if fact:
                 record["lines"].insert(0, fact + ".")
-    tiers = {progression.tier(key, sets[0]["version"], *place)
+    tiers = {progression.tier(sets[0]["ladder"], sets[0]["version"], *place)
              for place in places}
     if len(tiers) != 1:
         raise ValueError("%s mixes Foundation and Higher in %s"

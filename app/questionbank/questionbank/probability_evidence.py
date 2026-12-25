@@ -248,10 +248,10 @@ def more_evidence(rng):
                  ["Three people test the same spinner. Ann gets %d %ss in 10 "
                   "spins, Ben gets %d in 100 and Cal gets %d in 1,000."
                   % (small, colour, middle, most),
-                  "Whose results give the best estimate of P(%s)? Write the "
-                  "estimate." % colour],
+                  "Choose one person’s results to estimate P(%s). Whose would "
+                  "you trust most, and why? Write down the estimate." % colour],
                  "%s’s, %s" % (people[2], dec(F(most, 1000))),
-                 ["Cal has the most trials.",
+                 ["Cal has the most spins of the same spinner.",
                   "%s = %s" % (over(most, 1000), dec(F(most, 1000)))]),
     ]
 
@@ -310,7 +310,7 @@ def put_together(rng):
                  ["The table shows the relative frequency of a 6 as a biased die "
                   "is rolled more and more times.",
                   "Which number would you use to estimate P(6)? Explain."],
-                 dec(run[3]), ["It uses all 500 rolls."],
+                 dec(run[3]), ["It uses all 500 rolls. The earlier rolls are already included."],
                  figure=table([["Rolls", "10", "50", "100", "500"],
                                ["Relative frequency"] + [dec(v) for v in run]],
                               header_width=98)),

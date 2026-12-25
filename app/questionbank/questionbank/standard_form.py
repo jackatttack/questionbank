@@ -1,9 +1,10 @@
-"""Standard form v1: shifting digits, the notation, and converting.
+"""Standard form v2: shifting digits, the notation, and converting.
 
 Role: generate · Part of: questionbank/standard_form · Pure
 
 Stages 1 to 23, and the ladder's public face: KEY, TOPIC and sections(seed).
-Built to docs/STANDARD_FORM.txt. Stages 24 to 39 are in
+Built to docs/STANDARD_FORM.txt. The numbers here are the stages of v1, as in
+that plan. plan.REPEATS names four that are no longer used. Stages 24 to 39 are in
 standard_form_equivalent.py, 40 to 56 in standard_form_indices.py and 57 to 76
 in standard_form_context.py. linked(seed) holds the numbers that a later stage
 meets again, drawn once from their own random stream.
@@ -29,6 +30,10 @@ from .standard_form_work import (
 TOPIC = plan.TOPIC
 KEY = plan.KEY
 VERSION = plan.VERSION
+STAGES = plan.STAGES
+instruction = plan.instruction
+OLDER = True         # shorter_ladders has the ladders to use now
+MOVED_STAGES = {1: plan.kept()}     # so verdicts on v1 follow their stage
 
 
 # ---- Numbers met again in a later stage ------------------------------
@@ -592,9 +597,19 @@ BUILDERS = (
 ) + equivalent.BUILDERS + indices.BUILDERS + context.BUILDERS
 
 
-def sections(seed):
+def authored(seed):
+    """All 76 stages of v1. Each question keeps its place in the draw."""
     shared = linked(seed)
     builders = [partial(build, shared) if build in LINKED else build
                 for build in BUILDERS]
-    yield from ladder_kit.vary("standard_form", builders, plan.STAGES, seed,
-                               plan.expected_form)
+    yield from ladder_kit.vary(
+        "standard_form", builders, plan.AUTHORED, seed,
+        partial(plan.expected_form, stages=plan.AUTHORED))
+
+
+def sections(seed):
+    """The stages of this version, without the repeats."""
+    places = plan.kept()
+    for number, (_, rows) in enumerate(authored(seed), 1):
+        if number in places:
+            yield plan.STAGES[places[number] - 1][0], rows

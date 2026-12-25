@@ -27,7 +27,8 @@ LINES = {
     "compare_queues": 8, "better_source": 5, "exact_longest": 5,
     "certain_target": 8, "disputed_claim": 7,
 }
-RENDERER = statistics_paper.renderer(plan, LINES)
+# The owner's claim needs the table, so the table prints again beside it.
+RENDERER = statistics_paper.renderer(plan, LINES, second_page={12: 2})
 
 
 def source(sheet, style, **options):

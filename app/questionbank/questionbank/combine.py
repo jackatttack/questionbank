@@ -470,23 +470,26 @@ def undo_order(rng):
     fig = grid(box, above=True, dots=[dot(p, "P"), dot(far[2], "Q″",
                                                        "image")])
     given = "A shape is translated by %s, then enlarged with centre (0, 0) " \
-        "and scale factor %s. " % (col(v), factor(k))
+        "and scale factor %s." % (col(v), factor(k))
     back = ("grow", O, 1 / k), ("slide", minus(v))
     return [
-        question("two_steps", given + "Where does P finish?", at(there[2]),
+        question("two_steps", [given, "Find the final coordinates of P."], at(there[2]),
                  ["After the translation P is at %s." % at(there[1])], fig,
                  trail(box, "P", there, move, size)),
-        question("undo_first", given + "Which step must you undo first, and "
-                 "how?", "The enlargement. Use centre (0, 0) and scale factor "
+        question("undo_first", [given, "Which transformation would you "
+                                "undo first? Describe fully how to undo it."], "The enlargement. Use centre (0, 0) and scale factor "
                  "%s." % factor(1 / k),
                  ["Undo the last step first."], fig),
-        question("undo_point", given + "Q finishes at %s. Where did Q "
-                 "start?" % at(far[2]), at(q),
-                 ["Undo the enlargement to get %s." % at(far[1]),
-                  "Then go %s." % walk(minus(v))], fig,
+        question("undo_point", [given, "Q finishes at %s. Where did Q "
+                                "start?" % at(far[2])], at(q),
+                 ["Undo the enlargement first. Q goes back to %s." % at(
+                     far[1]),
+                  "Then undo the translation. Go %s to reach %s." % (
+                      walk(minus(v)), at(q))], fig,
                  trail(box, "Q", far, move, size)),
-        question("undo_both", given + "Describe the two steps that take the "
-                 "image back to the shape, in order.",
+        question("undo_both", [given, "Describe fully the two transformations "
+                               "that take the image back to the original "
+                               "shape. Give them in order."],
                  "%s, then %s." % (capital(say(back[0])), say(back[1])),
                  ["Undo the last step first."], fig)]
 
@@ -498,28 +501,32 @@ def what_is_kept(rng):
         return area, around, r.choice((2, 3, 4)), r.choice(
             ("clockwise", "anticlockwise"))
     area, around, k, way = chosen(rng, (6, 12, 2, "clockwise"), make)
-    given = "Triangle ABC is reflected in a line, then enlarged by scale " \
-        "factor −%d." % k
+    given = "Triangle ABC is reflected in a line. Its image is then " \
+        "enlarged with scale factor −%d." % k
     other = {"clockwise": "Anticlockwise", "anticlockwise": "Clockwise"}[way]
     return [
-        question("combined_area", [given, "Its area is %d cm². Find the area "
-                                   "of the final image." % area],
+        question("combined_area", [given, "Triangle ABC has an area of %d cm². "
+                                   "Find the area of the final image." % area],
                  "%d cm²" % (area * k * k),
-                 ["The reflection does not change the area.",
+                 ["The reflection does not change the area. The enlargement "
+                  "multiplies it by %d × %d." % (k, k),
                   "%d × %d × %d = %d" % (area, k, k, area * k * k)]),
-        question("combined_perimeter", [given, "Its perimeter is %d cm. Find "
-                                        "the perimeter of the final image."
+        question("combined_perimeter", [given, "Triangle ABC has a perimeter of "
+                                        "%d cm. Find the perimeter of the "
+                                        "final image."
                                         % around], "%d cm" % (around * k),
-                 ["%d × %d = %d" % (around, k, around * k)]),
-        question("combined_angles", [given, "Do any of its angles change? "
-                                     "Give a reason."],
+                 ["Each side becomes %d times as long, so the perimeter does "
+                  "too." % k, "%d × %d = %d" % (around, k, around * k)]),
+        question("combined_angles", [given, "Do any of the angles change? "
+                                     "Explain."],
                  "No. A reflection and an enlargement both keep every angle.",
                  ["The final image is similar to triangle ABC."]),
         question("combined_order", [given, "A, B and C go %s round the "
                                     "triangle. Which way do the matching "
                                     "corners go round the final image?" % way],
                  other, ["The reflection reverses the order.",
-                         "The enlargement does not change it."])]
+                         "The negative scale factor also gives a half turn. That "
+                         "keeps the order."])]
 
 
 def one_enough(rng):
@@ -628,11 +635,9 @@ def lost_mirror(rng):
 
     def ask(first, v, result, steps, worked=None):
         return question(
-            "missing_mirror", "A shape is reflected in the line %s, then in a "
-            "parallel line. Together these do the same as a translation by "
-            "%s. Find the equation of the second line, or say why "
-            "it is impossible." % (
-                equation(first), col(v)), result, steps,
+            "missing_mirror", ["First mirror line: %s. Translation: %s." % (
+                                   equation(first), col(v)),
+                               plan.SECOND_MIRROR], result, steps,
             grid(5, mirrors=[mirror(first)]), worked)
     rows = []
     for first, gap in found:

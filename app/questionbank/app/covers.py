@@ -429,6 +429,51 @@ def ratio():
     return "".join(parts)
 
 
+def sharing():
+    """One total split into 2 parts and 3 parts of the same size."""
+    parts = [path("M30 27V20H150V27", INK, 1.6)]
+    for i in range(5):
+        fill, stroke = (SAGE, PINE) if i < 2 else (PEACH, CLAY)
+        parts.append(box(31 + i * 24, 34, 22, 26, fill, stroke, 1.3))
+    parts.append(text(54, 86, "£24", 17, PINE))
+    parts.append(text(114, 86, "£36", 17, CLAY))
+    return "".join(parts)
+
+
+def proportion():
+    """A straight line through the origin beside an inverse curve."""
+    return (
+        path("M22 14V86H82M100 14V86H160", INK, 1.6)
+        + line(22, 86, 74, 22, PINE, 2.6)
+        + path("M106 20C110 58 122 74 156 79", CLAY, 2.6)
+        + text(66, 74, "kx", 16, PINE, True)
+        + text(144, 48, "k/x", 16, CLAY, True)
+    )
+
+
+def ratio_problems():
+    """A ratio becomes an equation between two fractions."""
+    return (
+        text(90, 36, "x : y = 3 : 4", 21, INK, True)
+        + arrow(90, 46, 90, 60, CLAY)
+        + text(90, 86, "4x = 3y", 23, PINE, True)
+    )
+
+
+def mixed_shares():
+    """A bar, and under one part of it the share of that part."""
+    return (
+        path("M22 26H112V50H22Z", PINE, 1.6, SAGE)
+        + path("M112 26H158V50H112Z", PINE, 1.6, MINT)
+        + path("M22 58H67V82H22Z", PINE, 1.6, PEACH)
+        + path("M67 58H112V82H67Z", PINE, 1.6, MINT)
+        + text(67, 44, "2/3", 15, INK)
+        + text(135, 44, "1/3", 15, INK)
+        + text(135, 75, "2 : 1", 15, PINE)
+        + text(44.5, 75, "50%", 14, CLAY)
+    )
+
+
 # ---- Geometry ----------------------------------------------------------
 
 def angle_foundations():
@@ -632,6 +677,68 @@ def trigonometry():
     )
 
 
+def connected_triangles():
+    """Two right-angled triangles joined along one height."""
+    return (
+        path("M22 82H72V16Z", PINE, 2, MINT)
+        + path("M72 82H158L72 16Z", PINE, 2, PEACH)
+        + path("M72 16V82", CLAY, 3)
+        + path("M82 82V72H72", PINE, 1.4)
+        + text(82, 58, "h", 18, CLAY, True)
+    )
+
+
+def triangle_area():
+    """Two arms, the angle between them and a dashed height."""
+    return (
+        path("M22 84H158L98 16Z", PINE, 2, MINT)
+        + '<path d="M98 16V84" fill="none" stroke="%s" stroke-width="1.6" '
+          'stroke-dasharray="4 3"/>' % PINE
+        + path("M88 84V74H98", PINE, 1.4)
+        + path("M46 84A24 24 0 0 0 39.8 67.8", CLAY, 2.4)
+        + text(56, 76, "C", 13, CLAY, True)
+        + text(50, 44, "a", 16, PINE, True)
+        + text(126, 98, "b", 16, PINE, True)
+    )
+
+
+def cosine_rule():
+    """The V at an angle, and the side across from it."""
+    return (
+        path("M52 82H150L24 18Z", "none", 0, MINT)
+        + path("M150 82L24 18", CLAY, 3)
+        + path("M24 18L52 82H150", PINE, 2.2)
+        + path("M72 82A20 20 0 0 0 44 63.7", CLAY, 2.2)
+        + text(24, 58, "b", 16, PINE, True)
+        + text(100, 99, "c", 16, PINE, True)
+        + text(102, 42, "a", 18, CLAY, True)
+    )
+
+
+def sine_rule():
+    """Two sides, each in the colour of the angle opposite it."""
+    return (
+        path("M20 84H156L62 16Z", "none", 0, MINT)
+        + path("M20 84H156", PINE, 2.2)
+        + path("M156 84L62 16", CLAY, 3)
+        + path("M20 84L62 16", PINE, 3)
+        + path("M42 84A22 22 0 0 0 31.6 65.3", CLAY, 3)
+        + path("M132 84A24 24 0 0 1 136.6 70", PINE, 3)
+        + text(118, 42, "a", 18, CLAY, True)
+        + text(28, 46, "b", 18, PINE, True)
+    )
+
+
+def circle_measures():
+    """A circle with one sector lifted out of it."""
+    return (
+        path("M80 54L80 14A40 40 0 1 0 120 54Z", PINE, 2.2, MINT)
+        + path("M90 44L90 4A40 40 0 0 1 130 44Z", CLAY, 2.2, PEACH)
+        + text(62, 66, "π", 24, PINE, True)
+        + text(101, 68, "r", 14, CLAY, True)
+    )
+
+
 def exact_values():
     """Half an equilateral triangle, with its three exact sides."""
     return (
@@ -755,13 +862,82 @@ def probability():
     return "".join(parts)
 
 
+# ---- Parts of longer ladders -------------------------------------------
+
+def adding_powers():
+    """Multiply the numbers, add the powers."""
+    return (
+        text(37, 58, "4 × 10", 19, PINE, True) + text(68, 47, "6", 13, CLAY)
+        + text(87, 57, "×", 18, SAGE)
+        + text(128, 58, "3 × 10", 19, PINE, True) + text(159, 47, "2", 13, CLAY)
+        + path("M68 33Q113 4 159 33", CLAY, 1.5) + text(113, 30, "+", 17, CLAY)
+        + text(76, 92, "1.2 × 10", 21, INK, True) + text(118, 81, "9", 14, CLAY)
+    )
+
+
+def light_signal():
+    """A signal from one planet to another."""
+    return (
+        path("M30 86A62 62 0 0 1 92 24", RULE, 1.4, dash="4 4")
+        + path("M30 100A124 124 0 0 1 154 14", RULE, 1.4, dash="4 4")
+        + circle(38, 88, 11, ORANGE, CLAY) + circle(66, 34, 6, MINT)
+        + circle(134, 21, 9, SAGE) + arrow(76, 33, 119, 24)
+        + text(122, 74, "3 × 10", 22, PINE, True) + text(157, 62, "5", 14, CLAY)
+    )
+
+
+def adding_fractions():
+    return (
+        fraction(32, 47, 1, 3, 26, 24) + text(60, 54, "+", 24, CLAY)
+        + fraction(88, 47, 1, 4, 26, 24) + text(116, 54, "=", 24, CLAY)
+        + fraction(148, 47, 7, 12, 34, 24)
+    )
+
+
+def fraction_of_the_rest():
+    """One third, then a quarter of what is left."""
+    parts = [box(22, 16, 136, 25, MINT), box(22, 16, 136 / 3, 25, ORANGE)]
+    left = 22 + 136 / 3
+    parts += [line(left, 41, left, 62, RULE, 1.4), line(158, 41, 158, 62, RULE, 1.4)]
+    width = (158 - left) / 4
+    parts += [box(left + width * i, 62, width, 25, SAGE if i else ORANGE)
+              for i in range(4)]
+    return "".join(parts)
+
+
+def perpendicular_lines():
+    """The perpendicular bisector of a segment."""
+    return (
+        line(30, 80, 142, 24, PINE, 2.4) + line(64, 8, 109, 98, CLAY, 2.2, "6 4")
+        + path("M94 48L98.5 57L89.5 61.5", CLAY, 1.4)
+        + circle(30, 80, 4, PINE, PINE) + circle(142, 24, 4, PINE, PINE)
+        + circle(86, 52, 4, CLAY, CLAY)
+        + line(55, 61, 61, 72, PINE, 1.6) + line(111, 33, 117, 44, PINE, 1.6)
+    )
+
+
+def similar_areas():
+    """Three times as long, nine times the area."""
+    parts = [box(26, 63, 24, 24, ORANGE)]
+    parts += [box(76 + 24 * i, 15 + 24 * j, 24, 24,
+                  ORANGE if (i, j) == (0, 2) else MINT)
+              for i in range(3) for j in range(3)]
+    return "".join(parts) + text(38, 102, "1", 14, CLAY) + text(112, 102, "9", 14, CLAY)
+
+
 # ---- Registry ----------------------------------------------------------
 
 ARTWORK = {
     "factors.full": factors,
     "fractions.full": fractions,
+    "fractions.understanding": fractions,
+    "fractions.calculating": adding_fractions,
+    "fractions.problems": fraction_of_the_rest,
     "indices.full": indices,
     "standard_form.full": standard_form,
+    "standard_form.writing": standard_form,
+    "standard_form.calculating": adding_powers,
+    "standard_form.problems": light_signal,
     "percentages.full": percentages,
     "sequences.full": sequences,
     "inequalities.full": inequalities,
@@ -788,8 +964,14 @@ ARTWORK = {
     "linear.full": linear,
     "simplifying.full": simplifying,
     "straight_lines.full": straight_lines,
+    "straight_lines.equations": straight_lines,
+    "straight_lines.perpendicular": perpendicular_lines,
     "substitution.full": substitution,
     "ratio.full": ratio,
+    "ratio.sharing": sharing,
+    "proportion.full": proportion,
+    "ratio.problems": ratio_problems,
+    "number.mixed": mixed_shares,
     "angles.foundations": angle_foundations,
     "bearings.full": bearings,
     "angles.parallel": parallel,
@@ -801,6 +983,8 @@ ARTWORK = {
     "circle.connected": hidden_radius,
     "pythagoras.full": pythagoras,
     "similarity.full": similarity,
+    "similarity.lengths": similarity,
+    "similarity.volumes": similar_areas,
     "transformation.moves": moves,
     "transformation.turn": turning,
     "transformation.scale": enlarging,
@@ -808,6 +992,11 @@ ARTWORK = {
     "vector.full": arrows,
     "angles.triangles": triangles,
     "trigonometry.right": trigonometry,
+    "trigonometry.connected": connected_triangles,
+    "trigonometry.area": triangle_area,
+    "trigonometry.cosine": cosine_rule,
+    "trigonometry.sine": sine_rule,
+    "area.circles": circle_measures,
     "trigonometry.exact": exact_values,
     "averages.full": averages,
     "probability.foundations": probability,

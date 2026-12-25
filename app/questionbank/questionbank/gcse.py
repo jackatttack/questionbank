@@ -78,6 +78,18 @@ def build():
     combine_catalogue.build(bank)
     from . import vector_catalogue
     vector_catalogue.build(bank)
+    from . import trig_connected_catalogue
+    trig_connected_catalogue.build(bank)
+    from . import trig_cosine_catalogue
+    trig_cosine_catalogue.build(bank)
+    from . import trig_sine_catalogue
+    trig_sine_catalogue.build(bank)
+    from . import circle_area_catalogue
+    circle_area_catalogue.build(bank)
+    from . import mixed_catalogue
+    mixed_catalogue.build(bank)
+    from . import trig_area_catalogue
+    trig_area_catalogue.build(bank)
     from . import exact_trig_catalogue
     exact_trig_catalogue.build(bank)
     return ladders.extend(bank)

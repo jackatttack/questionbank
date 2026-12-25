@@ -15,6 +15,7 @@ page (screen y decreasing), at one uniform scale so angles are true.
 import math
 
 from .geometry_scene import Scene, WIDTH, HEIGHT
+from .label_room import Room
 
 
 # ---- Settings (editable) ---------------------------------------------
@@ -25,6 +26,10 @@ NORTH_HEIGHT = 56    # length of a north line
 NORTH_CLEAR = 22     # room above a north arrow for its N
 NAME_GAP = 17        # from a place to its name
 TURN_RADIUS = 28
+TIGHT = ((26, 17), (20, 17), (15, 14))
+                     # arc and type size when an angle's label has no room
+SMALL_TURN = 40      # a turn this small can be labelled past its line
+TINY_TURN = 20       # and one this small always is
 MAX_SCALE = 46       # drawing units per km at most
 NAME_SIZE = 19
 LENGTH_SIZE = 16
@@ -75,6 +80,60 @@ def turn(scene, name, origin, angle, radius=TURN_RADIUS, label=None,
     if label:
         scene.label(name + "_label", heading(origin, angle / 2, radius + 21),
                     label, role="angle_label", size=ANGLE_SIZE)
+
+
+# ---- Clear labels --------------------------------------------------------
+
+def beside_angle(origin, start, sweep, radius):
+    """Places for an angle's label: in the middle, further out, then round.
+
+    Inside the turn, so the label cannot seem to mark another angle. Only a
+    small turn is labelled just past its line, level with its arc.
+    """
+    within = [heading(origin, start + sweep * part, radius + further)
+              for further in range(0, 44, 4)
+              for part in (.5, .42, .58, .34, .66, .26, .74)]
+    if abs(sweep) > SMALL_TURN:
+        return within
+    onward = 1 if sweep > 0 else -1
+    beyond = [heading(origin, start + sweep + onward * past, radius + further)
+              for further in range(-14, 20, 4) for past in range(20, 71, 5)]
+    return beyond + within if abs(sweep) <= TINY_TURN else within + beyond
+
+
+def beside_tip(origin):
+    """Places for an N: over its arrow, then either side of the tip."""
+    x, y = heading(origin, 0, NORTH_HEIGHT)
+    for dy in (-13, -8, 0, 8, -18, 16):
+        for dx in (0, 11, -11, 14, -14, 18, -18):
+            yield (x + dx, y + dy)
+
+
+def round_place(point, preferred):
+    """Places for a name: all the way round its dot, nearest side first."""
+    first = screen_bearing(point, preferred)
+    for gap in (NAME_GAP, NAME_GAP + 4, NAME_GAP + 8):
+        for step in range(0, 181, 10):
+            for side in ((1, -1) if step else (1,)):
+                yield heading(point, first + side * step, gap)
+
+
+def nudged(position):
+    """Places a little to each side of where a label is."""
+    x, y = position
+    for size in range(4, 41, 4):
+        for dx, dy in ((size, 0), (-size, 0), (0, size), (0, -size)):
+            yield (x + dx, y + dy)
+
+
+def along_route(a, b, preferred):
+    """Places for a length: up and down its route, then the other side."""
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    ox, oy = preferred[0] - mx, preferred[1] - my
+    for out in (1, 1.3, 1.6, -1, -1.3, -1.6):
+        for slide in (0, .08, -.08, .16, -.16, .24, -.24):
+            yield (mx + ox * out + (b[0] - a[0]) * slide,
+                   my + oy * out + (b[1] - a[1]) * slide)
 
 
 # ---- Fitting a map into the drawing --------------------------------------
@@ -243,7 +302,51 @@ def map_scene(fig):
         scene.dot("point_" + name, point)
         scene.label("name_" + name, name_spot(point, centre, name in north_places),
                     name, size=NAME_SIZE)
+    clear_labels(scene, fig, at)
     return scene.result()
+
+
+def clear_labels(scene, fig, at):
+    """Move any label that touches a line or another label.
+
+    A label that is already clear stays where it was. Each N and each
+    angle goes first, as they have the fewest places to go.
+    """
+    room = Room(scene.nodes)
+    for i, row in enumerate(fig.get("norths", ())):
+        room.settle("north_%d_N" % i, beside_tip(at(row["at"])))
+    for i, row in enumerate(fig.get("turns", ())):
+        origin = at(row["at"])
+        room.settle("turn_%d_label" % i, beside_angle(
+            origin, 0, screen_bearing(origin, at(row["to"])),
+            TURN_RADIUS + 21), origin)
+    for i, row in enumerate(fig.get("arcs", ())):
+        origin = at(row["at"])
+        target = screen_bearing(origin, at(row["to"]))
+        sweep = ((target - row["from"] + 180) % 360) - 180
+        mark = next((n for n in scene.nodes if n["id"] == "arc_%d" % i), None)
+        for radius, size in ((TURN_RADIUS + 6, ANGLE_SIZE),) + TIGHT:
+            if mark and row.get("label") and radius != mark["radius"]:
+                mark["radius"] = radius
+                room.labels["arc_%d_label" % i]["size"] = size
+                room = Room(scene.nodes)
+            if room.settle("arc_%d_label" % i, beside_angle(
+                    origin, row["from"], sweep, radius + 20), origin):
+                break
+    for i, row in enumerate(fig.get("steps", ())):
+        for name in ("step_%d_across_text" % i, "step_%d_up_text" % i):
+            if name in room.labels:
+                room.settle(name, nudged(room.labels[name]["position"]))
+    for row in fig["places"]:
+        name = "name_" + row["name"]
+        if name in room.labels:
+            room.settle(name, round_place(at(row["name"]),
+                                          room.labels[name]["position"]))
+    for i, row in enumerate(fig.get("legs", ())):
+        name = "leg_%d_length" % i
+        if name in room.labels:
+            room.settle(name, along_route(at(row["from"]), at(row["to"]),
+                                          room.labels[name]["position"]))
 
 
 def compass_scene(fig):
@@ -275,6 +378,17 @@ def compass_scene(fig):
     if fig.get("turn") is not None:
         turn(scene, "turn", centre, fig["turn"], 24, fig.get("turn_label"))
     scene.dot("centre", centre)
+    room = Room(scene.nodes)
+    if fig.get("turn") is not None:
+        room.settle("turn_label", beside_angle(centre, 0, fig["turn"], 45),
+                    centre)
+    if small and rays:
+        room.settle("small_label", beside_angle(centre, start, sweep, 54),
+                    centre)
+    for i, row in enumerate(rays):
+        name = "ray_%d_name" % i
+        if name in room.labels:
+            room.settle(name, nudged(room.labels[name]["position"]))
     return scene.result()
 
 

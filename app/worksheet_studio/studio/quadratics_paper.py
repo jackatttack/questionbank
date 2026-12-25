@@ -91,7 +91,8 @@ CONNECTED_LINES = {
     "circle_line": 13, "explain_circle": 9, "rebuild": 7, "not_unique": 7,
     "rebuild_roots": 11, "rebuild_turn": 11, "claim": 9, "maximum": 11,
     "find_range": 12, "derive_divide": 8, "derive_square": 15,
-    "derive_finish": 15, "derive": 30,
+    "derive_finish": 15, "derive": 30, "both_squared": 15,
+    "circle_gradient": 15,
 }
 
 GRID_WIDTH = 190
@@ -353,7 +354,8 @@ def source(sheet, style, **options):
     return RENDERERS[sheet["ladder"]].source(sheet, style, **options)
 
 
-def renderer(plan, title, lines, shared=(215, 150), cell=(215, 100)):
+def renderer(plan, title, lines, shared=(215, 150), cell=(215, 100),
+             **settings):
     """The family's page settings, with one ladder's plan and spacing."""
     return stage_paper.StagePaper(
         plan, title, drawing, lines,
@@ -366,6 +368,7 @@ def renderer(plan, title, lines, shared=(215, 150), cell=(215, 100)):
         prose=mixed,
         key_figure_space=(13, 10),
         key_row_gap=20,
+        **settings,
     )
 
 
@@ -384,5 +387,6 @@ RENDERERS = {
         cell=(240, 200)),
     quadratics_connected_plan.KEY: renderer(
         quadratics_connected_plan, "Connected quadratics", CONNECTED_LINES,
-        cell=(240, 200)),
+        cell=(240, 200), once={14: ("Is this true?",
+                                     quadratics_connected_plan.JUDGE)}),
 }

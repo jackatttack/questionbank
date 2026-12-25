@@ -136,7 +136,7 @@ def size_in_question(fig, cards):
     return (CARD, 300) if cards else INSIDE
 
 
-def renderer(plan, lines):
+def renderer(plan, lines, **settings):
     return stage_paper.StagePaper(
         plan, plan.TOPIC, drawing, lines,
         shared_size=INSIDE,
@@ -149,4 +149,5 @@ def renderer(plan, lines):
         prose=prose,
         key_figure_space=(8, 5),
         key_row_gap=18,
+        **settings,
     )

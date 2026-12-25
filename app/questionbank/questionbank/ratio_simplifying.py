@@ -2,8 +2,8 @@
 
 Role: clean · Part of: questionbank/ratio · Pure
 
-Simplifying grows out of equal groups: the largest equal groups of
-counters show the simplest form, then the highest common factor does
+Simplifying grows out of equal groups: as many equal groups as possible
+show the simplest form, then the highest common factor does
 the same job without a picture. Neighbouring questions are paired on
 purpose: the same simplest ratio at a larger size, the same idea with
 units, decimals or fractions, an equivalent pair beside a near miss.
@@ -36,6 +36,7 @@ FIRST_STAGE = ratio_plan.stage_number(ratio_plan.SIMPLIFYING[0])
 UNITS = {
     "p": ("money", 1), "£": ("money", 100),
     "seconds": ("time", 1), "minutes": ("time", 60), "hours": ("time", 3600),
+    "hour": ("time", 3600),
     "g": ("mass", 1), "kg": ("mass", 1000),
     "mm": ("length", 1), "cm": ("length", 10), "m": ("length", 1000),
 }
@@ -136,7 +137,7 @@ def converted(quantities):
 # ---- Question families ----------------------------------------------
 
 def counters_simplify(code, totals, rng, colours):
-    """The largest equal groups of counters show the simplest form."""
+    """As many equal groups as possible show the simplest form."""
     totals = list(totals)
     common = reduce(gcd, totals)
     if common < 2:
@@ -147,8 +148,8 @@ def counters_simplify(code, totals, rng, colours):
 
     return question(
         code,
-        "Put the counters into the largest equal groups you can. Use one "
-        "group to write the ratio of %s counters in its simplest form."
+        "Make as many identical groups as possible. Use every counter. "
+        "Write the ratio of %s in one group."
         % " to ".join(colours),
         notation(group),
         {
@@ -501,7 +502,7 @@ def with_units(rng):
         ((str(p), "p"), (str(n), "£"))
         for p in (20, 25, 40, 50, 60, 75, 80) for n in (1, 2, 3)])
     time = choose(rng, (("40", "minutes"), ("2", "hours")), [
-        ((str(m), "minutes"), (str(h), "hours"))
+        ((str(m), "minutes"), (str(h), "hours" if h > 1 else "hour"))
         for m in (15, 20, 30, 40, 45, 50) for h in (1, 2, 3)])
     mass = choose(rng, (("350", "g"), ("1", "kg")), [
         ((str(g), "g"), (str(k), "kg"))

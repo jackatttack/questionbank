@@ -137,6 +137,7 @@ QUADRATIC_SIMULTANEOUS = Connection(
         "algebra.quadratic_connections.find_k",
         "algebra.quadratic_connections.circle_level",
         "algebra.quadratic_connections.circle_line",
+        "algebra.quadratic_connections.both_squared",
         "algebra.quadratic_connections.explain_circle",
     ),
     dimensions=("quadratics", "simultaneous"),

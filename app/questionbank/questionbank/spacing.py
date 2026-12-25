@@ -4,7 +4,19 @@ Role: settings · Part of: questionbank/ladders · Pure
 """
 
 
+# Lines for single forms that need far more room than their ladder's others.
+ROOM = {
+    "number.index_equations.both_powers": 9,
+    "number.index_equations.express": 8,
+    "number.index_equations.quadratic": 12,
+    "number.index_equations.collapse": 15,
+    "algebra.fraction_operations.collapse": 15,
+}
+
+
 def hint(item):
+    if item["form"] in ROOM:
+        return dict(columns=1, working_lines=ROOM[item["form"]], diagram=False)
     if "expansion_model" in item and item.get("version") == 2:
         model = item["expansion_model"]
         task = model["task"]

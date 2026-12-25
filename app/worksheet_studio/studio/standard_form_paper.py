@@ -9,6 +9,7 @@ long numbers (A2) and calculator displays in number_notation.
 import re
 
 from questionbank import standard_form_plan as plan
+from questionbank.shorter_ladders import STANDARD_FORM
 
 from . import stage_paper, standard_form_scene
 from .geometry_typst import render_coordinate
@@ -89,8 +90,17 @@ def size_in_question(fig, cards):
     return (CARD_WIDTH, 300) if cards else INSIDE
 
 
-RENDERER = stage_paper.StagePaper(
-    plan, plan.TOPIC, drawing, LINES,
+class FirstVersion:
+    """The plan of v1, for sheets that were saved with all 76 stages."""
+
+    KEY = plan.KEY
+
+    @staticmethod
+    def instruction(stage):
+        return plan.AUTHORED[stage - 1][2]
+
+
+SETTINGS = dict(
     shared_size=SIZES["scale"],
     cell_size=INSIDE,
     card_size=(CARD_WIDTH, 300),
@@ -102,7 +112,16 @@ RENDERER = stage_paper.StagePaper(
     key_figure_space=(8, 5),
     key_row_gap=18,
 )
+RENDERER = stage_paper.StagePaper(plan, plan.TOPIC, drawing, LINES,
+                                  **SETTINGS)
+FIRST = stage_paper.StagePaper(FirstVersion, plan.TOPIC, drawing, LINES,
+                               **SETTINGS)
+
+RENDERERS = {part.KEY: stage_paper.StagePaper(
+    part, part.TITLE, drawing, LINES, **SETTINGS) for part in STANDARD_FORM}
 
 
 def source(sheet, style, **options):
-    return RENDERER.source(sheet, style, **options)
+    first = sheet["ladder"] == plan.KEY and sheet.get("version") == 1
+    renderer = FIRST if first else RENDERERS.get(sheet["ladder"], RENDERER)
+    return renderer.source(sheet, style, **options)

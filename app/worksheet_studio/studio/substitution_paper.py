@@ -18,6 +18,7 @@ from questionbank import substitution_plan as plan
 from . import expanding_print as art
 from . import teaching_margin
 from . import paper_style
+from . import stage_paper
 
 
 TITLE = "Substitution"
@@ -179,10 +180,14 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
 
 
 def compose(sheet, ladder_plan, title, style, key=False, cards=False,
-            grades=True, stages=None):
+            grades=True, stages=None, once=None):
     """Any ladder laid out like Substitution: stage headings, instructions
     from ladder_plan, two-column question cells and compact keys
-    (Formulae uses this too)."""
+    (Formulae uses this too).
+
+    once is {stage: phrases} for words that the stage's line has said. A page
+    leaves them out of its questions. A card or a lone question keeps them.
+    """
     visible = sheet if key else ladders.student(sheet)
     groups = visible["sections"]
     estimates = (teaching_margin.estimates(sheet)
@@ -215,8 +220,10 @@ def compose(sheet, ladder_plan, title, style, key=False, cards=False,
             if not cards:
                 estimate = estimates[stage - 1] if estimates else None
                 parts.extend([
-                    teaching_margin.marker(stage, estimate)
-                    + '#text(15pt,fill:forest,weight:"bold")[%s]'
+                    # In a block, so each number sits beside its own title.
+                    "#block(width:100%%,height:0pt,above:0pt,below:0pt)[%s]"
+                    % teaching_margin.marker(stage, estimate),
+                    '#text(15pt,fill:forest,weight:"bold")[%s]'
                     % art.text(group["title"]),
                     "#v(6pt)",
                     "#line(length:100%,stroke:0.6pt+pale)",
@@ -232,6 +239,9 @@ def compose(sheet, ladder_plan, title, style, key=False, cards=False,
                 if key:
                     cells.append(key_cell(q, number))
                 else:
+                    if once and not cards and len(originals) > 1:
+                        q = dict(q, prompt=stage_paper.without(
+                            q["prompt"], once.get(stage, ())))
                     cells.append(practice_cell(q, number,
                                                originals[i]["layout"], cards))
 

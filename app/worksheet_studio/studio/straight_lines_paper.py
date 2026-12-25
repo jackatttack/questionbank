@@ -15,6 +15,7 @@ import re
 from questionbank import ladders, progression
 from questionbank import straight_lines_plan as plan
 from questionbank import straight_lines_v2
+from questionbank.shorter_ladders import STRAIGHT_LINES
 
 from . import coordinate_plot
 from . import coordinate_scene
@@ -26,7 +27,9 @@ from . import teaching_margin
 
 TITLE = "Straight lines"
 GRID_WIDTH = 204
-PLANS = {1: plan, 2: straight_lines_v2}   # edition -> plan (stage instructions)
+# edition -> plan (stage instructions)
+PLANS = {(plan.KEY, 1): plan, (plan.KEY, 2): straight_lines_v2}
+PLANS.update({(part.KEY, part.VERSION): part for part in STRAIGHT_LINES})
 
 
 # ---- Mathematical notation (Linear-paper standard) --------------------
@@ -485,9 +488,10 @@ def key_cell(q, number):
 
 
 def source(sheet, style, key=False, cards=False, grades=True, stages=None):
-    if sheet["ladder"] != plan.KEY or sheet["version"] not in PLANS:
-        raise ValueError("Expected Straight lines v1 or v2")
-    selected = PLANS[sheet["version"]]
+    selected = PLANS.get((sheet["ladder"], sheet["version"]))
+    if selected is None:
+        raise ValueError("Expected a Straight lines ladder")
+    title = getattr(selected, "TITLE", TITLE)
     if key and cards:
         raise ValueError("Choose answers or preview cards")
 
@@ -502,7 +506,7 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
 
     # v2 flows stage after stage, each heading held to its first row of
     # questions; v1 keeps its fixed pages so saved sets print as before.
-    flow = sheet["version"] >= 2 and not cards
+    flow = selected is not plan and not cards
     if flow:
         pages = [tuple(range(1, len(groups) + 1))]
     else:
@@ -515,14 +519,14 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
                  for page in pages]
         pages = [page for page in pages if page]
 
-    parts = [style, substitution_paper.page_style(cards, TITLE)]
+    parts = [style, substitution_paper.page_style(cards, title)]
 
     for index, page in enumerate(pages):
         if index:
             parts.append("#pagebreak()")
         if not cards:
             parts.append(substitution_paper.heading(
-                sheet["seed"], key, grades, TITLE))
+                sheet["seed"], key, grades, title))
 
         for position, stage in enumerate(page):
             group = groups[stage - 1]

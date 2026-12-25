@@ -500,6 +500,10 @@ def build(bank):
     higher_fraction(rational_ops, 'combined', 'Combine several algebraic fraction operations',
                     (7, 9), (3, 5),
                     requires=(fraction_add, fraction_div, monic))
+    higher_fraction(rational_ops, 'collapse',
+                    'Simplify a long expression that ends in a short answer',
+                    (8, 9), 5,
+                    requires=(fraction_add, fraction_div, nonmonic))
     higher_fraction(rational_ops, 'show', 'Show a rational identity on its stated domain',
                     (7, 9), 4, requires=(fraction_add, monic), ao=REASONING)
 

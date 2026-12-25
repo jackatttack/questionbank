@@ -15,7 +15,7 @@ terms (colour).
 
 import re
 
-from questionbank import simultaneous_plan as plan
+from questionbank.shorter_ladders import SIMULTANEOUS as plan
 
 from . import expanding_print as art
 from . import quadratic_solving_scene as solving_scene
