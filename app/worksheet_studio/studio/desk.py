@@ -4,7 +4,7 @@ import html, json, secrets, queue, threading, traceback
 import console
 import editorkit as ek
 from editorkit.web import cards, tiles
-from questionbank import gcse, ladders, spacing
+from questionbank import challenges, gcse, ladders, spacing
 from . import output, library, diagram_gallery, fraction_gallery, ratio_gallery, lines_gallery
 
 esc = html.escape
@@ -415,8 +415,24 @@ class Studio:
             parts.append("</details>")
         return parts
 
+    def closing_problems(self):
+        """Keep extra material outside published stages and review ranges."""
+        sheet = self.sheet
+        key = sheet["ladder"]
+        if getattr(self, "focus_label", "full") not in ("full", "higher"):
+            return []
+        if self.focus and self.focus[1] != len(sheet["sections"]):
+            return []
+        if getattr(ladders.LADDERS.get(key), "VERSION", None) != sheet["version"]:
+            return []
+        return challenges.ending(key, sheet["seed"])
+
     def stage_tools(self, stage, first, count):
         """Extra buttons under a stage's picture. QuestionBank adds some."""
+        return ""
+
+    def sheet_tools(self):
+        """Extra buttons for the whole ladder. QuestionBank adds some."""
         return ""
 
     def paint(self, message=""):
@@ -435,6 +451,7 @@ class Studio:
             + (
                 act("Worked", "worked")
                 if (s["ladder"], s["version"]) == ("expanding.full", 2)
+                or (s["ladder"], s["version"]) == ("linear.full", 3)
                 or ladders.parent(s["ladder"]) == "fractions.full"
                 else ""
             )
@@ -453,6 +470,7 @@ class Studio:
             + act("Saved", "saved")
             + "</div>"
         )
+        parts.append(self.sheet_tools())
         parts.append('<small class="qb-msg">' + esc(message) + "</small>")
         if not self.images and not message:
             parts.append(act("Reload ladder", "retry"))
@@ -534,12 +552,22 @@ class Studio:
             number += len(rows)
         if focus and chosen == "review" and self.images:
             parts.append(self.review_end())
+        # Extra cards have no grade, Ink index or teacher review record.
+        extra = self.images[len(s["sections"]):]
+        if extra:
+            for n, ((title, _), image) in enumerate(zip(self.closing_problems(), extra), 1):
+                parts.append(
+                    '<div class="stage"><details open class="fold"><summary>'
+                    '<span class="range">Challenge %d</span>%s</summary>'
+                    '<img alt="%s" src="%s"></details></div>'
+                    % (n, esc(title), esc(title), image))
         show(self.ladder, parts)
 
     def show_ladder(self):
         """The sheet at the stages chosen now, typesetting any not made yet."""
         first, last = self.focus or (0, len(self.sheet["sections"]))
-        if self.images and all(self.images[first:last]):
+        required = len(self.sheet["sections"]) + len(self.closing_problems())
+        if self.images and len(self.images) >= required and all(self.images[first:last]):
             self.paint()
             return
         self.images = []
@@ -559,6 +587,7 @@ class Studio:
         s = self.sheet
         grades = self.show_grades
         selected_focus = getattr(self, "focus", None)
+        ending = self.closing_problems() if s and kind in ("ladder", "pdf", "share", "key", "worked") else ()
         mail = self.mail
 
         def run():
@@ -590,8 +619,10 @@ class Studio:
                     focus = selected_focus
                     ranged = focus and kind in (
                         "ladder", "pdf", "share", "key")
+                    if kind == "worked" and (s["ladder"], s["version"]) == ("linear.full", 3):
+                        ranged = bool(focus)
                     data = output.prepare(
-                        s, mode=kind, grades=grades,
+                        s, mode=kind, grades=grades, ending=ending,
                         stages=(focus[0] + 1, focus[1]) if ranged else None,
                         wanted=lambda: token == self.serial,
                     )

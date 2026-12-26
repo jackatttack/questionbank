@@ -41,6 +41,7 @@ MARGIN = 6               # empty space kept around the ink, in points
 WHITE = 0.965            # a fill lighter than this is paper, not shading
 SOLID = 8                # a filled shape this small is coloured in fully
 CORNER = math.radians(28)
+WIDE_ROOT = 0.92       # a root sign wider than this is stretched over a fraction
 BRACKETS = ((0.389, 0.495), (0.422, 0.54), (0.458, 0.59), (0.523, 0.715),
             (0.663, 1.04), (0.736, 1.195))   # printed width -> half height
 AXIS = 0.25              # height of the middle of = and brackets
@@ -276,22 +277,30 @@ class Inker:
                 out += [(c, 1.0, 0) for c in plain]
         return [(SWAPS.get(c, c), scale, up) for c, scale, up in out]
 
-    def word(self, letters):
-        """Write a run of touching letters across the space it was printed in."""
+    def measure(self, letters):
+        """(letters as handwriting, their width with no gaps between them)."""
         first = letters[0]
         unit = first.size * CAPITAL_SIZE / CAPITAL
         spelt, natural = [], 0.0
         for letter in letters:
+            vector = self.is_vector(letter, len(letters) == 1)
             for character, scale, up in self.spell(letter):
                 if character not in self.hand.shapes:
                     if character.strip() and unicodedata.category(character) != 'Cf':
                         self.missing.add(character)
                     continue
                 _, wide = self.hand.write(character, self.chance)
-                spelt.append((character, scale, up, wide * scale))
+                spelt.append((character, scale, up, wide * scale, vector))
                 natural += wide * scale * unit
+        return spelt, natural
+
+    def word(self, letters):
+        """Write a run of touching letters across the space it was printed in."""
+        spelt, natural = self.measure(letters)
         if not spelt:
             return
+        first = letters[0]
+        unit = first.size * CAPITAL_SIZE / CAPITAL
         printed = letters[-1].x + letters[-1].advance - first.x
         gaps = len(spelt) - 1
         usual = natural + gaps * LETTER_GAP * unit
@@ -302,26 +311,33 @@ class Inker:
         x = first.x + (printed - total) / 2
         if first.advance and len(spelt) > 1:
             x = max(first.x, x)
-        start = x
-        for character, scale, up, wide in spelt:
+        self.place(letters, spelt, x, squeeze)
+
+    def place(self, letters, spelt, x, squeeze):
+        """Write a measured word with its left edge at x."""
+        first = letters[0]
+        unit = first.size * CAPITAL_SIZE / CAPITAL
+        printed = letters[-1].x + letters[-1].advance - first.x
+        for character, scale, up, wide, vector in spelt:
             self.glyph(character, x, first.y - up * first.size, squeeze, first, scale)
+            if vector:
+                low = first.y + 0.14 * first.size
+                self.marks.append(Mark(
+                    [(x - 0.5, low), (x + wide * unit * squeeze + 0.5, low)],
+                    first.size * PEN, first.colour))
             x += (wide + LETTER_GAP) * unit * squeeze
-        if self.underlined(letters):
-            low = first.y + 0.14 * first.size
-            self.marks.append(Mark([(start - 0.5, low), (start + total + 0.5, low)],
-                                   first.size * PEN, first.colour))
         self.word_boxes.append([
             self.turn(first, first.x - 1.5, first.y + 0.22 * first.size),
             self.turn(first, first.x + printed + 1.5, first.y + 0.22 * first.size),
             self.turn(first, first.x + printed + 1.5, first.y - 0.76 * first.size),
             self.turn(first, first.x - 1.5, first.y - 0.76 * first.size)])
 
-    def underlined(self, letters):
+    def is_vector(self, letter, alone):
         """A vector is printed bold and written underlined."""
-        text = letters[0].text
+        text = letter.text
         if 0x1D400 <= ord(text[0]) <= 0x1D433:
             return True
-        return (self.underline_bold and len(letters) == 1 and letters[0].bold
+        return (self.underline_bold and alone and letter.bold
                 and len(text) == 1 and text.islower())
 
     def bracket(self, letter):
@@ -343,7 +359,25 @@ class Inker:
                  for px, py in line],
                 letter.size * PEN, letter.colour, 'writing'))
 
-    def root(self, letter, bar, letters):
+    @staticmethod
+    def under_root(letter, bar, letters, items):
+        """How far down the root's contents reach: one line of writing, or
+        two when a fraction is inside. Its own line starts under the bar;
+        the line of a fraction with the root on top starts before it."""
+        (left, top), (right, _) = sorted(bar.lines[0])
+        size = letter.size
+        reach = top + size
+        for item in items if letter.advance > WIDE_ROOT * size else ():
+            if isinstance(item, Letter) or not item.stroke or len(item.lines) != 1:
+                continue
+            (a, y), (b, y2) = min(item.lines[0]), max(item.lines[0])
+            if (len(item.lines[0]) == 2 and abs(y - y2) < 0.01 and a > left - 0.5
+                    and b < right + 0.5 and top + 1 < y < top + 1.8 * size):
+                reach = y + 1.2 * size
+        under = [l.y for l in letters if left - 1 <= l.x <= right and top < l.y < reach]
+        return max(under or [top + 0.9 * size])
+
+    def root(self, letter, bar, letters, items):
         """A root sign, joined to its bar when it has one."""
         if bar is None:
             top, low = letter.y - 0.76 * letter.size, letter.y
@@ -351,9 +385,7 @@ class Inker:
             tail = []
         else:
             (end, top), (finish, _) = sorted(bar.lines[0])
-            under = [l.y for l in letters
-                     if end - 1 <= l.x <= finish and top < l.y < top + 5 * letter.size]
-            low = max(under or [top + 0.9 * letter.size]) + 0.1 * letter.size
+            low = self.under_root(letter, bar, letters, items) + 0.1 * letter.size
             tail = [(finish, top)]
         wide, tall = end - letter.x, low - top
         self.marks.append(Mark(
@@ -382,6 +414,10 @@ class Inker:
 
     # The whole job
 
+    def settle(self):
+        """The words are all known and the shading is not yet trimmed round
+        them. whole_page.py uses this moment."""
+
     def draw(self, items):
         letters = [item for item in items if isinstance(item, Letter)]
         bars, used = {}, set()
@@ -408,7 +444,7 @@ class Inker:
             if waiting and (special or not self.follows(waiting[-1], item)):
                 finish()
             if item.text == '√':
-                self.root(item, bars[id(item)], letters)
+                self.root(item, bars[id(item)], letters, items)
             elif item.text == '⃗':
                 self.over_arrow(item, letters)
             elif item.text == '̇':
@@ -418,6 +454,7 @@ class Inker:
             else:
                 waiting.append(item)
         finish()
+        self.settle()
         shading = [mark for mark in self.marks if mark.kind == 'shading']
         if shading:
             for box in self.word_boxes:
@@ -437,17 +474,21 @@ class Inker:
 
     @staticmethod
     def bar_after(letter, items):
-        """The line over a root. Print draws it just after the sign."""
+        """The line over a root: the nearest that starts where the sign ends.
+        Rows of surds can be close enough for the next row's to fit too."""
         end = letter.x + letter.advance
+        # A wide sign is one stretched over a fraction, so its bar is higher.
+        highest = (2.6 if letter.advance > WIDE_ROOT * letter.size else 1.2) * letter.size
+        found = []
         for item in items:
             if isinstance(item, Letter) or not item.stroke or len(item.lines) != 1:
                 continue
             line = item.lines[0]
-            if len(line) == 2 and abs(line[0][1] - line[1][1]) < 0.01 \
-                    and abs(min(line)[0] - end) < 1 \
-                    and abs(line[0][1] - letter.y) < 1.2 * letter.size:
-                return item
-        return None
+            away = abs(line[0][1] - letter.y)
+            if (len(line) == 2 and abs(line[0][1] - line[1][1]) < 0.01
+                    and abs(min(line)[0] - end) < 1 and away < highest):
+                found.append((away, len(found), item))
+        return min(found)[2] if found else None
 
 
 # ---- Finishing -----------------------------------------------------------

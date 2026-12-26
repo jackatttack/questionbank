@@ -40,6 +40,7 @@ from . import circle_theorems
 from . import circle_tangents
 from . import circle_connected
 from . import probability_foundations
+from . import probability_trees
 from . import standard_form
 from . import percentages
 from . import sequences
@@ -101,6 +102,7 @@ LADDERS = {
     circle_tangents.KEY: circle_tangents,
     circle_connected.KEY: circle_connected,
     probability_foundations.KEY: probability_foundations,
+    probability_trees.KEY: probability_trees,
     standard_form.KEY: standard_form,
     percentages.KEY: percentages,
     sequences.KEY: sequences,

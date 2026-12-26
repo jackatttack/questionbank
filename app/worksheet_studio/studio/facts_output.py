@@ -14,7 +14,7 @@ import hashlib
 
 from questionbank import facts
 
-from . import facts_paper, library, output
+from . import apply_paper, facts_paper, library, output
 
 HOME = library.HOME / "facts"
 
@@ -29,6 +29,18 @@ def prepare(rows, recall=False, name="", home=HOME):
         [(facts.CARDS[row["key"]], row["title"], row["tier"])
          for row in rows], recall)
     path = home / (card_name(rows, recall, name) + ".pdf")
+    return cached_pdf(path, source)
+
+
+def prepare_apply(row, number, answers=False, home=HOME):
+    source = apply_paper.source(row, number, answers)
+    name = "%s - Apply %s%s.pdf" % (
+        row["title"], "A" if number == 1 else "B",
+        " explanations" if answers else "")
+    return cached_pdf(home / "apply" / row["key"] / name, source)
+
+
+def cached_pdf(path, source):
     mark = path.with_suffix(".txt")      # which source the PDF came from
     digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
     if (path.is_file() and mark.is_file()

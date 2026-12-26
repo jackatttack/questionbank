@@ -16,7 +16,7 @@ from editorkit.web import cards, tiles
 from questionbank import facts, progression, worksheets
 from studio import worksheet_output
 
-from . import ladder_menu, library_data, library_page
+from . import ladder_menu, library_data, library_page, notebook_desk
 from .folio import FolioDesk
 
 
@@ -56,6 +56,10 @@ class WorksheetDesk:
         offered = worksheets.levels(self.row["key"])
         return saved if saved in offered or not offered else offered[0]
 
+    @property
+    def notebook(self):
+        return self.app.notebook_desk
+
     def open(self, row):
         self.row = row
         self.part = "full"
@@ -74,6 +78,7 @@ class WorksheetDesk:
         page.parts.append(ladder_menu.build(
             self.row, self.level, part=self.part, busy=self.busy, made=self.made.get(key),
             failed=self.failed, planned=bool(worksheets.levels(key)),
+            look=self.notebook.names() if self.notebook.ready else None,
             facts=key in facts.CARDS,
             facts_busy=card.busy if card.key == key else "",
             facts_failed=card.failed if card.key == key else ""))
@@ -107,7 +112,11 @@ class WorksheetDesk:
             console.hud_alert("Still making the last one…")
         elif command == "worksheet":
             self.make()
-        elif command in ("open", "answers", "share", "share-answers"):
+        elif command == "look":
+            self.notebook.switch(value)
+            self.draw()
+        elif command in ("open", "answers", "share", "share-answers",
+                         "notebook", "notebook-answers"):
             self.deliver(command)
 
     def open_ladder(self):
@@ -139,27 +148,33 @@ class WorksheetDesk:
     def start(self, command, request):
         self.making = self.row["key"]
         self.failed = ""
-        self.busy = ("Preparing the answers…" if "answers" in command
+        self.busy = ("Writing it out by hand…" if "notebook" in command
+                     else "Preparing the answers…" if "answers" in command
                      else "Making your worksheet…")
         self.draw()
-        self.job.start(command, dict(request))
+        self.job.start(command, dict(request), self.notebook.look())
 
-    def work(self, run, command, request):
+    def work(self, run, command, request, look):
         """Runs on a background thread, so it never touches the window."""
         path = worksheet_output.prepare(
             self.app.bank, request, answers="answers" in command)
+        if "notebook" in command:
+            return command, request, notebook_desk.write(run, path, look)
         return command, request, path
 
     def finished(self, result):
-        command, request, path = result
+        command, request, made = result
         self.busy = ""
         self.made[request["ladder"]] = dict(
             request, name=worksheet_output.sheet_name(request))
         self.draw()
-        if "share" in command:
-            console.open_in(path)
+        if "notebook" in command:
+            if made is not None:
+                notebook_desk.deliver(made)
+        elif "share" in command:
+            console.open_in(made)
         else:
-            self.folio.show(path)
+            self.folio.show(made)
 
     def stopped(self, trace):
         print(trace)

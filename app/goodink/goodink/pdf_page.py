@@ -5,6 +5,7 @@ Role: gather, clean · Part of: goodink/printed · Pure
     pages = read_pdf(pdf_bytes)          one Printed for each page
     page.size                            (width, height) in points
     page.items                           Letter and Shape, in painting order
+    page.patterned                       boxes filled with a repeating pattern
 
 Positions are in points from the top left, y going down. This reads the PDFs
 Typst writes: text with a character map, vector shapes and simple clips. It
@@ -24,7 +25,7 @@ Shape = namedtuple('Shape', 'lines closed fill stroke width dash alpha')
 
 class Printed:
     def __init__(self, size):
-        self.size, self.items = size, []
+        self.size, self.items, self.patterned = size, [], []
 
 
 # ---- PDF objects ---------------------------------------------------------
@@ -419,6 +420,11 @@ class Painter:
 
     def paint(self, lines, fill, stroke, close):
         state = self.state
+        if fill and state['fill'] is None and lines:
+            points = [point for line in self.on_page(lines) for point in line]
+            self.printed.patterned.append(
+                (min(x for x, _ in points), min(y for _, y in points),
+                 max(x for x, _ in points), max(y for _, y in points)))
         fill = state['fill'] if fill else None
         stroke = state['stroke'] if stroke else None
         lines = [line for line in self.on_page(lines) if len(line) > 1]

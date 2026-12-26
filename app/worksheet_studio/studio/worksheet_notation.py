@@ -119,13 +119,34 @@ def list_line(value, size):
     return art.prose(true_minus(value), size)
 
 
+# Only a complete algebraic quotient is safe to stack. Leave dates,
+# numeric fractions and prose to the ordinary fractions renderer.
+RATIO_QUOTIENT = re.compile(
+    r"(?<![\w/.])"
+    r"(\([0-9xy²³ +−-]+\)|\d*[xy][²³]?|\d+(?=/[xy]))/"
+    r"(\([0-9xy²³ +−-]+\)|xy|[xy][²³]?|\d+)(?![\w/]|\.\d)"
+)
+
+
 def ratio_line(value, size):
-    """Ratio wording, with x, y and k set as mathematics."""
+    """Stack algebraic quotients and keep the surrounding sentence intact."""
+    parts = []
+    start = 0
+    for match in RATIO_QUOTIENT.finditer(value):
+        parts.append(ratio_words(value[start:match.start()]))
+        top, bottom = (art.convert(term.strip("()")) for term in match.groups())
+        parts.append("$frac(%s,%s)$" % (top, bottom))
+        start = match.end()
+    parts.append(ratio_words(value[start:]))
+    return sized("".join(parts), size)
+
+
+def ratio_words(value):
     from . import fraction_paper
     pieces = re.split(r"(?<![A-Za-z])(\d*(?:kx|[xyk])[²³]?)(?![A-Za-z])", value)
-    return sized("".join(
+    return "".join(
         "$%s$" % art.convert(piece) if i % 2 else fraction_paper.prose(piece)
-        for i, piece in enumerate(pieces) if piece), size)
+        for i, piece in enumerate(pieces) if piece)
 
 
 def substitution_line(value, size):
@@ -139,9 +160,35 @@ def substitution_line(value, size):
     return substitution_paper.line(value, size)
 
 
+# Keep a rise over a run together even with a negative subtrahend.
+# Match differences only, never arbitrary bracketed prose or coordinate pairs.
+DIFFERENCE = r"([-−]?\d+\s*[-−]\s*(?:\([-−]\d+\)|\d+))"
+GRADIENT = re.compile(r"\(" + DIFFERENCE + r"\)\s*/\s*\(" + DIFFERENCE + r"\)")
+
+
 def straight_line(value, size):
     from . import straight_lines_paper
-    return straight_lines_paper.line(value, size, size)
+    parts = []
+    start = 0
+    for match in GRADIENT.finditer(value):
+        before = value[start:match.start()]
+        if before:
+            parts.append(straight_lines_paper.line(before, size, size))
+        top, bottom = (art.convert(term) for term in match.groups())
+        parts.append(sized("$frac(%s,%s)$" % (top, bottom), size))
+        start = match.end()
+    if start < len(value) or not parts:
+        parts.append(straight_lines_paper.line(value[start:], size, size))
+    return "".join(parts)
+
+
+def polygon_line(value, size):
+    """Use a stacked quotient in the regular polygon proof."""
+    renderer = stage_paper_for("angles.polygons")
+    if "360/n" not in value:
+        return renderer.prose(value, size)
+    return sized("$frac(360,n)$", size).join(
+        renderer.prose(part, size) if part else "" for part in value.split("360/n"))
 
 
 def tall_line(prose):
@@ -274,6 +321,7 @@ KITS = {
 
 # Ladders that use their own drawings but need different wording.
 LINES = {"averages.full": list_line,
+         "angles.polygons": polygon_line,
          "simultaneous.linear": equations_line}
 STACKED = ("simultaneous.linear",)
 

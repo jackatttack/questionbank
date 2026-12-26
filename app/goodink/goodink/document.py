@@ -140,7 +140,7 @@ def write_document(path, title, pages, seed=None, backup_recipe=False):
     maker, sheets, pdf_ids = ink.Maker(seed), [], {}
     for page in pages:
         pdf = page.paper if isinstance(page.paper, bytes) else \
-            paper.build_paper(page.paper, page.size)
+            paper.build_paper(page.paper, page.size, page.ground)
         page_id, ink_id = maker.page_ids()
         sheets.append({
             'page': page, 'pdf': pdf, 'page_id': page_id, 'ink_id': ink_id,

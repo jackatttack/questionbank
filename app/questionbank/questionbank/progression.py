@@ -196,6 +196,7 @@ PUBLISHED = {
     ("circle.connected", 1): Progression(0, 20),
     ("averages.full", 1): Progression(26, 28),
     ("probability.foundations", 1): Progression(26, 26),
+    ("probability.trees", 1): Progression(16, 28),
 
     # Earlier editions, kept for saved sets
     ("factorising.full", 1): Progression(7, 11),

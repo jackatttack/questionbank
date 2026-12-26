@@ -32,7 +32,7 @@ def tidy(home=library.HOME, keep=30):
 
 
 def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
-            stages=None, wanted=None):
+            stages=None, wanted=None, ending=()):
     """wanted() is asked when this job's turn comes. False skips the work,
     because the teacher has since opened something else."""
     folder = home / "sets" / sheet["id"]
@@ -44,17 +44,23 @@ def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
         if not snapshot.exists():
             write(snapshot, json.dumps(sheet, ensure_ascii=False).encode())
         if mode == "ladder":
-            images = render.card_pictures(
-                paper.source(sheet, cards=True, stages=stages))
+            source = paper.source(sheet, cards=True, stages=stages)
+            if ending:
+                from . import challenge_paper
+                source += "\n#pagebreak()\n" + challenge_paper.cards(ending)
+            images = render.card_pictures(source)
             first, last = stages or (1, len(sheet["sections"]))
-            if len(images) != last - first + 1:
+            if len(images) != last - first + 1 + len(ending):
                 raise ValueError("Unexpected number of preview sections")
             return [render.data_uri(p) for p in images]
         key = mode == "key"
         if mode == "worked":
             edition = sheet["ladder"], sheet["version"]
 
-            if edition == ("expanding.full", 2):
+            if edition == ("linear.full", 3):
+                from . import linear_solutions
+                source = linear_solutions.source(sheet, stages)
+            elif edition == ("expanding.full", 2):
                 from . import expanding_solutions
                 source = expanding_solutions.source(sheet)
             elif ladders.parent(edition[0]) == "fractions.full":
@@ -66,6 +72,8 @@ def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
                 )
 
             suffix = " Worked solutions"
+            if stages and edition == ("linear.full", 3):
+                suffix += " stages %d-%d" % stages
         else:
             source = paper.source(sheet, key=key, grades=grades,
                                   stages=stages)
@@ -73,6 +81,10 @@ def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
                 " stages %d-%d" % stages if stages else "")
 
         label = str(sheet["seed"] or "A")
+        if ending:
+            from . import challenge_paper
+            source = challenge_paper.append(source, ending, "Set " + label,
+                                            key or mode == "worked")
         title = getattr(ladders.LADDERS.get(sheet["ladder"]), "TITLE",
                         sheet["topic"])
         name = title.replace(":", "") + " - " + label + suffix + ".pdf"

@@ -16,6 +16,8 @@ The layout is Typst code because only Typst knows how big a question is.
 
 import json
 
+from questionbank import reasoning
+
 from . import teaching_margin
 from .paper import STYLE
 from .worksheet_notation import notation
@@ -26,7 +28,7 @@ PAGES = 2                # a sheet of paper, both sides
 FILL_LEAST = 0.5         # a last page emptier than this is dropped
 TEXT_SIZE = 11.5         # worded questions
 MATHS_SIZE = 13          # a lettered part that is only algebra
-ANSWER_SIZE = 10
+ANSWER_SIZE = 11.5
 NOTE = "Show your working on paper."
 
 SECTIONS = {"practice": "", "apply": "Apply", "extension": "Extension"}
@@ -179,6 +181,20 @@ LAYOUT = r"""
   found
 }
 
+// Both papers use the student layout to decide whether there is room.
+// Never displace a numbered question or give the student an answer.
+// Reclaim at most 5pt per gap on the last page. No row moves to
+// another page and even the closest pair of rows retains 8pt.
+#let reserve = 76pt
+#let gaps(rows) = rows.filter(r => r.space > 0pt).len()
+#let discussion(plan) = prompt != none and (
+  plan.used + reserve <= page-height + 5pt * gaps(plan.pages.last()))
+#let panel(body) = block(width: 100%, breakable: false, inset: 8pt,
+  fill: rgb("#edf3e9"), radius: 4pt, [
+    #text(size: 10pt, weight: "bold", fill: forest)[Think it through]
+    #h(4pt) #text(size: 11pt, body)
+  ])
+
 #let questions(raw, header) = context {
   let plan = planned(raw)
   let numbers = first-numbers(plan)
@@ -191,8 +207,27 @@ LAYOUT = r"""
       r.space + calc.max(..r.row.map(it => it.height)) + (if r.first {
         ex.head + (if r.label != none { 22pt } else { 0pt }) } else { 0pt })
     }).sum() + (if p == 0 { header-height } else { 0pt })
-    let spare = calc.max(0pt, page-height - used - 2pt)
-    let extra = calc.min(spare / calc.max(1, rows.len() - 1), 11pt)
+    // Keep the same exercise selection as saved sheets. A split drill
+    // repeats its instructions using spare space before spreading rows.
+    let show-prompt = p == plan.pages.len() - 1 and discussion(plan)
+    let free = page-height - used - (if show-prompt { reserve } else { 0pt })
+    let spare = calc.max(-5pt * gaps(rows), free - 10pt)
+    let first = rows.at(0, default: none)
+    if p > 0 and first != none and not first.first and plan.exs.at(first.ex).lettered {
+      let ex = plan.exs.at(first.ex)
+      let label = numbers.at(first.ex)
+      let available = free + 5pt * gaps(rows)
+      if ex.say != none and ex.head <= available + 15pt {
+        let lift = calc.max(0pt, ex.head - available)
+        if lift > 0pt { v(-lift) }
+        block(below: 11pt, headline(label, ex.say, tag: ex.tag))
+        spare = calc.max(-5pt * gaps(rows), free + lift - ex.head - 6pt)
+      } else {
+        // Very long instructions would push a question off the paper.
+        place(dy: -18pt, text(9pt, fill: forest)[Question #label · continued])
+      }
+    }
+    let extra = calc.min(spare / calc.max(1, gaps(rows)), 11pt)
     for r in rows {
       let ex = plan.exs.at(r.ex)
       if r.space > 0pt { v(r.space + extra) }
@@ -210,6 +245,7 @@ LAYOUT = r"""
       pad(left: if ex.lettered { number-width } else { 0pt },
         grid(columns: (ex.wide,) * ex.c, column-gutter: gutter, ..cells))
     }
+    if show-prompt { v(14pt); panel(prompt) }
   }
 }
 
@@ -219,26 +255,37 @@ LAYOUT = r"""
   header
   for (i, ex) in plan.exs.enumerate() {
     let chosen = rows-of(ex, plan.counts.at(i)).flatten()
-    if i > 0 { v(11pt) }
+    if i > 0 {
+      v(7pt)
+      line(length: 100%, stroke: 0.45pt + pale)
+      v(7pt)
+    }
     if ex.lettered {
       let widest = calc.max(..chosen.map(it => measure(it.answer).width))
+      // Match the student grid unless an explanation needs more room.
       let c = 1
-      for n in (6, 5, 4, 3, 2) {
-        if widest + letter-width <= (inner - (n - 1) * 10pt) / n {
+      for n in range(2, ex.c + 1).rev() {
+        if widest + letter-width <= (inner - (n - 1) * gutter) / n {
           c = n
           break
         }
       }
       block(width: 100%, numbered(numbers.at(i), grid(columns: (1fr,) * c,
-        column-gutter: 10pt, row-gutter: 7pt,
+        column-gutter: gutter, row-gutter: 8pt,
         ..chosen.enumerate().map(((n, it)) => part(n + 1,
           (body: it.answer, single: true, air: it.answer-air))))))
     } else {
-      grid(columns: (1fr, 1fr), column-gutter: gutter, row-gutter: 8pt,
+      // Long explanations need the width of a sentence. Short results
+      // still sit side by side. Measure the selected answers only.
+      let room = (page-width - gutter) / 2 - number-width
+      let long = chosen.any(it => measure(it.answer).width > room)
+      grid(columns: if long { (1fr,) } else { (1fr, 1fr) },
+        column-gutter: gutter, row-gutter: 10pt,
         ..chosen.enumerate().map(((n, it)) =>
-          numbered(numbers.at(i) + n, it.answer)))
+          numbered(numbers.at(i) + n, pad(y: it.answer-air, it.answer))))
     }
   }
+  if discussion(plan) { v(14pt); panel(prompt) }
 }
 """
 
@@ -344,7 +391,11 @@ def source(worksheet, title=None, key=False):
     """The complete Typst document for the questions or the answers."""
     title = title or worksheet["topic"]
     kit = notation(worksheet["ladder"])
+    pair = reasoning.discussion(worksheet["ladder"], worksheet["level"],
+                                worksheet["seed"])
+    prompt = "[%s]" % words(pair[1 if key else 0]) if pair else "none"
     settings = "\n".join([
+        "#let prompt = " + prompt,
         "#let side = 15mm",
         "#let top-margin = 13mm",
         "#let bottom-margin = 15mm",

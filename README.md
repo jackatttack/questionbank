@@ -31,6 +31,9 @@ worksheets and saved sets are kept.
 - **Ink**: the buttons under a stage copy one question as handwriting, with its
   diagram. Paste it into a GoodNotes page, where you can move, recolour and rub
   it out like your own. *Note* adds the line printed above the questions.
+- **GoodNotes**: turns a whole ladder, a worksheet or their answers into a
+  handwritten GoodNotes document. Choose plain or squared paper, and whether
+  headings are highlighted.
 - **Review**: suggests what to look at next. **Send feedback** at the top puts
   all your notes in one file to share.
 
@@ -47,7 +50,7 @@ starts.
 
 ## Credits
 
-Copy as ink was written from the GoodNotes format notes published by InkLift
+The handwriting was written from the GoodNotes format notes published by InkLift
 (yellowHatpro), parser-for-goodnotes (Kaih1825) and notability-goodnotes
 (jakubfabrici). QuestionBank is not connected with GoodNotes, and an update to
-GoodNotes could stop the ink from pasting.
+GoodNotes could stop the ink from pasting or opening.

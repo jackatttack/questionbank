@@ -846,6 +846,16 @@ def solving_quadratics():
 
 # ---- Probability -------------------------------------------------------
 
+def probability_tree():
+    parts = []
+    for x, y, spread in ((16, 52, 24), (86, 28, 12), (86, 76, 12)):
+        for sign in (-1, 1):
+            end = y + sign * spread
+            parts.append(line(x, y, x+70, end))
+            parts.append(circle(x+70, end, 6, ORANGE if sign < 0 else MINT))
+    return "".join(parts)
+
+
 def probability():
     """Ten counters, the three successful ones filled, and the fraction."""
     parts = []
@@ -1000,6 +1010,7 @@ ARTWORK = {
     "trigonometry.exact": exact_values,
     "averages.full": averages,
     "probability.foundations": probability,
+    "probability.trees": probability_tree,
 }
 
 

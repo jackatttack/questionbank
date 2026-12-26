@@ -10,11 +10,12 @@ on both PDFs and decides the questions, so the same request always gives
 the same worksheet. PDFs stay in local/worksheets until you delete them.
 """
 
-from questionbank import worksheets
+from questionbank import challenges, worksheets
 
 from . import library, output, worksheet_paper
 
 HOME = library.HOME / "worksheets"
+PRINT_EDITION = "print-v2"
 
 
 def sheet_name(request):
@@ -24,7 +25,13 @@ def sheet_name(request):
 
 def prepare(bank, request, answers=False, home=HOME):
     name = sheet_name(request) + (" answers" if answers else "") + ".pdf"
-    path = home / request["ladder"] / name
+    # A previous build may have cached only the student PDF. Keep the
+    # new pair together without deleting or overwriting that old copy.
+    folder = home / request["ladder"] / PRINT_EDITION
+    extra = challenges.homework(request["ladder"], request["level"], request["number"])
+    if extra:
+        folder = folder / "hard-ending-v1"
+    path = folder / name
     if path.is_file():
         return str(path)
 
@@ -32,6 +39,10 @@ def prepare(bank, request, answers=False, home=HOME):
         bank, request["ladder"], request["level"], request["number"])
     source = worksheet_paper.source(
         worksheet, title=request["title"], key=answers)
+    if extra:
+        from . import challenge_paper
+        reference = "Hard   ·   Sheet %d" % request["number"]
+        source = challenge_paper.append(source, [extra], reference, answers, further=False)
     # One Typst engine serves the whole app, so ladders and worksheets
     # take turns.
     with output.LOCK:

@@ -42,6 +42,8 @@ def build():
     simultaneous_catalogue.build(bank)
     from . import probability_catalogue
     probability_catalogue.build(bank)
+    from . import probability_trees
+    probability_trees.register(bank)
     from . import standard_form_catalogue
     standard_form_catalogue.build(bank)
     from . import percentages_catalogue

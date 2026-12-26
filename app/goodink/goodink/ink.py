@@ -44,10 +44,11 @@ class Stroke:
 
 class Page:
     """A sheet of paper with ink on it. paper is a name from paper.py, or
-    the bytes of a one-page PDF."""
+    the bytes of a one-page PDF. ground is the paper's own colour."""
 
-    def __init__(self, paper='squared', size=A4, strokes=()):
+    def __init__(self, paper='squared', size=A4, strokes=(), ground=(1, 1, 1)):
         self.paper = paper
+        self.ground = tuple(ground)
         self.size = size
         self.strokes = list(strokes)
 

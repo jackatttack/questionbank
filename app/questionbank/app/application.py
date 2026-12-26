@@ -22,6 +22,7 @@ from studio import desk, feedback_panel, stage_reviews
 from . import feedback_file, library_data, library_page, review_page
 from . import ink_desk
 from .facts_desk import FactsDesk
+from .notebook_desk import NotebookDesk
 from .visual_browser import VisualLibrary
 from .worksheet_desk import WorksheetDesk
 
@@ -74,6 +75,7 @@ class QuestionBank(desk.Studio):
         self.worksheet_desk = WorksheetDesk(self)
         self.facts_desk = FactsDesk(self)
         self.ink_desk = ink_desk.InkDesk(self)
+        self.notebook_desk = NotebookDesk(self)
 
         self.mail = queue.Queue()
         self.serial = 0
@@ -177,6 +179,18 @@ class QuestionBank(desk.Studio):
             return
 
         action, _, key = command.partition(":")
+        if action == "stage":
+            key, _, value = key.rpartition(":")
+            try:
+                number = int(value)
+            except ValueError:
+                number = 0
+            row = self.lookup.get(key)
+            if not row or not 1 <= number <= len(row["titles"]):
+                console.hud_alert("Stage unavailable", "error")
+                return
+            self.open_ladder(key, (number - 1, number), "search")
+            return
         if action == "tier":
             def choose(preferences, value):
                 preferences["tier"] = value
@@ -246,6 +260,9 @@ class QuestionBank(desk.Studio):
 
     def stage_tools(self, stage, first, count):
         return self.ink_desk.buttons(stage, first, count)
+
+    def sheet_tools(self):
+        return self.notebook_desk.row()
 
     def pick(self, data):
         item = data["item"]
@@ -320,6 +337,10 @@ class QuestionBank(desk.Studio):
 
         if kind == "ink":
             self.ink_desk.pick(rest)
+            return
+
+        if kind == "notebook":
+            self.notebook_desk.pick(rest)
             return
 
         super().pick(data)

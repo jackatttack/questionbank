@@ -38,6 +38,7 @@ CSS = """
 .qb .ink-row{display:flex;align-items:center;gap:6px;padding:2px 4px 10px}
 .qb .ink-row .ink-name{color:var(--sub);font-size:13px;white-space:nowrap}
 .qb .ink-row .act{flex:1 1 0;color:var(--warm);border-color:#dcb9ab}
+.qb .ink-row .ink-switch{font-weight:400;border-style:dashed}
 .qb .ink-row .ink-note{flex:0 0 auto;font-weight:400;border-style:dashed}
 """
 

@@ -16,7 +16,7 @@ import console
 import editorkit as ek
 from editorkit.web import cards, tiles
 
-from questionbank import facts
+from questionbank import facts, reasoning
 from studio import facts_output, facts_pictures
 
 from . import catalogue_data, facts_page, library_data, library_page
@@ -45,6 +45,7 @@ class FactsDesk:
         app.win.on("page", lambda window, name: self.put_away())
         self.show = "facts"      # or "recall"
         self.row = None          # the card in the reader
+        self.practice_set = 0     # 1 or 2 only while practising in the reader
         self.reading = None      # the (key, recall) last drawn in the reader
         self.back = "wall"       # where the reader goes back to, or "menu"
         self.ready = {}          # (key, recall) -> facts_pictures' record
@@ -101,6 +102,7 @@ class FactsDesk:
 
     def read(self, row, back):
         """Open one card large. back is "wall" or "menu"."""
+        self.practice_set = 0
         self.row, self.back = row, back
         self.failed = ""
         self.reader.set_magnify(1.0)
@@ -133,12 +135,20 @@ class FactsDesk:
 
     def draw_reader(self):
         mine = self.row["key"], self.recall
-        record = self.ready.get(mine)
+        if self.practice_set:
+            mine = self.row["key"], "apply", self.practice_set
+            # A background thumbnail must not close an open explanation.
+            if self.reading == mine:
+                self.reader.patch("#apply-news", facts_page.news(self.busy, self.failed))
+                return
+            record = None
+        else:
+            record = self.ready.get(mine)
         page = cards.Page()
         page.parts.append(facts_page.reader(
             self.row, self.show, data_uri(record["big"]) if record else "",
             "All cards" if self.back == "wall" else self.row["title"],
-            self.busy, self.failed or self.broken.get(mine, "")))
+            self.busy, self.failed or self.broken.get(mine, ""), self.practice_set))
         self.reader.show(page, keep_scroll=mine == self.reading)
         self.reading = mine
 
@@ -214,6 +224,16 @@ class FactsDesk:
             self.put_away()
         elif command == "back":
             self.leave_reader()
+        elif command == "apply":
+            if (self.row and self.row["key"] in reasoning.SET_A
+                    and value in ("1", "2") and self.app.win.sheet is self.reader):
+                self.practice_set = int(value)
+                self.reader.set_magnify(1.0)
+                self.draw_reader()
+        elif command in ("apply-pdf", "apply-key", "apply-share"):
+            if self.row and self.practice_set and self.app.win.sheet is self.reader:
+                self.make([self.row], False, share=command == "apply-share",
+                          practice_set=self.practice_set, answers=command == "apply-key")
         elif command == "show":
             self.show = value
             if self.app.win.sheet is self.reader:
@@ -240,19 +260,25 @@ class FactsDesk:
 
     # ---- Making the PDF ------------------------------------------------
 
-    def make(self, rows, recall, name="", share=False):
+    def make(self, rows, recall, name="", share=False,
+             practice_set=0, answers=False):
         """Make a PDF, then open it, or offer it to other apps."""
         if self.job.running:
             console.hud_alert("Still making the last one…")
             return
         self.key = rows[0]["key"] if len(rows) == 1 else None
         self.failed = ""
-        self.busy = ("Making %d cards. This can take a minute…" % len(rows)
+        self.busy = "Making the Apply PDF…" if practice_set else (
+            "Making %d cards. This can take a minute…" % len(rows)
                      if len(rows) > 1 else "Making the card…")
         self.redraw()
-        self.job.start([dict(row) for row in rows], recall, name, share)
+        self.job.start([dict(row) for row in rows], recall, name, share,
+                       practice_set, answers)
 
-    def work(self, run, rows, recall, name, share):
+    def work(self, run, rows, recall, name, share, practice_set=0, answers=False):
+        # Capture the requested set, even if the teacher turns the page.
+        if practice_set:
+            return facts_output.prepare_apply(rows[0], practice_set, answers), share
         """Runs on a background thread, so it never touches the window."""
         return facts_output.prepare(rows, recall, name), share
 

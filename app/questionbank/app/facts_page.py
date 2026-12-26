@@ -12,6 +12,8 @@ Every button sends one command to FactsDesk through the page:
     back                     from the reader to where it was opened
     show:facts               choose complete cards, or show:recall for gaps
     card:circle.theorems     read one ladder's card
+    apply:1 apply:2          choose a set of three reasoning questions
+    apply-pdf apply-key apply-share    open either PDF or share student work
     previous next            the card before or after it
     pdf share                the card being read, opened or sent as a PDF
     open-area:Algebra        every card in an area, in one PDF
@@ -20,6 +22,8 @@ Every button sends one command to FactsDesk through the page:
 
 from html import escape
 
+from questionbank import reasoning
+from questionbank.worksheet_plans import LEVELS
 from . import catalogue_data, covers, ladder_menu
 
 
@@ -32,6 +36,16 @@ SHOWS = (("facts", "Facts", "Everything worth knowing, filled in."),
 READER_PICTURE = ".qbf-sheet"            # what a pinch enlarges
 
 CSS = """
+.qbf .practice{padding:14px 0;border-top:1px solid var(--edge)}
+.qbf .practice h2{color:var(--warm);font-size:14px;margin:0 0 6px}
+.qbf .practice p{font:18px/1.38 Georgia,serif;margin:0 0 8px}
+.qbf .practice summary{padding:11px 0;color:var(--pine);font-weight:600;
+    cursor:pointer;min-height:44px;box-sizing:border-box}
+.qbf .practice summary:before{content:"+  "}
+.qbf .practice details[open] summary:before{content:"−  "}
+.qbf .practice summary{list-style:none}
+.qbf .explanation{background:var(--wash);color:var(--pine);
+    padding:12px;border-radius:8px;font-size:16px;line-height:1.45}
 .qbf .book{cursor:pointer}
 .qbf .book:active{background:var(--wash)}
 .qbf .face{aspect-ratio:210/262;overflow:hidden;background:#fffefa;
@@ -77,11 +91,14 @@ def button(command, name, style):
             % (style, escape(command, quote=True), escape(name)))
 
 
-def shows(chosen):
+def shows(chosen, apply=False):
+    options = [("show:" + key, key, name) for key, name, _ in SHOWS]
+    if apply:
+        options.append(("apply:1", "apply", "Apply"))
     return ('<div class="levels" style="padding:12px 0">%s</div>'
-            % "".join(button("show:" + key, name,
+            % "".join(button(command, name,
                              "level chosen" if key == chosen else "level")
-                      for key, name, _ in SHOWS))
+                      for command, key, name in options))
 
 
 def news(busy, failed):
@@ -147,17 +164,42 @@ def build(rows, show="facts", busy="", failed="", pictures=None):
 
 # ---- The reader --------------------------------------------------------
 
-def reader(row, show, source, back, busy="", failed=""):
+def practice(key, number):
+    """Each explanation starts folded. No answers go into the card PDF."""
+    other = 2 if number == 1 else 1
+    parts = ['<div class="actions">',
+             button("apply:%d" % other, "Try set " + ("B" if other == 2 else "A"),
+                    "small"), "</div>"]
+    parts.extend(['<div class="actions">',
+                  button("apply-pdf", "Worksheet", "small main"),
+                  button("apply-key", "Answers", "small"),
+                  button("apply-share", "Share sheet", "small"), "</div>"])
+    for level, label in zip(LEVELS, reasoning.LABELS):
+        prompt, answer = reasoning.discussion(key, level, number)
+        parts.append(
+            '<div class="practice"><h2>%s · %s</h2><p>%s</p>'
+            '<details><summary>Explanation</summary>'
+            '<div class="explanation">%s</div></details></div>'
+            % ("A" if number == 1 else "B", label, escape(prompt), escape(answer)))
+    return "".join(parts)
+
+
+def reader(row, show, source, back, busy="", failed="", practice_set=0):
     """back names the page the way back leads to."""
     sheet = ('<img src="%s" alt="">' % source if source else
              '<div class="wait">%s</div>' % (
                  "This card could not be drawn." if failed
                  else "Drawing the card…"))
-    return "".join([
+    top = "".join([
         '<div class="qbl qbm qbf"><div class="bar">',
         button("back", "‹ " + back, "back"),
         button("previous", "‹", "turn"), button("next", "›", "turn"),
-        "</div><h1>%s</h1>" % escape(row["title"]), shows(show),
+        "</div><h1>%s</h1>" % escape(row["title"]),
+        shows("apply" if practice_set else show, row["key"] in reasoning.SET_A)])
+    if practice_set:
+        return (top + '<div id="apply-news">' + news(busy, failed)
+                + "</div>" + practice(row["key"], practice_set) + "</div>")
+    return top + "".join([
         '<div class="actions">', button("share", "Share", "small main"),
         button("pdf", "Open PDF", "small"), "</div>",
         news(busy, failed),

@@ -82,6 +82,7 @@ body{
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:9px;
 }
+.qbl .search-grid{align-items:start}
 .qbl .book{
     position:relative;
     background:#fffefa;
@@ -90,6 +91,7 @@ body{
     overflow:hidden;
 }
 .qbl .book-main{cursor:pointer;min-height:100%}
+.qbl .search-grid .book-main{min-height:0}
 .qbl .book-main:active{background:#edf3e9}
 .qbl .book-art{
     display:flex;
@@ -210,8 +212,15 @@ body{
     padding:6px;
 }
 .qbl .stage-match{
-    display:block;color:var(--warm);
-    font-size:12px;margin-top:6px;
+    display:block;color:var(--pine);background:#edf3e9;
+    font-size:13px;line-height:1.35;padding:10px;
+    min-height:44px;box-sizing:border-box;cursor:pointer;
+    border-top:1px solid var(--edge);overflow-wrap:anywhere;
+}
+.qbl .stage-match b{display:block;color:var(--warm)}
+.qbl .stage-match:active{background:#dbe9dc}
+.qbl .more-stages summary{
+    cursor:pointer;color:var(--pine);font-size:13px;padding:12px 10px;
 }
 .qbl .family-tools{
     display:flex;gap:9px;
@@ -295,22 +304,25 @@ def card(row, pins, query=""):
         info = "%d stages · %d questions" % (
             row["stages"], row["questions"])
 
-    match = ""
-    if query:
-        matches = library_data.stage_matches(row, query)
-        if matches:
-            number, stage = matches[0]
-            match = (
-                '<span class="stage-match">Stage %d · %s</span>'
-                % (number, escape(stage))
-            )
+    # Keep stage actions beside the topic button so a tap has one target.
+    links = [
+        '<span class="stage-match" role="button" data-library="stage:%s:%d">'
+        '<b>Stage %d ›</b>%s</span>' % (key, number, number, escape(stage))
+        for number, stage in library_data.stage_matches(row, query)
+    ] if query else []
+    match = links[0] if links else ""
+    if len(links) > 1:
+        match += (
+            '<details class="more-stages"><summary>%d more</summary>%s</details>'
+            % (len(links) - 1, "".join(links[1:]))
+        )
 
     return (
         '<div class="book">'
         '<div class="book-main" data-library="open:%s">'
         '<div class="book-art" style="background:%s">%s</div>'
         '<div class="book-label"><div class="book-name">%s</div>'
-        '<div class="book-info">%s</div>%s</div></div>'
+        '<div class="book-info">%s</div></div></div>%s'
         '<span class="bookmark%s" data-library="pin:%s" '
         'role="button" aria-label="%s %s">%s</span></div>'
         % (
@@ -325,9 +337,10 @@ def card(row, pins, query=""):
 
 
 def grid(rows, pins, query=""):
-    return '<div class="book-grid">%s</div>' % "".join(
+    layout = "book-grid search-grid" if query else "book-grid"
+    return '<div class="%s">%s</div>' % (layout, "".join(
         card(row, pins, query) for row in rows
-    )
+    ))
 
 
 def heading(title, right=""):

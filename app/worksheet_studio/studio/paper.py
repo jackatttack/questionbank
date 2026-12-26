@@ -176,6 +176,11 @@ EDITIONS[("averages.full", 1)] = {        # all 28 stages
     "practice": tuple(range(28)),
     "answers": tuple(range(0, 28, 3)),
 }
+EDITIONS[("probability.trees", 1)] = {
+    "renderer": "trees_paper",
+    "practice": tuple(range(28)),
+    "answers": tuple(range(28)),
+}
 EDITIONS[("probability.foundations", 1)] = {
     "renderer": "probability_paper",
     "practice": tuple(range(26)),

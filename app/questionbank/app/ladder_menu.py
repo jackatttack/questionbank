@@ -14,6 +14,8 @@ Every button sends one command to WorksheetDesk through the page:
     level:easy           choose the worksheet level (easy, medium or hard)
     worksheet            make a new worksheet at the chosen level
     open answers share share-answers    the worksheet made last
+    notebook notebook-answers           the same, handwritten for GoodNotes
+    look:squared look:highlight         change how GoodNotes pages look
 """
 
 from html import escape
@@ -74,6 +76,8 @@ CSS = """
     border:1px solid #aabeb3;color:var(--pine);font-weight:600;
     font-size:14px;cursor:pointer}
 .qbm .small:active{background:var(--wash)}
+.qbm .ink{color:var(--warm);border-color:#dcb9ab}
+.qbm .ink-switch{color:var(--warm);border:1px dashed #dcb9ab;font-weight:400}
 .qbm .failed{font-size:13px;color:var(--warm);padding:0 14px 14px}
 """
 
@@ -111,16 +115,30 @@ def hero(row):
                escape(row["title"]), info))
 
 
-def made_panel(made):
+def notebook_rows(look):
+    """Sending the worksheet to GoodNotes. look is what the two switches say
+    now, or None when the handwriting is not installed."""
+    if look is None:
+        return ""
+    paper, titles = look
+    return ('<div class="made-row">%s%s</div><div class="made-row">%s%s</div>'
+            % (button("notebook", "✎ GoodNotes", "small ink"),
+               button("notebook-answers", "✎ Answers", "small ink"),
+               button("look:squared", paper, "small ink-switch"),
+               button("look:highlight", titles, "small ink-switch")))
+
+
+def made_panel(made, look=None):
     """The worksheet made last, ready to open again or send."""
     return ('<div class="made"><div class="made-name">%s</div>'
-            '<div class="made-row">%s%s</div><div class="made-row">%s%s</div>'
+            '<div class="made-row">%s%s</div><div class="made-row">%s%s</div>%s'
             '</div>' % (
                 escape(made["name"]),
                 button("open", "Open again", "small"),
                 button("answers", "Answers", "small"),
                 button("share", "Share", "small"),
-                button("share-answers", "Share answers", "small")))
+                button("share-answers", "Share answers", "small"),
+                notebook_rows(look)))
 
 
 def parts_of(row):
@@ -168,10 +186,12 @@ def facts_panel(busy, failed):
 
 
 def build(row, level, part="full", busy="", made=None, failed="",
-          planned=True, facts=False, facts_busy="", facts_failed=""):
+          planned=True, facts=False, facts_busy="", facts_failed="",
+          look=None):
     """part is the ladder part chosen. busy is a progress message, made the last worksheet, failed an error.
     planned is False for a ladder that has no worksheet plan yet. facts is
-    True for a ladder with a facts card, with its own progress and error."""
+    True for a ladder with a facts card, with its own progress and error.
+    look is for notebook_rows."""
     names = {key: name for key, name, _ in LEVELS}
     notes = {key: note for key, _, note in LEVELS}
     offered = parts_of(row)
@@ -201,6 +221,6 @@ def build(row, level, part="full", busy="", made=None, failed="",
     if failed:
         parts.append('<div class="failed">%s</div>' % escape(failed))
     if made:
-        parts.append(made_panel(made))
+        parts.append(made_panel(made, look))
     parts.append("</div></div>")
     return "".join(parts)

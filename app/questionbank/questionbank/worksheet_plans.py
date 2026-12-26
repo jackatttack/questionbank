@@ -36,6 +36,9 @@ is written for teaching rather than for homework.
 LEVELS = ("easy", "medium", "hard")
 
 
+# The optional final discussions and Apply activities live in reasoning.py.
+
+
 # ---- Building blocks -------------------------------------------------
 
 def drill(refs, say=None, most=12, whole=False, pictures=True):
@@ -336,7 +339,8 @@ GIVENS = {
         31: "Give your answer to the nearest penny",
     },
     "standard_form.full": {
-        (43, 2): "Light travels approximately 3 × 10⁸ metres per second",
+        **dict.fromkeys(((43, 1), (43, 2), (43, 3)),
+                        "Use a speed of approximately 3 × 10⁸ metres per second for light"),
         59: "Light and radio signals travel at approximately 3 × 10⁵ km/s",
         61: "Two planets move in circles round the same star",
         64: "Estimate by first rounding to one significant figure",
@@ -1902,6 +1906,12 @@ PLANS = {
             stretch(problems("38.1-4 39.1 40.2-3", 8)),
         ],
     },
+    "probability.trees": {
+        "easy": [problems("2 3", 4), problems("4 7", 4), problems("8 10", 4)],
+        "medium": [problems("11 12", 4), problems("13 14 15", 4), problems("16", 4)],
+        "hard": [problems("17 18 19", 3), problems("20 21 22", 3),
+                 problems("23 24 25", 3), stretch(problems("26 27 28", 3))],
+    },
     "probability.foundations": {
         "easy": [
             drill("4.1-2", "One counter is picked at random from each bag. Find "
@@ -1942,7 +1952,7 @@ PLANS = {
             drill("32", "Expand the brackets, then solve each pair", 6),
             drill("33", "Remove the fractions or decimals, then solve each pair", 6),
             drill("34", EXACT_PAIR, 6),
-            drill("38.1-3", SOLVE_PAIR + " by substitution", 6),
+            drill("38.1-3", SOLVE_PAIR + ". Choose your own method", 6),
             problems("39.2-4", 3),
             stretch(problems("36.4 40.2 40.4", 4)),
         ],
