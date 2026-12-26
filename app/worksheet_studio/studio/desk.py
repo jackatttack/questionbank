@@ -431,6 +431,14 @@ class Studio:
         """Extra buttons under a stage's picture. QuestionBank adds some."""
         return ""
 
+    def file_title(self, sheet):
+        """What to call this ladder's files, or None for its topic."""
+        return None
+
+    def front_page(self, kind):
+        """Typst to go before a ladder's PDF. QuestionBank adds a cover."""
+        return ""
+
     def sheet_tools(self):
         """Extra buttons for the whole ladder. QuestionBank adds some."""
         return ""
@@ -588,6 +596,7 @@ class Studio:
         grades = self.show_grades
         selected_focus = getattr(self, "focus", None)
         ending = self.closing_problems() if s and kind in ("ladder", "pdf", "share", "key", "worked") else ()
+        front = self.front_page(kind) if s else ""
         mail = self.mail
 
         def run():
@@ -623,6 +632,7 @@ class Studio:
                         ranged = bool(focus)
                     data = output.prepare(
                         s, mode=kind, grades=grades, ending=ending,
+                        front=front, title=self.file_title(s),
                         stages=(focus[0] + 1, focus[1]) if ranged else None,
                         wanted=lambda: token == self.serial,
                     )

@@ -359,7 +359,22 @@ def recent_row(row):
     )
 
 
-def family(area, rows, pins):
+def send_button(name, rows, ready):
+    """Every ladder in this group as one GoodNotes folder. The words change
+    while they are written (notebook_desk.py), and then a tap stops it."""
+    if not ready or len(rows) < 2 or name == catalogue_data.OLDER:
+        return ""
+    return (
+        '<div class="family-tools"><span class="small-action" id="send-%s" '
+        'data-library="send:%s">%s</span></div>'
+        % (escape(name.lower()), escape(name), send_words(len(rows))))
+
+
+def send_words(count):
+    return "✎ Send all %d to GoodNotes" % count
+
+
+def family(area, rows, pins, ready=False):
     return (
         '<details class="family" id="collection-%s">'
         '<summary>%s<div class="family-title">%s</div>'
@@ -368,12 +383,13 @@ def family(area, rows, pins):
         % (
             escape(area.lower().replace(" ", "-")), icon(rows[0]), escape(area), len(rows),
             "ladder" if len(rows) == 1 else "ladders",
-            grid(rows, pins),
+            send_button(area, rows, ready) + grid(rows, pins),
         )
     )
 
 
-def content(rows, preferences, query=""):
+def content(rows, preferences, query="", ready=False):
+    """ready is whether whole ladders can be sent to GoodNotes."""
     pins = preferences["pins"]
     tier = preferences.get("tier", "All")
     rows = library_data.in_tier(rows, tier)
@@ -397,6 +413,7 @@ def content(rows, preferences, query=""):
 
     if pinned:
         parts.append(heading("Pinned"))
+        parts.append(send_button("Pinned", pinned, ready))
         parts.append(grid(pinned, pins))
 
     if recent:
@@ -412,7 +429,7 @@ def content(rows, preferences, query=""):
     )
 
     for area, items in catalogue_data.collections(rows).items():
-        parts.append(family(area, items, pins))
+        parts.append(family(area, items, pins, ready))
 
     if not pinned:
         parts.append(
@@ -428,7 +445,7 @@ FACTS_LINK = (
 )
 
 
-def page_html(rows, preferences, search_field):
+def page_html(rows, preferences, search_field, ready=False):
     current = library_data.in_use(rows)
     stage_count = sum(row["stages"] or 0 for row in current)
     subtitle = "%d teaching ladders" % len(current)
@@ -443,5 +460,5 @@ def page_html(rows, preferences, search_field):
         '%s'
         '<div class="searchbox">%s</div>'
         '<div id="library-content">%s</div></div>'
-        % (subtitle, FACTS_LINK, search_field, content(rows, preferences))
+        % (subtitle, FACTS_LINK, search_field, content(rows, preferences, ready=ready))
     )

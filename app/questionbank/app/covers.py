@@ -494,7 +494,7 @@ def bearings():
         + path("M84 59L84 34A25 25 0 0 1 106 47Z", CLAY, 1.3, PEACH)
         + arrow(84, 59, 143, 25, CLAY)
         + circle(84, 59, 2.8, PINE, PINE)
-        + text(125, 66, "060°", 15, CLAY)
+        + text(143, 51, "060°", 15, CLAY)
     )
 
 

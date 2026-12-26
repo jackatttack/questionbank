@@ -23,6 +23,7 @@ from . import feedback_file, library_data, library_page, review_page
 from . import ink_desk
 from .facts_desk import FactsDesk
 from .notebook_desk import NotebookDesk
+from . import front_page
 from .visual_browser import VisualLibrary
 from .worksheet_desk import WorksheetDesk
 
@@ -128,13 +129,14 @@ class QuestionBank(desk.Studio):
         )
         present(
             self.bankpage,
-            library_page.page_html(self.rows, self.preferences, field),
+            library_page.page_html(
+                self.rows, self.preferences, field, self.notebook_desk.ready),
         )
 
     def refresh_library(self):
         """Update cards without recreating the search field."""
         content = library_page.content(
-            self.rows, self.preferences, self.query
+            self.rows, self.preferences, self.query, self.notebook_desk.ready
         )
         self.bankpage.run(
             "window.qbOpenGroups=window.ekKeepers.qbLibrary.keep();"
@@ -195,6 +197,9 @@ class QuestionBank(desk.Studio):
             def choose(preferences, value):
                 preferences["tier"] = value
             self.update_preferences(choose, key)
+            return
+        if action == "send":
+            self.notebook_desk.send(key)
             return
         if key not in self.lookup:
             console.hud_alert("Topic unavailable", "error")
@@ -262,7 +267,57 @@ class QuestionBank(desk.Studio):
         return self.ink_desk.buttons(stage, first, count)
 
     def sheet_tools(self):
-        return self.notebook_desk.row()
+        return (
+            '<div class="ink-row"><span class="act ink-switch" id="front-look" '
+            'data-qb="front:next">%s</span></div>'
+            % front_page.LOOKS[self.front_look()]) + self.notebook_desk.row()
+
+    def file_title(self, sheet):
+        """The library's title: five ladders on angles need five names."""
+        row = self.lookup.get(sheet["ladder"])
+        return row["title"] if row else None
+
+    # ---- Front pages ---------------------------------------------------
+
+    def front_look(self):
+        look = self.preferences.get("front_page", front_page.LOOK)
+        return look if look in front_page.LOOKS else front_page.LOOK
+
+    def next_front(self):
+        """The switch goes round every look, and off."""
+        def change(preferences, value):
+            preferences["front_page"] = value
+        looks = list(front_page.LOOKS)
+        now = looks[(looks.index(self.front_look()) + 1) % len(looks)]
+        self.update_preferences(change, now)
+        self.ladder.patch("#front-look", front_page.LOOKS[self.front_look()])
+
+    def front_source(self, sheet, stages=None, answers=False):
+        """The front page for these stages of a sheet, or "" for none."""
+        row = self.lookup.get(sheet["ladder"])
+        if row is None:
+            return ""
+        first, last = stages or (1, len(sheet["sections"]))
+        chosen = sheet["sections"][first - 1:last]
+        if len(chosen) < front_page.FEWEST:
+            return ""
+        row = dict(row, stages=len(chosen),
+                   questions=sum(len(group["questions"]) for group in chosen))
+        under = ["Answers"] if answers else []
+        if stages:
+            under.append("Stage %d" % first if first == last
+                         else "Stages %d to %d" % (first, last))
+        return front_page.source(
+            row, self.front_look(), "Set %s" % (sheet["seed"] or "A"),
+            ", ".join(under).capitalize())
+
+    def front_page(self, kind):
+        """The Studio asks this for each PDF. Its answer keys go without."""
+        if kind not in ("pdf", "share"):
+            return ""
+        focus = self.focus
+        return self.front_source(
+            self.sheet, (focus[0] + 1, focus[1]) if focus else None)
 
     def pick(self, data):
         item = data["item"]
@@ -337,6 +392,10 @@ class QuestionBank(desk.Studio):
 
         if kind == "ink":
             self.ink_desk.pick(rest)
+            return
+
+        if kind == "front":
+            self.next_front()
             return
 
         if kind == "notebook":

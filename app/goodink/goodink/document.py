@@ -129,8 +129,12 @@ def _thumbnail(page):
     return out.getvalue()
 
 
-def write_document(path, title, pages, seed=None, backup_recipe=False):
+def write_document(path, title, pages, seed=None, backup_recipe=False,
+                   thumbnail=None):
     """Write pages to path and return the path.
+
+    thumbnail is JPEG bytes for the shelf. Without it the first page's ink is
+    drawn, which cannot show a page whose paper is a PDF.
 
     backup_recipe adds the optional search files that some GoodNotes
     versions write. Use it only if a normal document will not open.
@@ -163,7 +167,7 @@ def write_document(path, title, pages, seed=None, backup_recipe=False):
     members += [('search/' + name, EMPTY_SEARCH) for name in searchable]
     members += [('notes/' + s['ink_id'], s['ink']) for s in sheets]
     members += [('index.events.pb', _build_events(title, sheets, maker)),
-                ('thumbnail.jpg', _thumbnail(pages[0])),
+                ('thumbnail.jpg', thumbnail or _thumbnail(pages[0])),
                 ('index.attachments.pb', index('attachments/', pdfs))]
     members += [('attachments/' + name, pdf) for name, pdf in pdfs.items()]
     members.append(('schema.pb', codec.field_int(1, 25 if backup_recipe else 24)))

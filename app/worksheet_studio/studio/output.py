@@ -32,9 +32,11 @@ def tidy(home=library.HOME, keep=30):
 
 
 def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
-            stages=None, wanted=None, ending=()):
+            stages=None, wanted=None, ending=(), front="", title=None):
     """wanted() is asked when this job's turn comes. False skips the work,
-    because the teacher has since opened something else."""
+    because the teacher has since opened something else. front is the Typst
+    of a page to put before the first; it must not count as page 1.
+    title names the file. Without it, ladders on one topic share a name."""
     folder = home / "sets" / sheet["id"]
     with LOCK:
         if wanted is not None and not wanted():
@@ -85,8 +87,10 @@ def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
             from . import challenge_paper
             source = challenge_paper.append(source, ending, "Set " + label,
                                             key or mode == "worked")
-        title = getattr(ladders.LADDERS.get(sheet["ladder"]), "TITLE",
-                        sheet["topic"])
+        if front:
+            source = front + "\n" + source
+        title = title or getattr(ladders.LADDERS.get(sheet["ladder"]), "TITLE",
+                                 sheet["topic"])
         name = title.replace(":", "") + " - " + label + suffix + ".pdf"
         dest = folder / ladders.digest(source)[:16] / name
         if not dest.exists():

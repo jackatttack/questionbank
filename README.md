@@ -33,7 +33,10 @@ worksheets and saved sets are kept.
   it out like your own. *Note* adds the line printed above the questions.
 - **GoodNotes**: turns a whole ladder, a worksheet or their answers into a
   handwritten GoodNotes document. Choose plain or squared paper, and whether
-  headings are highlighted.
+  headings are highlighted. In the library, open an area such as Number to
+  send all of its ladders at once, as one folder.
+- **Front pages**: every ladder opens with its title and drawing, in the colour
+  of its area. A switch on the Ladder page changes the look or turns it off.
 - **Review**: suggests what to look at next. **Send feedback** at the top puts
   all your notes in one file to share.
 
