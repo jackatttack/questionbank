@@ -9,6 +9,7 @@ over the other. StagePaper owns the page.
 import re
 
 from questionbank import circle_area_plan as plan
+from questionbank import sector_moves
 
 from . import round_scene, stage_paper
 from .geometry_typst import render_coordinate
@@ -74,6 +75,7 @@ RENDERER = stage_paper.StagePaper(
     plan, TITLE, drawing, LINES,
     shared_size=CELL, cell_size=CELL, card_size=CARD, key_size=KEY,
     default_lines=6, prose=prose, key_figure_space=(6, 4), key_row_gap=16,
+    steps=sector_moves.steps,
     once={13: ("All lengths are in centimetres.", "Leave π in your answer.")},
 )
 

@@ -16,13 +16,14 @@ Every button sends one command to WorksheetDesk through the page:
     open answers share share-answers    the worksheet made last
     notebook notebook-answers           the same, handwritten for GoodNotes
     look:squared look:highlight         change how GoodNotes pages look
+    format:pdf format:goodnotes         what is made: export_choice.py
 """
 
 from html import escape
 
 from questionbank import progression
 
-from . import covers, library_page
+from . import covers, export_choice, library_page
 
 
 # ---- Settings (editable) -----------------------------------------------
@@ -79,6 +80,8 @@ CSS = """
 .qbm .ink{color:var(--warm);border-color:#dcb9ab}
 .qbm .ink-switch{color:var(--warm);border:1px dashed #dcb9ab;font-weight:400}
 .qbm .failed{font-size:13px;color:var(--warm);padding:0 14px 14px}
+""" + export_choice.CSS + """
+.qbm .format{margin:0 0 12px}
 """
 
 JS = """
@@ -117,28 +120,29 @@ def hero(row):
 
 def notebook_rows(look):
     """Sending the worksheet to GoodNotes. look is what the two switches say
-    now, or None when the handwriting is not installed."""
-    if look is None:
-        return ""
+    now."""
     paper, titles = look
     return ('<div class="made-row">%s%s</div><div class="made-row">%s%s</div>'
-            % (button("notebook", "✎ GoodNotes", "small ink"),
+            % (button("notebook", "✎ Worksheet", "small ink"),
                button("notebook-answers", "✎ Answers", "small ink"),
                button("look:squared", paper, "small ink-switch"),
                button("look:highlight", titles, "small ink-switch")))
 
 
 def made_panel(made, look=None):
-    """The worksheet made last, ready to open again or send."""
+    """The worksheet made last, ready to open again or send. With a look it is
+    for GoodNotes, and otherwise a PDF."""
+    if look:
+        return ('<div class="made"><div class="made-name">%s</div>%s</div>'
+                % (escape(made["name"]), notebook_rows(look)))
     return ('<div class="made"><div class="made-name">%s</div>'
-            '<div class="made-row">%s%s</div><div class="made-row">%s%s</div>%s'
+            '<div class="made-row">%s%s</div><div class="made-row">%s%s</div>'
             '</div>' % (
                 escape(made["name"]),
                 button("open", "Open again", "small"),
                 button("answers", "Answers", "small"),
                 button("share", "Share", "small"),
-                button("share-answers", "Share answers", "small"),
-                notebook_rows(look)))
+                button("share-answers", "Share answers", "small")))
 
 
 def parts_of(row):
@@ -173,12 +177,16 @@ def choices(kind, options, chosen):
 
 # ---- Menu --------------------------------------------------------------
 
-def facts_panel(busy, failed):
-    """The facts card and its recall page."""
+def facts_panel(busy, failed, pages=0, format=""):
+    """The facts card and its recall page. pages counts what follows it."""
+    note = ("The key facts, then %d illustrated pages" % pages if pages
+            else "The key facts on one page")
     parts = ['<div class="choice">',
-             choice("facts", "Facts card", busy or "The key facts on one page"),
+             choice("facts", "Facts card", busy or note),
              '<div class="made"><div class="made-row">%s%s</div></div>'
              % (button("recall", "Recall version", "small"),
+                button("facts-share", "✎ GoodNotes", "small ink")
+                if format == "goodnotes" else
                 button("facts-share", "Share", "small"))]
     if failed:
         parts.append('<div class="failed">%s</div>' % escape(failed))
@@ -187,11 +195,12 @@ def facts_panel(busy, failed):
 
 def build(row, level, part="full", busy="", made=None, failed="",
           planned=True, facts=False, facts_busy="", facts_failed="",
-          look=None):
+          look=None, facts_pages=0, format=""):
     """part is the ladder part chosen. busy is a progress message, made the last worksheet, failed an error.
     planned is False for a ladder that has no worksheet plan yet. facts is
     True for a ladder with a facts card, with its own progress and error.
-    look is for notebook_rows."""
+    look is for notebook_rows, when format is "goodnotes". format is what the
+    switch says, or "" for no switch."""
     names = {key: name for key, name, _ in LEVELS}
     notes = {key: note for key, _, note in LEVELS}
     offered = parts_of(row)
@@ -204,8 +213,10 @@ def build(row, level, part="full", busy="", made=None, failed="",
                                       for name in order], part)
                      + '<div class="gap"></div>')
     parts.append("</div>")
+    if format and (facts or planned):
+        parts.append(export_choice.switch("menu", "format:", format))
     if facts:
-        parts.append(facts_panel(facts_busy, facts_failed))
+        parts.append(facts_panel(facts_busy, facts_failed, facts_pages, format))
     if not planned:
         parts.append('<div class="subtle">Worksheets have not been planned '
                      'for this ladder yet.</div></div>')

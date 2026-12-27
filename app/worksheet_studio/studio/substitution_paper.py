@@ -12,7 +12,7 @@ expanding_print. Tables of values are drawn as grids.
 
 import re
 
-from questionbank import ladders
+from questionbank import ladders, progression
 from questionbank import substitution_plan as plan
 
 from . import expanding_print as art
@@ -203,6 +203,7 @@ def compose(sheet, ladder_plan, title, style, key=False, cards=False,
         pages = [page for page in pages if page]
 
     parts = [style, page_style(cards, title)]
+    crossing = None if cards or key else progression.transition(sheet)
 
     for index, page in enumerate(pages):
         if index:
@@ -217,8 +218,16 @@ def compose(sheet, ladder_plan, title, style, key=False, cards=False,
             if position:
                 parts.append("#v(18pt)")
 
+            if crossing and stage == crossing["foundation_stages"] + 1:
+                parts.append(stage_paper.banner(
+                    "FOUNDATION COMPLETE   /   Q%d"
+                    % crossing["foundation_questions"], "HIGHER"))
             if not cards:
                 estimate = estimates[stage - 1] if estimates else None
+                # Sticky, so a title never ends one page while its questions
+                # start the next.
+                parts.append("#block(width:100%,above:0pt,below:0pt,"
+                             "breakable:false,sticky:true)[")
                 parts.extend([
                     # In a block, so each number sits beside its own title.
                     "#block(width:100%%,height:0pt,above:0pt,below:0pt)[%s]"
@@ -232,6 +241,7 @@ def compose(sheet, ladder_plan, title, style, key=False, cards=False,
                 if not key:
                     parts.extend([art.prose(ladder_plan.instruction(stage), 11),
                                   "#v(14pt)"])
+                parts.append("]")
 
             cells = []
             for i, q in enumerate(group["questions"]):

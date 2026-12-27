@@ -9,6 +9,7 @@ such as 8/sin(35°), which are set one over the other. StagePaper owns the page.
 import re
 
 from questionbank import trig_sine_plan as plan
+from questionbank.trig_moves import reworded
 
 from . import stage_paper, trig_cosine_paper
 
@@ -90,6 +91,7 @@ def prose(value, size=11.5):
     """The usual wording, with these fractions and sides set as maths."""
     if re.fullmatch("[a-fp-r]", value):              # an answer such as c
         return "#text(%spt)[$%s$]" % (size, value)
+    value = reworded(value)
     value = SHORT.sub(lambda m: m[0].replace(" ", "\u00a0"), value)
     pieces, start = [], 0
     for match in MATHS.finditer(value):

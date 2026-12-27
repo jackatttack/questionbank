@@ -76,6 +76,14 @@ def prepare(sheet, home=library.HOME, mode="ladder", grades=True,
             suffix = " Worked solutions"
             if stages and edition == ("linear.full", 3):
                 suffix += " stages %d-%d" % stages
+        elif mode in ("guided", "lesson"):
+            # With its teaching cards inside. A lesson is a finished PDF.
+            # Guided leaves empty pages, which notebook.make fills with ink.
+            from . import guided_lesson
+            source = guided_lesson.source(sheet, grades, stages,
+                                          drawn=mode == "lesson")
+            suffix = " Guided lesson" + (
+                " stages %d-%d" % stages if stages else "")
         else:
             source = paper.source(sheet, key=key, grades=grades,
                                   stages=stages)

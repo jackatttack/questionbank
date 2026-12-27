@@ -570,7 +570,28 @@ def source(card, title, tier, recall=False):
     return paper.STYLE + HELPERS + body(card, title, tier, recall)
 
 
-def book(entries, recall=False):
-    """entries are (card, title, tier). Every card starts a new page."""
-    return paper.STYLE + HELPERS + "\n#pagebreak(weak:true)\n".join(
+def book(entries, recall=False, by_hand=False):
+    """entries are (card, title, tier). Every card starts a new page.
+
+    by_hand is for writing out as ink: dark words on plain paper.
+    """
+    made = paper.STYLE + HELPERS + "\n#pagebreak(weak:true)\n".join(
         body(card, title, tier, recall) for card, title, tier in entries)
+    return for_ink(made) if by_hand else made
+
+
+def for_ink(source):
+    """The same cards with no dark panel, since a pen cannot write in white.
+
+    Boxes keep only their edges, so nothing is shaded behind words.
+    """
+    label = 'fill:cream,weight:"bold",tracking'     # inside a Higher label
+    source = source.replace(label, "<<pill>>")
+    for old, new in (
+            ("fill:forest,inset:(top:10mm", "inset:(top:10mm"),
+            ("fill: tint, radius", "stroke: 0.8pt + tint.darken(28%), radius"),
+            (",cream,10pt,", ",%s,10pt," % PLAIN_TINT),
+            ("fill:" + GLOW, "fill:rust"), ("ink:cream", "ink:rust")):
+        source = source.replace(old, new)
+    source = re.sub(r"(#text\([^()]*?)fill:(?:cream|pale)", r"\1fill:forest", source)
+    return source.replace("<<pill>>", label)

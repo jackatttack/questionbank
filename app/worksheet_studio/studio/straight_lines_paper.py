@@ -12,7 +12,7 @@ from fractions import Fraction as F
 import json
 import re
 
-from questionbank import ladders, progression
+from questionbank import equation_moves, ladders, progression
 from questionbank import straight_lines_plan as plan
 from questionbank import straight_lines_v2
 from questionbank.shorter_ladders import STRAIGHT_LINES
@@ -482,7 +482,7 @@ def key_cell(q, number):
             "#align(center)[%s]" % shown_grid(worked, 176),
         ])
     for step in q.get("steps", ()):
-        parts.extend(["#v(2.5pt)", line(step, 9.5, 11)])
+        parts.extend(["#v(2.5pt)", line(equation_moves.reworded(step), 9.5, 11)])
     parts.append("]]")
     return "\n".join(parts)
 

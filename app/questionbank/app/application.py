@@ -16,7 +16,7 @@ import editorkit as ek
 from editorkit.web import cards, fields, tiles
 from objc_util import on_main_thread
 
-from questionbank import gcse, review_queue
+from questionbank import gcse, progression, review_queue
 from studio import desk, feedback_panel, stage_reviews
 
 from . import feedback_file, library_data, library_page, review_page
@@ -130,13 +130,13 @@ class QuestionBank(desk.Studio):
         present(
             self.bankpage,
             library_page.page_html(
-                self.rows, self.preferences, field, self.notebook_desk.ready),
+                self.rows, self.preferences, field, self.notebook_desk.format),
         )
 
     def refresh_library(self):
         """Update cards without recreating the search field."""
         content = library_page.content(
-            self.rows, self.preferences, self.query, self.notebook_desk.ready
+            self.rows, self.preferences, self.query, self.notebook_desk.format
         )
         self.bankpage.run(
             "window.qbOpenGroups=window.ekKeepers.qbLibrary.keep();"
@@ -197,6 +197,9 @@ class QuestionBank(desk.Studio):
             def choose(preferences, value):
                 preferences["tier"] = value
             self.update_preferences(choose, key)
+            return
+        if action == "format":
+            self.notebook_desk.choose_format(key)
             return
         if action == "send":
             self.notebook_desk.send(key)
@@ -266,6 +269,15 @@ class QuestionBank(desk.Studio):
     def stage_tools(self, stage, first, count):
         return self.ink_desk.buttons(stage, first, count)
 
+    def main_tools(self):
+        return self.notebook_desk.main()
+
+    def pdf_mode(self, kind):
+        """A PDF of the ladder has the same cards inside as GoodNotes."""
+        if kind in ("pdf", "share") and self.notebook_desk.with_cards(self.sheet):
+            return "lesson"
+        return kind
+
     def sheet_tools(self):
         return (
             '<div class="ink-row"><span class="act ink-switch" id="front-look" '
@@ -292,7 +304,7 @@ class QuestionBank(desk.Studio):
         self.update_preferences(change, now)
         self.ladder.patch("#front-look", front_page.LOOKS[self.front_look()])
 
-    def front_source(self, sheet, stages=None, answers=False):
+    def front_source(self, sheet, stages=None, answers=False, guided=False):
         """The front page for these stages of a sheet, or "" for none."""
         row = self.lookup.get(sheet["ladder"])
         if row is None:
@@ -302,8 +314,10 @@ class QuestionBank(desk.Studio):
         if len(chosen) < front_page.FEWEST:
             return ""
         row = dict(row, stages=len(chosen),
-                   questions=sum(len(group["questions"]) for group in chosen))
-        under = ["Answers"] if answers else []
+                   questions=sum(len(group["questions"]) for group in chosen),
+                   crossing="" if stages else progression.crossing(sheet))
+        under = (["Answers"] if answers else
+                 ["Guided lesson"] if guided else [])
         if stages:
             under.append("Stage %d" % first if first == last
                          else "Stages %d to %d" % (first, last))
@@ -317,7 +331,8 @@ class QuestionBank(desk.Studio):
             return ""
         focus = self.focus
         return self.front_source(
-            self.sheet, (focus[0] + 1, focus[1]) if focus else None)
+            self.sheet, (focus[0] + 1, focus[1]) if focus else None,
+            guided=self.pdf_mode(kind) == "lesson")
 
     def pick(self, data):
         item = data["item"]

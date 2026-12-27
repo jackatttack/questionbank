@@ -6,7 +6,7 @@ Shared stage composition lives in stage_paper and the notation for signs and
 expressions in number_notation.
 """
 
-from questionbank import inequalities_plan as plan
+from questionbank import inequalities_plan as plan, inequality_moves
 
 from . import inequalities_scene, stage_paper
 from .geometry_typst import render_coordinate
@@ -67,7 +67,7 @@ RENDERER = stage_paper.StagePaper(
     key_size=KEY,
     above_size=ABOVE_ALL,
     figure_size=size_in_question,
-    steps=stage_paper.teaching_steps,
+    steps=inequality_moves.inequality,
     prose=prose,
     key_figure_space=(8, 5),
     key_row_gap=18,

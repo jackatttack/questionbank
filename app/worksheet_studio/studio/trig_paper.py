@@ -10,8 +10,9 @@ import json
 import re
 
 from questionbank import ladders, trig_right
+from questionbank.trig_moves import reworded
 from questionbank.shorter_ladders import TRIGONOMETRY
-from . import geometry_typst, teaching_margin, trapezium_print
+from . import geometry_typst, stage_paper, teaching_margin, trapezium_print
 
 
 TITLE = "Right-angled trigonometry"
@@ -328,7 +329,7 @@ def answer_cell(q, number):
                     raise ValueError("Unrecognised working: " + value)
                 lines.append("[#text(11pt)[%s]]" % converted)
             elif not (claim and value == reason):
-                lines.append("[#text(9.5pt)[%s]]" % text(value))
+                lines.append("[#text(9.5pt)[%s]]" % text(reworded(value)))
 
         if lines:
             parts.append(
@@ -338,11 +339,11 @@ def answer_cell(q, number):
         if claim:
             parts.extend([
                 "#v(9pt)",
-                "#text(9.5pt)[%s]" % text(reason),
+                "#text(9.5pt)[%s]" % text(reworded(reason)),
             ])
 
     else:
-        parts.append("#text(10pt)[%s]" % text(reason))
+        parts.append("#text(10pt)[%s]" % text(reworded(reason)))
         for step in q.get("teaching_steps", ()):
             if step["kind"] == "maths" and step["value"] != result:
                 parts.extend([
@@ -385,11 +386,12 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
         estimates = teaching_margin.estimates(sheet)
 
     parts = [style, page_style(cards)]
+    crossings = {} if cards or key else stage_paper.crossings(sheet)
 
     for stage in range(first, last+1):
         group = groups[stage-1]
         rows = group["questions"]
-        said = plan.instruction(stage)
+        said = reworded(plan.instruction(stage))
         if len(rows) not in (1, 4):          # one, when it is copied alone
             raise ValueError("Expected four trigonometry questions")
         rows = without_task(rows, said)
@@ -406,6 +408,8 @@ def source(sheet, style, key=False, cards=False, grades=True, stages=None):
                 "#v(12pt)",
             ])
         else:
+            if stage in crossings:
+                parts.append(crossings[stage])
             parts.append(heading(
                 group, stage, visible["seed"], key,
                 estimates[stage-1] if estimates else None,

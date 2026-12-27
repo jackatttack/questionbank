@@ -4,6 +4,7 @@ Role: clean, store · Part of: worksheet_studio/ink
 
     path = make(pdf_path, squared=False, highlight=True, vectors=False)
     path = pack("Number", paths)         several documents as one folder
+    path = pack_pdfs("Number", paths)    the same for PDFs
 
 The PDF the Studio already makes is written out again by goodink, page for
 page, as ink that can be lassoed, recoloured and written over. The layout,
@@ -64,11 +65,16 @@ def front_sheet(source):
 
 
 def make(pdf_path, squared=False, highlight=True, vectors=False, front="",
-         progress=None, home=HOME, keep=KEEP):
+         progress=None, home=HOME, keep=KEEP, name="", facts=None,
+         after=(), cards=(), extra=()):
     """(path, characters that could not be written), or None if stopped.
 
     pdf_path is the ladder without its front page; front is that page's
-    Typst, or nothing.
+    Typst, or nothing. facts is the PDF of a facts card to come after the
+    front page, and after holds PDFs whose pages follow pdf_path's. name is
+    the document's name, or nothing for the PDF's own. cards is
+    guided_lesson.gaps() for a PDF that output.prepare made in guided mode.
+    extra holds finished pages to put at the very end.
 
     vectors is True for a ladder that prints its vectors bold. progress(done,
     total) is called after each page, and stops the work by returning False.
@@ -80,22 +86,37 @@ def make(pdf_path, squared=False, highlight=True, vectors=False, front="",
         underline_bold=vectors)
     if result is None:
         return None
-    pages, thumbnail = result.pages, None
+    pages, missing, thumbnail = result.pages, set(result.missing), None
+    if cards:
+        from . import guided_lesson
+        pages = guided_lesson.fill(pdf_path.read_bytes(), pages, cards)
+    if facts:
+        card = write_pages(Path(facts).read_bytes(), my_hand(),
+                           highlight=highlight)
+        pages = card.pages + pages
+        missing |= card.missing
+    for path in after:
+        more = write_pages(Path(path).read_bytes(), my_hand(),
+                           highlight=highlight)
+        pages = pages + more.pages
+        missing |= more.missing
+    pages = pages + list(extra)
     if front:
         cover, thumbnail = front_sheet(front)
         pages = [cover] + pages
-    path = home / (pdf_path.stem + ".goodnotes")
+    name = name or pdf_path.stem
+    path = home / (name + ".goodnotes")
     # Written beside its real name first, so a half-made one is never sent.
     unfinished = home / ("%d.part" % time.time_ns())
     try:
-        write_document(str(unfinished), pdf_path.stem, pages,
+        write_document(str(unfinished), name, pages,
                        thumbnail=thumbnail)
         os.replace(str(unfinished), str(path))
     finally:
         if unfinished.exists():
             unfinished.unlink()
     tidy(home, keep)
-    return str(path), sorted(result.missing)
+    return str(path), sorted(missing)
 
 
 # ---- A folder of documents -----------------------------------------------
@@ -112,16 +133,27 @@ def pack(name, paths, home=HOME):
     """One zip that GoodNotes opens as a folder called name. Its layout is
     that of a GoodNotes backup, so the documents arrive beside what is
     already there."""
+    return zipped(home / ("QuestionBank %s.zip" % name), name, paths,
+                  {".goodnotesmeta": folder_list(name)})
+
+
+def pack_pdfs(name, paths, home=HOME):
+    """One zip that Files opens as a folder of PDFs."""
+    return zipped(home / ("QuestionBank %s PDFs.zip" % name), name, paths)
+
+
+def zipped(path, name, paths, extra=()):
+    home = path.parent
     names = [Path(document).name for document in paths]
     if len(set(names)) < len(names):
         raise ValueError("Two documents share a name, so one would be lost")
     home.mkdir(parents=True, exist_ok=True)
-    path = home / ("QuestionBank %s.zip" % name)
     unfinished = home / ("%d.part" % time.time_ns())
     try:
-        # The documents are zipped already, so they are only stored.
+        # What goes in is compressed already, so it is only stored.
         with zipfile.ZipFile(str(unfinished), "w", zipfile.ZIP_STORED) as archive:
-            archive.writestr(".goodnotesmeta", folder_list(name))
+            for hidden, text in dict(extra).items():
+                archive.writestr(hidden, text)
             for document, filename in zip(paths, names):
                 archive.write(str(document), "%s/%s" % (name, filename))
         os.replace(str(unfinished), str(path))

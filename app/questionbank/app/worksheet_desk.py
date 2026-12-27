@@ -78,8 +78,9 @@ class WorksheetDesk:
         page.parts.append(ladder_menu.build(
             self.row, self.level, part=self.part, busy=self.busy, made=self.made.get(key),
             failed=self.failed, planned=bool(worksheets.levels(key)),
-            look=self.notebook.names() if self.notebook.ready else None,
-            facts=key in facts.CARDS,
+            look=self.notebook.names() if self.notebook.to_goodnotes else None,
+            format=self.notebook.format,
+            facts=key in facts.CARDS, facts_pages=len(card.pages(key)),
             facts_busy=card.busy if card.key == key else "",
             facts_failed=card.failed if card.key == key else ""))
         self.tile.show(page, keep_scroll=True)
@@ -108,6 +109,9 @@ class WorksheetDesk:
             self.draw()
         elif command == "level":
             self.choose(value)
+        elif command == "format":
+            self.notebook.choose_format(value)
+            self.draw()
         elif self.job.running:
             console.hud_alert("Still making the last one…")
         elif command == "worksheet":
@@ -136,7 +140,7 @@ class WorksheetDesk:
         """A new worksheet. The number decides which questions are drawn."""
         key = self.row["key"]
         self.app.update_preferences(library_data.remember, key)
-        self.start("open", {
+        self.start("notebook" if self.notebook.to_goodnotes else "open", {
             "ladder": key, "title": self.row["title"], "level": self.level,
             "number": secrets.randbelow(MOST_SHEETS) + 1})
 

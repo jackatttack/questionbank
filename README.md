@@ -28,13 +28,24 @@ worksheets and saved sets are kept.
   Easy, Medium or Hard worksheet with answers.
 - **Ladder**: each stage has a *Review* line underneath. Mark it *Happy with
   this* or *Needs work*, and add a note.
+- **Teaching cards**: most ladders have illustrated cards inside, just before the
+  stage each one opens. The front has the question and the back shows the
+  method. *Export ladder* includes them.
+- **PDF or GoodNotes**: one switch, on the Ladder page, in a ladder's menu and on
+  the facts cards. Choose *PDF*, or *GoodNotes* for handwriting that you can
+  move, recolour and write over. It is remembered until you change it.
+- **Lesson folder**: the ladder with its cards, the facts, every teaching card,
+  three worksheets and their answers, in one folder.
+- **Facts cards**: open them at the top of the library. The buttons
+  beside *teaching cards* give you every one, as a PDF with a contents page to
+  tap, or as a GoodNotes notebook for each area.
 - **Ink**: the buttons under a stage copy one question as handwriting, with its
   diagram. Paste it into a GoodNotes page, where you can move, recolour and rub
   it out like your own. *Note* adds the line printed above the questions.
-- **GoodNotes**: turns a whole ladder, a worksheet or their answers into a
-  handwritten GoodNotes document. Choose plain or squared paper, and whether
-  headings are highlighted. In the library, open an area such as Number to
-  send all of its ladders at once, as one folder.
+- **How GoodNotes pages look**: choose plain or squared paper, and whether
+  headings are highlighted, under *More* on the Ladder page.
+- **A whole area**: open one in the library, such as Number, to send all of its
+  ladders at once, as one folder.
 - **Front pages**: every ladder opens with its title and drawing, in the colour
   of its area. A switch on the Ladder page changes the look or turns it off.
 - **Review**: suggests what to look at next. **Send feedback** at the top puts

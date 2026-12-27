@@ -35,8 +35,9 @@ from .printed import (CAPITAL_SIZE, WHITE, Inker, box_of, brightness, keep_corne
 PAPER = 'answers'                  # answers (dots in the answer spaces), squared or plain
 ANSWER_GAP = 12                    # points between those dots
 GROUND = (1.0, 0.996, 0.973)       # the paper's colour, a warm white
-NARROWEST_SPACE = 0.26             # between words, compared with the print size
+NARROWEST_SPACE = 0.31             # between words, compared with the print size
 WIDEST_SPACE = 0.42
+TOUCHING = 0.11                    # between a coloured word and its full stop
 STRETCH, BOLD_STRETCH = 1.08, 1.18     # how far letters may widen to fill a line
 DRIFT = 0.0022                     # how much a line of writing climbs or falls
 MOST_DRIFT = 1.1                   # points, however long the line
@@ -52,6 +53,8 @@ HIGHLIGHTER = (1.0, 0.86, 0.36)
 PALE = 0.90
 SAME_LINE = 0.3                    # points
 WORD_GAPS = (0.10, 0.80)           # what counts as a space, compared with the size
+MATHS = 0x1D400                    # letters printed as algebra start here
+SCRIPT = 0.85                      # smaller than this is a power or an index
 GRID_PALE = 0.7
 GRID_GAP = 60                      # points between the lines of a graph, at most
 CLOSEST = 0.75                     # points nearer than this say nothing new
@@ -203,10 +206,23 @@ class PageInker(Inker):
             return [('.', 1.0, DOT_HEIGHT)]
         return super().spell(letter)
 
+    def draw(self, items):
+        self.letters = [item for item in items if isinstance(item, Letter)]
+        super().draw(items)
+
+    def has_power(self, word):
+        """Whether a power or an index is printed against the end of a word."""
+        last = word[-1]
+        end = last.x + last.advance
+        return any(letter.size < SCRIPT * last.size and -1 < letter.x - end < 0.12 * last.size
+                   and -0.35 < (last.y - letter.y) / last.size < 0.65
+                   for letter in self.letters)
+
     def settle(self):
         line = []
         for letters in self.words:
-            if line and not self.goes_on(line[-1], letters):
+            if line and (self.has_power(line[-1])
+                         or not self.goes_on(line[-1], letters)):
                 self.line(line)
                 line = []
             line.append(letters)
@@ -218,42 +234,54 @@ class PageInker(Inker):
         """Whether a word is the next one in the same printed line."""
         a, b = before[-1], after[0]
         gap = (b.x - a.x - a.advance) / b.size
+        closest = WORD_GAPS[0]
+        if a.colour != b.colour or a.bold != b.bold:
+            closest = -WORD_GAPS[0]      # a full stop touches a coloured word
         return (a.along == b.along == (1.0, 0.0) and abs(a.y - b.y) < SAME_LINE
-                and a.colour == b.colour and a.bold == b.bold
-                and abs(a.size - b.size) < 0.01 and WORD_GAPS[0] < gap < WORD_GAPS[1])
+                and abs(a.size - b.size) < 0.01 and closest < gap < WORD_GAPS[1])
 
     def line(self, words):
         """Write some words with even spaces. Sums keep the places they were
         printed in, so columns of working still line up."""
-        worded = sum(sum(l.text.isalpha() for l in word) > 1 for word in words)
+        worded = sum(sum(l.text.isalpha() and ord(l.text[0]) < MATHS for l in word) > 1
+                     for word in words)
         if worded * 2 < len(words) or words[0][0].along != (1.0, 0.0):
             for word in words:
                 super().word(word)
             return
         first = words[0][0]
-        self.in_bold_line = first.bold and len(words) > 1
         unit = first.size * CAPITAL_SIZE / CAPITAL
-        measured = [(word,) + self.measure(word) for word in words]
+        measured = []
+        for word in words:
+            self.in_bold_line = word[0].bold and len(words) > 1
+            measured.append((word,) + self.measure(word))
         self.in_bold_line = False
         measured = [row for row in measured if row[1]]
         if not measured:
             return
         usual = [natural + (len(spelt) - 1) * LETTER_GAP * unit for _, spelt, natural in measured]
         room = words[-1][-1].x + words[-1][-1].advance - first.x
-        gaps = len(measured) - 1
+        # Whether each word but the last has a space after it.
+        spaced = [b[0][0].x - a[0][-1].x - a[0][-1].advance
+                  > WORD_GAPS[0] * first.size
+                  for a, b in zip(measured, measured[1:])] + [False]
+        gaps = sum(spaced)
+        most = BOLD_STRETCH if all(word[0].bold for word in words) else STRETCH
         squeeze = (room - gaps * NARROWEST_SPACE * first.size) / sum(usual)
-        squeeze = max(0.62, min(BOLD_STRETCH if first.bold else STRETCH, squeeze))
+        squeeze = max(0.62, min(most, squeeze))
         space = (room - sum(usual) * squeeze) / gaps if gaps else 0
         space = min(WIDEST_SPACE * first.size, space)
         x, climb = first.x, self.chance.gauss(0, DRIFT)
-        for (word, spelt, _), wide in zip(measured, usual):
+        for (word, spelt, _), wide, apart in zip(measured, usual, spaced):
+            if self.has_power(word):         # it must end where its power begins
+                x = max(x, word[-1].x + word[-1].advance - wide * squeeze)
             rise = max(-MOST_DRIFT, min(MOST_DRIFT, climb * (x - first.x)))
             moved = [letter._replace(y=letter.y + rise) for letter in word]
             self.place(moved, spelt, x, squeeze)
-            x += wide * squeeze + space
+            x += wide * squeeze + (space if apart else TOUCHING * first.size)
         if self.highlight and first.bold and first.size >= HEADING_SIZE:
             y = first.y - 0.24 * first.size           # one swipe behind a heading
-            self.swipes.append(Stroke([(first.x - 1, y + 0.6), (x - space + 1, y - 0.4)],
+            self.swipes.append(Stroke([(first.x - 1, y + 0.6), (x + 1, y - 0.4)],
                                       first.size * 0.62, HIGHLIGHTER, highlighter=True))
 
 

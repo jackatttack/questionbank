@@ -38,7 +38,7 @@ MY_HAND = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 CAPITAL = 8.0            # the alphabet's capital height; sizes divide by it
 MIDDLE = 3.7             # height of the middle of = and -, for fraction bars
-SWAPS = {'−': '-', '–': '-', '—': '-', '’': "'", '‘': "'", '“': '"',
+SWAPS = {'−': '-', '–': '-', '—': '-', '‐': '-', '‑': '-', '’': "'", '‘': "'", '“': '"',
          '”': '"', '⋅': '.', '·': '.', '*': '×', 'μ': 'µ', '\t': ' ', '\u00a0': ' '}
 POWERS = dict(zip('⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ', '0123456789-+n'))
 

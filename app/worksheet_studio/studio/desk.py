@@ -439,6 +439,15 @@ class Studio:
         """Typst to go before a ladder's PDF. QuestionBank adds a cover."""
         return ""
 
+    def pdf_mode(self, kind):
+        """What output.prepare is asked for. QuestionBank puts cards in."""
+        return kind
+
+    def main_tools(self):
+        """The few things a teacher comes here for. When there are some, every
+        other button is folded under More. QuestionBank adds them."""
+        return ""
+
     def sheet_tools(self):
         """Extra buttons for the whole ladder. QuestionBank adds some."""
         return ""
@@ -451,9 +460,12 @@ class Studio:
             + "</h2><small>Set %s · %d questions · %d stages</small>"
             % (s["seed"] or "A", len(ladders.questions(s)), len(s["sections"]))
         ]
-        parts.append(
+        main = self.main_tools()
+        if main:
+            parts.append(main)
+        pdf_bar = (
             '<div class="bar">'
-            + act("Preview PDF", "pdf", "act first")
+            + act("Preview PDF", "pdf", "act" if main else "act first")
             + act("Share PDF", "share")
             + act("Key", "key")
             + (
@@ -470,6 +482,8 @@ class Studio:
             )
             + "</div>"
         )
+        if not main:
+            parts.append(pdf_bar)
         parts.append(
             '<div class="sets">'
             + act("Set A", "A", "act chosen" if s["seed"] == 0 else "act")
@@ -478,7 +492,13 @@ class Studio:
             + act("Saved", "saved")
             + "</div>"
         )
-        parts.append(self.sheet_tools())
+        if main:
+            parts.append(
+                '<details class="more-fold" id="more-tools"><summary>More'
+                '<small>PDFs, answers and how pages look</small></summary>'
+                + pdf_bar + self.sheet_tools() + '</details>')
+        else:
+            parts.append(self.sheet_tools())
         parts.append('<small class="qb-msg">' + esc(message) + "</small>")
         if not self.images and not message:
             parts.append(act("Reload ladder", "retry"))
@@ -597,6 +617,7 @@ class Studio:
         selected_focus = getattr(self, "focus", None)
         ending = self.closing_problems() if s and kind in ("ladder", "pdf", "share", "key", "worked") else ()
         front = self.front_page(kind) if s else ""
+        mode = self.pdf_mode(kind) if s else kind
         mail = self.mail
 
         def run():
@@ -631,7 +652,7 @@ class Studio:
                     if kind == "worked" and (s["ladder"], s["version"]) == ("linear.full", 3):
                         ranged = bool(focus)
                     data = output.prepare(
-                        s, mode=kind, grades=grades, ending=ending,
+                        s, mode=mode, grades=grades, ending=ending,
                         front=front, title=self.file_title(s),
                         stages=(focus[0] + 1, focus[1]) if ranged else None,
                         wanted=lambda: token == self.serial,

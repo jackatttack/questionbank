@@ -11,16 +11,25 @@ visit typesets every card, later ones use the pictures already made.
 """
 
 import base64
+import shutil
+import tempfile
+from pathlib import Path
 
 import console
 import editorkit as ek
 from editorkit.web import cards, tiles
 
-from questionbank import facts, reasoning
+from questionbank import facts, reasoning, reference_pages
 from studio import facts_output, facts_pictures
 
 from . import catalogue_data, facts_page, library_data, library_page
+from . import notebook_desk
 from .folio import FolioDesk
+
+if notebook_desk.question_ink is not None:       # it has found the handwriting
+    from studio import card_book
+else:
+    card_book = None
 
 
 def data_uri(path):
@@ -38,8 +47,10 @@ class FactsDesk:
         self.tile = self.make_tile()                  # the wall
         self.reader = self.make_tile(
             pinch="magnify", pinch_target=facts_page.READER_PICTURE)
-        self.job = ek.Job(app.win, self.work, on_done=self.finished,
-                          on_error=self.stopped)
+        self.job = ek.Job(app.win, self.work, on_items=self.told,
+                          on_done=self.finished, on_error=self.stopped)
+        self.book = ek.Job(app.win, self.draw_book, on_items=self.counted,
+                           on_done=self.finished, on_error=self.stopped)
         self.pictures = ek.Job(app.win, self.draw_pictures,
                                on_items=self.drawn, on_error=self.undrawn)
         app.win.on("page", lambda window, name: self.put_away())
@@ -68,6 +79,10 @@ class FactsDesk:
     def recall(self):
         return self.show == "recall"
 
+    @property
+    def notebook(self):
+        return self.app.notebook_desk
+
     # ---- Which cards ---------------------------------------------------
 
     def rows(self):
@@ -80,6 +95,13 @@ class FactsDesk:
         return [row for group in catalogue_data.collections(chosen).values()
                 for row in group]
 
+    def teaching(self):
+        """The ladders that have teaching cards, at the tier chosen."""
+        if card_book is None:
+            return []
+        return card_book.sections(
+            self.rows(), self.app.preferences.get("tier", "All") == "Foundation")
+
     def neighbour(self, step):
         """The card before or after this one, going round at the ends."""
         rows = self.rows()
@@ -87,6 +109,12 @@ class FactsDesk:
         if self.row["key"] not in keys:      # hidden by the tier chosen
             return rows[0] if rows else self.row
         return rows[(keys.index(self.row["key"]) + step) % len(rows)]
+
+    def pages(self, key, recall=False):
+        """The illustrated pages behind a card. The recall version has none,
+        and neither do Higher ones when the Library shows Foundation."""
+        return () if recall else reference_pages.pages_for(
+            key, self.app.preferences.get("tier", "All") == "Foundation")
 
     # ---- The two sheets ------------------------------------------------
 
@@ -130,7 +158,9 @@ class FactsDesk:
         page.parts.append(facts_page.build(
             self.rows(), self.show, self.busy, self.failed,
             {row["key"]: self.wall_picture(row["key"])
-             for row in self.rows()}))
+             for row in self.rows()},
+            len({card for part in self.teaching() for card in part.cards}),
+            self.notebook.format))
         self.tile.show(page, keep_scroll=True)
 
     def draw_reader(self):
@@ -148,7 +178,9 @@ class FactsDesk:
         page.parts.append(facts_page.reader(
             self.row, self.show, data_uri(record["big"]) if record else "",
             "All cards" if self.back == "wall" else self.row["title"],
-            self.busy, self.failed or self.broken.get(mine, ""), self.practice_set))
+            self.busy, self.failed or self.broken.get(mine, ""),
+            self.practice_set, more=self.more_pictures(record),
+            format=self.notebook.format))
         self.reader.show(page, keep_scroll=mine == self.reading)
         self.reading = mine
 
@@ -170,6 +202,11 @@ class FactsDesk:
             return data_uri(self.ready[mine]["small"])
         return None if mine in self.broken else ""
 
+    def more_pictures(self, record):
+        made = (record or {}).get("more", {})
+        return [data_uri(made[page.key]) for page in
+                self.pages(self.row["key"], self.recall) if page.key in made]
+
     def request(self, rows):
         """Draw any of these that have no picture yet."""
         missing = [row for row in rows
@@ -187,7 +224,9 @@ class FactsDesk:
                        rows[0])
             rows.remove(row)
             try:
-                run.put(facts_pictures.prepare(row, recall))
+                run.put(facts_pictures.prepare(
+                    row, recall, pages=() if recall else
+                    reference_pages.pages_for(row["key"])))
             except Exception as error:
                 run.put({"key": row["key"], "recall": recall,
                          "failed": str(error)[:160]})
@@ -240,6 +279,13 @@ class FactsDesk:
                 self.read(self.row, self.back)
             else:
                 self.show_wall()
+        elif command == "format":
+            self.notebook.choose_format(value)
+            self.reading = None                  # so the reader is drawn again
+            if self.app.win.sheet is self.reader:
+                self.draw_reader()
+            else:
+                self.draw()
         elif command == "card":
             self.read(self.app.lookup[value], "wall")
         elif command in ("next", "previous"):
@@ -249,6 +295,8 @@ class FactsDesk:
             self.make([self.row], self.recall, share=command == "share")
         elif command in ("open-area", "share-area"):
             self.make_area(value, command == "share-area")
+        elif command in ("open-teaching", "share-teaching"):
+            self.make_book(command == "share-teaching")
 
     def make_area(self, value, share):
         rows = [row for row in self.rows() if value in ("all", row["area"])]
@@ -263,7 +311,7 @@ class FactsDesk:
     def make(self, rows, recall, name="", share=False,
              practice_set=0, answers=False):
         """Make a PDF, then open it, or offer it to other apps."""
-        if self.job.running:
+        if self.job.running or self.book.running:
             console.hud_alert("Still making the last one…")
             return
         self.key = rows[0]["key"] if len(rows) == 1 else None
@@ -272,21 +320,91 @@ class FactsDesk:
             "Making %d cards. This can take a minute…" % len(rows)
                      if len(rows) > 1 else "Making the card…")
         self.redraw()
+        # One card brings its illustrated pages. A whole area stays one page
+        # for each ladder, as it has always been.
+        pages = self.pages(rows[0]["key"], recall) if len(rows) == 1 else ()
+        # The three Apply questions are a PDF either way.
+        ink = (self.notebook.look() if self.notebook.to_goodnotes and share
+               and not practice_set else None)
         self.job.start([dict(row) for row in rows], recall, name, share,
-                       practice_set, answers)
+                       practice_set, answers, pages, ink)
 
-    def work(self, run, rows, recall, name, share, practice_set=0, answers=False):
+    def make_book(self, share):
+        """Every teaching card in one PDF."""
+        if self.job.running or self.book.running:
+            console.hud_alert("Still making the last one…")
+            return
+        found = self.teaching()
+        tier = self.app.preferences.get("tier", "All")
+        name = card_book.TITLE + ("" if tier == "All" else " " + tier)
+        self.key, self.failed = None, ""
+        self.busy = "Drawing %d teaching cards…" % card_book.count(found)
+        self.redraw()
+        self.book.start(found, name, share, self.notebook.to_goodnotes)
+
+    def draw_book(self, run, found, name, share, ink=False):
+        """Runs on a background thread, so it never touches the window."""
+        make = card_book.prepare_ink if ink else card_book.prepare
+        return make(found, name, progress=lambda *place: run.put(place)), share
+
+    def told(self, messages):
+        self.busy = "Writing %s…" % messages[-1]
+        self.redraw()
+
+    def counted(self, places):
+        self.busy = "Drawing teaching cards, %d of %d…" % places[-1]
+        self.redraw()
+
+    def work(self, run, rows, recall, name, share, practice_set=0,
+             answers=False, pages=(), ink=None):
         # Capture the requested set, even if the teacher turns the page.
         if practice_set:
             return facts_output.prepare_apply(rows[0], practice_set, answers), share
         """Runs on a background thread, so it never touches the window."""
-        return facts_output.prepare(rows, recall, name), share
+        if ink:
+            return self.write_ink(run, rows, recall, name, pages, ink), share
+        return facts_output.prepare(rows, recall, name, pages=pages), share
+
+    def write_ink(self, run, rows, recall, name, pages, look):
+        """The cards written by hand: one document, or a folder with one for
+        each area. (path, missing characters), or None if stopped."""
+        from studio import notebook, reference_drawings
+
+        areas = catalogue_data.collections(rows)
+        home = facts_output.HOME / "by_hand"
+        home.mkdir(parents=True, exist_ok=True)
+        room = Path(tempfile.mkdtemp(prefix="sending", dir=str(home)))
+        made, missing = [], set()
+        try:
+            for area, some in areas.items():
+                title = name if len(areas) == 1 else area
+                pdf = facts_output.prepare(some, recall, title, home=home,
+                                           by_hand=True)
+                where = ({"home": room, "keep": len(areas)}
+                         if len(areas) > 1 else {})
+                written = notebook_desk.write(
+                    run, pdf, look, tell=lambda place, title=title: run.put(
+                        "%s, %s" % (title or some[0]["title"], place)),
+                    extra=reference_drawings.faces(pages), **where)
+                if written is None:
+                    return None
+                made.append(written[0])
+                missing.update(written[1])
+            path = made[0] if len(made) == 1 else notebook.pack(
+                "Recall cards" if recall else "Facts cards", made)
+            return path, sorted(missing)
+        finally:
+            shutil.rmtree(str(room), ignore_errors=True)
 
     def finished(self, result):
         path, share = result
         self.busy = ""
         self.redraw()
-        if share:
+        if path is None:                         # stopped
+            return
+        if isinstance(path, tuple):              # written for GoodNotes
+            notebook_desk.deliver(path)
+        elif share:
             console.open_in(path)
         else:
             self.folio.show(path)

@@ -3,7 +3,8 @@
 Role: present · Part of: questionbank/app · Pure
 
     build(rows, show, busy, failed, pictures)       the wall's markup
-    reader(row, show, picture, back, busy, failed)  one card's markup
+    reader(row, show, picture, back, busy, failed)  one card's markup. more
+                                                    has its illustrated pages
     picture(row, source)     one card on the wall, patched in when it is drawn
 
 Every button sends one command to FactsDesk through the page:
@@ -18,13 +19,15 @@ Every button sends one command to FactsDesk through the page:
     pdf share                the card being read, opened or sent as a PDF
     open-area:Algebra        every card in an area, in one PDF
     share-area:Algebra       the same PDF, to send. all is every card there is
+    open-teaching share-teaching    every teaching card, in one PDF
+    format:pdf format:goodnotes     what all of these make: export_choice.py
 """
 
 from html import escape
 
 from questionbank import reasoning
 from questionbank.worksheet_plans import LEVELS
-from . import catalogue_data, covers, ladder_menu
+from . import catalogue_data, covers, export_choice, ladder_menu
 
 
 # ---- Settings (editable) -----------------------------------------------
@@ -55,6 +58,7 @@ CSS = """
 .qbf .facts-area{display:flex;align-items:center;gap:7px;margin:20px 0 9px}
 .qbf .facts-area h2{flex:1;font:normal 21px Georgia,serif;color:var(--pine)}
 .qbf .facts-area .small{flex:0 0 auto;padding:8px 13px;font-size:13px}
+.qbf .format{margin:12px 0 4px}
 .qbf .busy{background:var(--wash);border-radius:10px;padding:11px 13px;
     font-size:14px;color:var(--pine);margin:10px 0}
 .qbf .failed{padding:10px 0}
@@ -73,6 +77,7 @@ CSS = """
 .qbf-sheet{border:1px solid var(--edge);border-radius:8px;overflow:hidden;
     background:#fffefa}
 .qbf-sheet img{display:block;width:100%}
+.qbf-sheet img+img{border-top:9px solid var(--wash)}
 .qbf-sheet .wait{padding:90px 20px;text-align:center;font-size:14px;
     color:var(--sub)}
 """
@@ -133,18 +138,30 @@ def cell(row, source):
                library_page.tier_marks(row["tier"])))
 
 
-def area_heading(value, title):
-    """A heading with every card under it as one PDF, to open or to send."""
+def pdf_heading(title, opens, shares, format=""):
+    """With one button for GoodNotes, or two for a PDF."""
+    if format == "goodnotes":
+        return ('<div class="facts-area"><h2>%s</h2>%s</div>' % (
+            escape(title), button(shares, "✎ GoodNotes", "small ink")))
     return ('<div class="facts-area"><h2>%s</h2>%s%s</div>' % (
-        escape(title), button("open-area:" + value, "PDF", "small"),
-        button("share-area:" + value, "Share", "small")))
+        escape(title), button(opens, "PDF", "small"),
+        button(shares, "Share", "small")))
+
+
+def area_heading(value, title, format=""):
+    """A heading with every card under it in one file, to open or to send."""
+    return pdf_heading(title, "open-area:" + value, "share-area:" + value,
+                       format)
 
 
 # ---- The wall ----------------------------------------------------------
 
-def build(rows, show="facts", busy="", failed="", pictures=None):
+def build(rows, show="facts", busy="", failed="", pictures=None, teaching=0,
+          format=""):
     """rows are the ladders with a card, already filtered by tier. pictures
-    is {ladder key: image source}, for the cards drawn so far."""
+    is {ladder key: image source}, for the cards drawn so far. teaching is
+    how many teaching cards those ladders have. format is what the switch
+    says, or "" for no switch."""
     pictures = pictures or {}
     notes = {key: note for key, _, note in SHOWS}
     parts = ['<div class="qbl qbm qbf">',
@@ -153,9 +170,13 @@ def build(rows, show="facts", busy="", failed="", pictures=None):
              '<div class="subtle">%s Tap a card to read or share it.</div>'
              % escape(notes[show]),
              '<div id="facts-news">%s</div>' % news(busy, failed),
-             area_heading("all", "All %d cards" % len(rows))]
+             export_choice.switch("facts", "format:", format) if format else "",
+             area_heading("all", "All %d cards" % len(rows), format)]
+    if teaching:
+        parts.append(pdf_heading("%d teaching cards" % teaching,
+                                 "open-teaching", "share-teaching", format))
     for area, items in catalogue_data.collections(rows).items():
-        parts.append(area_heading(area, area))
+        parts.append(area_heading(area, area, format))
         parts.append('<div class="book-grid">%s</div>' % "".join(
             cell(row, pictures.get(row["key"], "")) for row in items))
     parts.append("</div>")
@@ -184,9 +205,12 @@ def practice(key, number):
     return "".join(parts)
 
 
-def reader(row, show, source, back, busy="", failed="", practice_set=0):
-    """back names the page the way back leads to."""
-    sheet = ('<img src="%s" alt="">' % source if source else
+def reader(row, show, source, back, busy="", failed="", practice_set=0,
+           more=(), format=""):
+    """back names the page the way back leads to. more has the pictures that
+    follow the card, for a ladder with illustrated pages. Scroll to them."""
+    sheet = ("".join('<img src="%s" alt="">' % each
+                     for each in (source, *more)) if source else
              '<div class="wait">%s</div>' % (
                  "This card could not be drawn." if failed
                  else "Drawing the card…"))
@@ -200,8 +224,12 @@ def reader(row, show, source, back, busy="", failed="", practice_set=0):
         return (top + '<div id="apply-news">' + news(busy, failed)
                 + "</div>" + practice(row["key"], practice_set) + "</div>")
     return top + "".join([
-        '<div class="actions">', button("share", "Share", "small main"),
-        button("pdf", "Open PDF", "small"), "</div>",
+        export_choice.switch("facts", "format:", format) if format else "",
+        '<div class="actions">', *(
+            [button("share", "✎ Send to GoodNotes", "small main")]
+            if format == "goodnotes" else
+            [button("share", "Share", "small main"),
+             button("pdf", "Open PDF", "small")]), "</div>",
         news(busy, failed),
         '<div class="qbf-sheet">%s</div></div>' % sheet])
 

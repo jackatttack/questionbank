@@ -9,6 +9,7 @@ as in Bearings. StagePaper owns the page.
 import re
 
 from questionbank import trig_cosine_plan as plan
+from questionbank.trig_moves import reworded
 
 from . import bearings_scene, stage_paper, trig_area_paper
 from .geometry_typst import render_coordinate
@@ -59,6 +60,7 @@ def prose(value, size=11.5):
     """The usual wording, with fractions and small letters set as maths."""
     if re.fullmatch(L + "{2}", value):               # an answer such as ab
         return "#text(%spt)[$%s$]" % (size, " ".join(value))
+    value = reworded(value)
     value = value.replace(" cos(", "\u00a0cos(")       # kept with its 2bc
     pieces, start = [], 0
     for match in MATHS.finditer(value):

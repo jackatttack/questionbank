@@ -23,6 +23,8 @@ import editorkit as ek
 
 from studio import output
 
+from . import export_choice
+
 GOODINK = str(Path(__file__).resolve().parents[2] / "goodink")
 if GOODINK not in sys.path:
     sys.path.append(GOODINK)
@@ -40,7 +42,12 @@ CSS = """
 .qb .ink-row .act{flex:1 1 0;color:var(--warm);border-color:#dcb9ab}
 .qb .ink-row .ink-switch{font-weight:400;border-style:dashed}
 .qb .ink-row .ink-note{flex:0 0 auto;font-weight:400;border-style:dashed}
-"""
+.qb .main-tools{display:flex;gap:8px;margin:9px 3px 10px}
+.qb .main-tools .act{flex:1 1 0;padding:14px 10px 13px;border-radius:12px;text-align:left;font-size:17px}
+.qb .main-tools .act small{margin:4px 0 0;font-size:12.5px;line-height:1.3;color:inherit;opacity:.85}
+.qb .more-fold{margin:0 3px 4px}
+.qb .more-fold summary small{display:inline;margin-left:8px;font-weight:400}
+""" + export_choice.CSS
 
 
 class InkDesk:

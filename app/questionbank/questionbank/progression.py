@@ -255,6 +255,22 @@ def transition(sheet):
     return summary(sheet, plan)
 
 
+def crossing(sheet):
+    """Where Foundation stops, in words, or "" for a ladder of one tier."""
+    line = transition(sheet)
+    if line is None:
+        return ""
+    words = "Foundation to Q%d, Higher from Q%d" % (
+        line["foundation_questions"], line["first_higher_question"])
+    early = [str(stage) for stage in published(sheet).higher_early]
+    if early:
+        words += ". %s %s also Higher" % (
+            "Stage" if len(early) == 1 else "Stages",
+            early[0] + " is" if len(early) == 1 else
+            "%s and %s are" % (", ".join(early[:-1]), early[-1]))
+    return words
+
+
 def challenge(sheet):
     """Describe the optional final challenge block, or None.
 

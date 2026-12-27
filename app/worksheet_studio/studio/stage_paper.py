@@ -10,7 +10,7 @@ Topic modules retain their specialised drawings and teaching settings.
 All dimensions are in Typst points.
 """
 
-from questionbank import ladders, progression
+from questionbank import equation_moves, ladders, progression
 
 from . import expanding_print as art
 from . import paper_style
@@ -85,11 +85,34 @@ def teaching_steps(question):
     return (step["value"] for step in question.get("teaching_steps", ()))
 
 
+def moved_steps(question):
+    """The same steps, with a term moving over instead of "from both sides".
+    Only what is printed changes. The question keeps its stored working."""
+    return map(equation_moves.reworded, teaching_steps(question))
+
+
 def banner(left, right):
     """A clear line between one part of the ladder and the next."""
     return ('#text(9pt,fill:rust,weight:"bold")[%s #h(1fr) %s]\n'
             "#v(7pt)#line(length:100%%,stroke:1pt+rust)\n#v(14pt)"
             % (art.text(left), art.text(right)))
+
+
+def crossings(sheet):
+    """Lines printed before a stage: where Higher and the optional
+    challenge begin. Keys are stage numbers."""
+    found = {}
+    boundary = progression.transition(sheet)
+    if boundary:
+        found[boundary["foundation_stages"] + 1] = banner(
+            "FOUNDATION COMPLETE   /   Q%d"
+            % boundary["foundation_questions"], "HIGHER")
+    challenge = progression.challenge(sheet)
+    if challenge:
+        found[challenge["index"] + 1] = banner(
+            "MAIN TEACHING COMPLETE   /   Q%d" % challenge["questions"],
+            "OPTIONAL CHALLENGE")
+    return found
 
 
 # ---- Shared stage renderer -------------------------------------------
@@ -267,20 +290,7 @@ class StagePaper:
         return head
 
     def banners(self, sheet):
-        """Lines printed before a stage: where Higher and the optional
-        challenge begin. Keys are stage numbers."""
-        found = {}
-        boundary = progression.transition(sheet)
-        if boundary:
-            found[boundary["foundation_stages"] + 1] = banner(
-                "FOUNDATION COMPLETE   /   Q%d"
-                % boundary["foundation_questions"], "HIGHER")
-        challenge = progression.challenge(sheet)
-        if challenge:
-            found[challenge["index"] + 1] = banner(
-                "MAIN TEACHING COMPLETE   /   Q%d" % challenge["questions"],
-                "OPTIONAL CHALLENGE")
-        return found
+        return crossings(sheet)
 
     def shared_body(self, cells, figure):
         size = (self.shared_figure_size(figure)

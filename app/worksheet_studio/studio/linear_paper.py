@@ -9,6 +9,8 @@ The answer renderer may use the private mathematical working.
 import json
 import re
 
+from questionbank import equation_moves
+
 
 # ---- Mathematical notation --------------------------------------------
 
@@ -200,7 +202,8 @@ def answer(item):
                 + final
             )
 
-        return final + "#v(5pt)" + sentence(explanation)
+        return final + "#v(5pt)" + sentence(
+            equation_moves.reworded(explanation))
 
     steps = item.get("working", [])
     final = item["result"]

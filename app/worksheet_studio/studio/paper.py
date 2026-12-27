@@ -493,7 +493,7 @@ EDITIONS[("linear.full", 3)] = {
         0: "Solve each equation. Show your working where appropriate.",
         3: "Solve each equation unless instructed otherwise.",
         5: "Solve each equation. Pay attention to the order of operations.",
-        7: "Solve each equation by balancing both sides.",
+        7: "Solve each equation. Get the x terms together first.",
         9: "Solve for x. Give exact answers unless instructed otherwise.",
         11: "Expand brackets where necessary and solve each equation.",
         13: "Show each stage of your working.",

@@ -129,6 +129,14 @@ def facts(row, label):
     return "  ·  ".join(parts + [label])
 
 
+def crossing(row, ink):
+    """Where Foundation stops, on its own line above the facts."""
+    if not row.get("crossing"):
+        return ""
+    return ('#place(bottom,dx:42pt,dy:-66pt,text(14pt,fill:rgb("%s"))%s)'
+            % (ink, content(row["crossing"])))
+
+
 def source(row, look=LOOK, label="Set A", under=None):
     if look == "off":
         return ""
@@ -156,6 +164,7 @@ def source(row, look=LOOK, label="Set A", under=None):
 #place(dx:42pt,dy:%s,text(18pt,weight:"bold",tracking:1.5pt,fill:rgb("%s"))%s)
 #place(dx:42pt,dy:84pt)[#front-title((%s),%s,rgb("%s"),rgb("%s"))]
 %s
+%s
 #place(bottom,dx:42pt,dy:-38pt,box(width:511pt)[#text(17pt)%s #h(1fr) %s])
 #counter(page).update(0)
 ]
@@ -164,5 +173,5 @@ def source(row, look=LOOK, label="Set A", under=None):
         CREAM if light else pale, content(row["area"].upper()), words,
         content(under) if under else "none", title,
         "#a54930" if light and colour != "#a54930" else (colour if light else accent),
-        art, content(facts(row, label)),
+        art, crossing(row, colour if light else pale), content(facts(row, label)),
         tier_labels(row["tier"], *((colour, CREAM) if light else (CREAM, colour))))

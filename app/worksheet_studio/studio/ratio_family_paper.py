@@ -8,7 +8,7 @@ wording in worksheet_notation. ratio_paper prints the older single ladder.
 
 import re
 
-from questionbank import ratio_family
+from questionbank import proportion_moves, ratio_family, ratio_moves
 
 from . import ratio_print, stage_paper, worksheet_notation
 
@@ -74,11 +74,15 @@ def drawing(figure, max_width, max_height):
     return "#align(center)[%s]" % ratio_print.render(shape, width)
 
 
+# These two say their algebra as moves. Only what is printed changes.
+STEPS = {"ratio.problems": ratio_moves.steps,
+         "proportion.full": proportion_moves.steps}
+
 RENDERERS = {
     ladder.KEY: stage_paper.StagePaper(
         ladder, TITLES[ladder.KEY], drawing, LINES,
         shared_size=CELL, cell_size=CELL, card_size=CARD, key_size=KEY,
-        default_lines=USUAL, steps=stage_paper.teaching_steps,
+        default_lines=USUAL, steps=STEPS.get(ladder.KEY, stage_paper.teaching_steps),
         prose=prose, key_figure_space=(6, 4),
         key_row_gap=16)
     for ladder in ratio_family.LADDERS

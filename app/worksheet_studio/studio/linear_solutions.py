@@ -2,73 +2,35 @@
 
 Role: present · Part of: worksheet_studio/linear · Pure
 The sheet owns every equation and action. Never solve a replacement question.
+questionbank/equation_moves.py says each stored action as a move.
 """
 import re
+
+from questionbank import equation_moves as moves
 
 from . import linear_paper as art
 from . import paper
 
-
-def cancel(side, factor):
-    """Distribute the common multiplier over a sum of simple fractions."""
-    pattern = r"(\(x [+-] \d+\)|x)/(\d+)|\d+"
-    terms = re.split(r" ([+-]) (?!\d+\))", side)
-    result = []
-    for term in terms:
-        if term in ("+", "-"):
-            result.append(term)
-            continue
-        match = re.fullmatch(pattern, term)
-        if not match:
-            return f"{factor}({side})"
-        if not match[1]:
-            result.append(str(factor * int(term)))
-            continue
-        multiple, remainder = divmod(factor, int(match[2]))
-        if remainder:
-            return f"{factor}({side})"
-        result.append(("" if multiple == 1 else str(multiple)) + match[1])
-    return " ".join(result)
+LONGEST = 24         # characters of an equation that fit one of three columns
 
 
-def intermediate(equation, action):
-    """Show one operation before simplification, using the printed numbers."""
-    if equation.count(" = ") != 1:
+def inside(equation, action):
+    """(words, line, words for the next line) when an inner bracket, or a
+    subtracted one, is worth a line of its own. Otherwise None."""
+    if action != "Expand and collect where needed." or equation.count(" = ") != 1:
         return None
     left, right = equation.split(" = ")
-    change = re.fullmatch(r"(Add|Subtract) (\d+x?|x) (?:to|from) both sides\.", action)
-    if change:
-        sign = "+" if change[1] == "Add" else "-"
-        term = " " + sign + " " + change[2]
-        return action, left + term + " = " + right + term, "Collect like terms."
-
-    divide = re.fullmatch(r"Divide both sides by (-?\d+)\.", action)
-    if divide:
-        divisor = divide[1]
-        if divisor.startswith("-"):
-            divisor = "(" + divisor + ")"
-        return action, f"({left})/{divisor} = ({right})/{divisor}", "Simplify."
-
-    multiply = re.search(r"clear denominators by multiplying by (\d+)\.", action)
-    if multiply:
-        factor = multiply[1]
-        instruction = f"Multiply every term by {factor}."
-        sides = [f"{factor}({side})" for side in (left, right)]
-        if equation.count("/") >= 2 and left.startswith("(x "):
-            sides = [cancel(side, int(factor)) for side in (left, right)]
-        return instruction, " = ".join(sides), "Simplify."
-
-    if action == "Expand and collect where needed.":
-        inner = re.search(r"(\d+)\(x ([+-]) (\d+)\)", left)
-        if inner and left.count("(") == 2:
-            scale, sign, constant = inner.groups()
-            expanded = f"({scale}x {sign} {int(scale) * int(constant)})"
-            return "Expand the inner bracket first.", equation.replace(inner[0], expanded, 1), "Expand and collect."
-        subtraction = re.fullmatch(r"(\d+) - \(x ([+-]) (\d+)\)", left)
-        if subtraction:
-            sign = "-" if subtraction[2] == "+" else "+"
-            return "Subtract both terms in the bracket.", (
-                f"{subtraction[1]} - x {sign} {subtraction[3]} = {right}"), "Collect the constants."
+    inner = re.search(r"(\d+)\(x ([+-]) (\d+)\)", left)
+    if inner and left.count("(") == 2:
+        scale, sign, constant = inner.groups()
+        expanded = f"({scale}x {sign} {int(scale) * int(constant)})"
+        return ("Expand the inner bracket first.",
+                equation.replace(inner[0], expanded, 1), "Expand, then combine.")
+    subtraction = re.fullmatch(r"(\d+) - \(x ([+-]) (\d+)\)", left)
+    if subtraction:
+        sign = "-" if subtraction[2] == "+" else "+"
+        return ("Subtract both terms in the bracket.",
+                f"{subtraction[1]} - x {sign} {subtraction[3]} = {right}", "Combine.")
     return None
 
 
@@ -82,10 +44,26 @@ def row(left, right):
     return '#grid(columns:(47%%, 1fr),gutter:10pt,[%s],[%s])' % (left, right)
 
 
+def lead(left, right):
+    """The equation, over the column its moves are written in."""
+    return "#grid(columns:(36%%, 1fr),gutter:8pt,[%s],[%s])" % (left, right)
+
+
+def step_row(words, line, tidy, final=False):
+    """What was done, the move being made, and the line it leaves."""
+    after = art.maths(tidy, 13, "forest" if final else None)
+    if len(line) > LONGEST or len(tidy) > LONGEST:
+        # Too wide for three columns, so the two lines stack.
+        both = "#v(5pt)".join(([art.maths(line, 12)] if line else []) + [after])
+        return lead(art.text(words), both)
+    return "#grid(columns:(36%%, 33%%, 1fr),gutter:8pt,[%s],[%s],[%s])" % (
+        art.text(words), art.maths(line, 12) if line else "", after)
+
+
 def solution(q, number):
     label = '#text(fill:rust,weight:"bold")[Q%d]' % number
     if q["form"].startswith("algebra.linear_reason.") and q["form"].endswith("_error"):
-        correction = [art.sentence(q["solution"][1])]
+        correction = [art.sentence(moves.reworded(q["solution"][1]))]
         for step in q["working"]:
             colour = "forest" if step["display"] == q["result"] else None
             correction.append(art.maths(step["display"], 13, colour))
@@ -96,25 +74,24 @@ def solution(q, number):
         return label + "#v(6pt)" + row(art.student(q), art.answer(q))
 
     equation, excluded, steps = journey(q)
-    parts = [row(label, art.maths(equation, 15))]
+    parts = [lead(label, art.maths(equation, 15))]
     if q.get("context"):
         meaning, _, conclusion = q["solution"][1].partition(". ")
         parts.insert(1, art.text(meaning + "."))
     if excluded:
         limits = ",  ".join("$x != %s$" % art.notation(x)[1:-1] for x in excluded)
-        parts.append(row("Keep denominators non-zero.", limits))
+        parts.append(lead("Keep denominators non-zero.", limits))
     previous = equation
-    illustrated = False
-    for action, line in steps:
-        if not illustrated and not excluded and not q.get("context"):
-            extra = intermediate(previous, action)
-            if extra:
-                instruction, expanded, action = extra
-                parts.append(row(art.text(instruction), art.maths(expanded, 12)))
-                illustrated = True
+    for number, (action, line) in enumerate(steps):
+        extra = inside(previous, action) if number == 0 else None
+        if extra:
+            words, expanded, action = extra
+            parts.append(step_row(words, "", expanded))
+            rows = [(action, "", line)]
+        else:
+            rows = moves.step(previous, action, line)
         previous = line
-        colour = "forest" if line == q["result"] else None
-        parts.append(row(art.text(action), art.maths(line, 13, colour)))
+        parts.extend(step_row(*each, final=each[2] == q["result"]) for each in rows)
     if q.get("context"):
         parts.append('#text(fill:forest)[%s]' % art.sentence(conclusion))
     elif q.get("rational_equation", {}).get("rejected") is not None:

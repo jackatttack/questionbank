@@ -360,18 +360,23 @@ def recent_row(row):
 
 
 def send_button(name, rows, ready):
-    """Every ladder in this group as one GoodNotes folder. The words change
-    while they are written (notebook_desk.py), and then a tap stops it."""
+    """Every ladder in this group as one folder. ready is "pdf" or
+    "goodnotes", and the small button beside it swaps them. The words change
+    while they are made (notebook_desk.py), and then a tap stops it."""
     if not ready or len(rows) < 2 or name == catalogue_data.OLDER:
         return ""
     return (
         '<div class="family-tools"><span class="small-action" id="send-%s" '
-        'data-library="send:%s">%s</span></div>'
-        % (escape(name.lower()), escape(name), send_words(len(rows))))
+        'data-library="send:%s">%s</span>'
+        '<span class="small-action" data-library="format:%s">%s</span></div>'
+        % (escape(name.lower()), escape(name), send_words(len(rows), ready),
+           *(("goodnotes", "Use GoodNotes") if ready == "pdf" else
+             ("pdf", "Use PDF"))))
 
 
-def send_words(count):
-    return "✎ Send all %d to GoodNotes" % count
+def send_words(count, ready="goodnotes"):
+    return ("Share all %d as PDFs" if ready == "pdf" else
+            "✎ Send all %d to GoodNotes") % count
 
 
 def family(area, rows, pins, ready=False):
@@ -389,7 +394,7 @@ def family(area, rows, pins, ready=False):
 
 
 def content(rows, preferences, query="", ready=False):
-    """ready is whether whole ladders can be sent to GoodNotes."""
+    """ready is what whole groups are sent as, or nothing for no button."""
     pins = preferences["pins"]
     tier = preferences.get("tier", "All")
     rows = library_data.in_tier(rows, tier)

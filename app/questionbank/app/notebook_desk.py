@@ -2,10 +2,20 @@
 
 Role: run · Part of: questionbank/app
 
-The Ladder page gets one row of buttons: the ladder, its answers, and two
-switches for the look. The stages, grades and set are those on the page, as
-for its PDFs. The worksheet menu uses the same look and the same writer, on
+The switch between PDF and GoodNotes (export_choice.py) decides what all of
+these make. This desk keeps it, and the other pages ask it.
+
+The Ladder page has two main buttons, Export ladder and Lesson folder. Its
+answers, and the switches for the look, are folded under More. The stages,
+grades and set are those on the page, as for its PDFs. The worksheet menu uses the same look and the same writer, on
 its own background thread (worksheet_desk.py).
+
+Lesson folder makes the ladder, its facts card and a worksheet at each level
+as one folder (lesson_folder.py).
+
+A ladder whose teaching cards have been placed (teaching_plans.py) is sent
+with them inside it, and so is its PDF. One switch leaves them out of both.
+Any other ladder is sent as it always was.
 
 The Library sends a whole group, such as Number or the pinned ladders, as
 one folder: each is made in turn, and GoodNotes is offered them all at once.
@@ -13,6 +23,7 @@ one folder: each is made in turn, and GoodNotes is offered them all at once.
 Like the ink buttons, none of this is shown without the goodink project.
 """
 
+import secrets
 import shutil
 import tempfile
 from pathlib import Path
@@ -20,20 +31,24 @@ from pathlib import Path
 import console
 import editorkit as ek
 
-from questionbank import challenges, ladders
+from questionbank import challenges, ladders, teaching_plans
 from studio import library, output
 
-from . import catalogue_data, library_data
+from . import catalogue_data, export_choice, library_data
 
 from .ink_desk import question_ink
 
 if question_ink is not None:
-    from studio import notebook
+    from studio import guided_lesson, notebook
+
+    from . import lesson_folder
 
 # ---- Settings (editable) -----------------------------------------------
 
 SQUARED = False          # until the teacher picks another look
 HIGHLIGHT = True
+CARDS = True             # teaching cards inside a ladder that has them
+MOST_SHEETS = 999999     # worksheet numbers run from 1 to this
 
 
 def write(run, pdf, look, vectors=False, tell=None, **where):
@@ -61,11 +76,39 @@ class NotebookDesk:
         self.app = app
         self.job = ek.Job(app.win, self.work, on_items=self.told,
                           on_done=self.finished, on_error=self.stopped)
+        self.lesson = ek.Job(app.win, self.work_lesson, on_items=self.told,
+                             on_done=self.lesson_made, on_error=self.stopped)
         self.group = ek.Job(app.win, self.work_group, on_items=self.told_group,
                             on_done=self.sent, on_error=self.stopped_group)
         self.sending = None              # the group's name while it runs
         if callable(getattr(app.win, "on", None)):
             app.win.on("close", self.closed)
+
+    # ---- PDF or GoodNotes ----------------------------------------------
+
+    @property
+    def to_goodnotes(self):
+        return self.ready and export_choice.chosen(
+            self.app.preferences) == "goodnotes"
+
+    @property
+    def format(self):
+        """What the switch says now, or "" when there is nothing to choose."""
+        return export_choice.chosen(self.app.preferences) if self.ready else ""
+
+    def choose_format(self, value):
+        """Any page can change it. The Ladder page is put right from here."""
+        if value not in dict(export_choice.FORMATS):
+            return
+
+        def change(preferences, value):
+            preferences["export_format"] = value
+        self.app.update_preferences(change, value)
+        ladder, folder = self.contents()
+        self.app.ladder.patch_many([
+            ("#format-choice", export_choice.buttons(
+                "qb", "notebook:format:", self.format)),
+            ("#main-ladder", ladder), ("#main-lesson", folder)])
 
     # ---- The look ------------------------------------------------------
 
@@ -85,26 +128,71 @@ class NotebookDesk:
                 "Highlighter on" if look["highlight"] else "Highlighter off")
 
     def switch(self, which):
-        """which is "squared" or "highlight"."""
+        """which is "squared", "highlight" or "cards"."""
         def change(preferences, value):
             preferences["notebook_" + which] = value
-        self.app.update_preferences(change, not self.look()[which])
+        now = self.cards_on() if which == "cards" else self.look()[which]
+        self.app.update_preferences(change, not now)
+
+    def cards_on(self):
+        return self.app.preferences.get("notebook_cards", CARDS)
+
+    def cards_name(self):
+        return "Cards on" if self.cards_on() else "Cards off"
+
+    def with_cards(self, sheet):
+        """Whether this ladder is sent, or made a PDF, with cards inside."""
+        return bool(self.ready and sheet and self.cards_on()
+                    and teaching_plans.plan_for(sheet))
 
     # ---- The Ladder page -----------------------------------------------
 
+    def main(self):
+        """The two buttons a lesson needs, or "" without the handwriting."""
+        if not self.ready:
+            return ""
+        return export_choice.switch("qb", "notebook:format:", self.format) + (
+            '<div class="main-tools">'
+            '<span class="act first" data-qb="notebook:ladder">Export ladder'
+            '<small id="main-ladder">%s</small></span>'
+            '<span class="act first" data-qb="notebook:lesson">Lesson folder'
+            '<small id="main-lesson">%s</small></span></div>' % self.contents())
+
+    def contents(self):
+        """What the two buttons say is in them."""
+        if not self.with_cards(self.sheet()):
+            return ("The whole ladder, %s" % (
+                        "for GoodNotes" if self.to_goodnotes else "as a PDF"),
+                    "Ladder, facts card and 3 worksheets")
+        count = len(teaching_plans.inside(self.plan()))
+        return ("With %d teaching card%s inside" % (
+                    count, "" if count == 1 else "s"),
+                "Ladder, all the cards and facts, 3 worksheets")
+
     def row(self):
+        """What is folded under More: the rest, and how pages look."""
         if not self.ready:
             return ""
         paper, titles = self.names()
+        cards = ('<span class="act ink-switch" id="notebook-cards" '
+                 'data-qb="notebook:cards">%s</span>' % self.cards_name()
+                 if self.plan() else "")
         return (
             '<div class="ink-row"><span class="ink-name">✎ GoodNotes</span>'
-            '<span class="act" data-qb="notebook:ladder">Ladder</span>'
             '<span class="act" data-qb="notebook:answers">Answers</span></div>'
-            '<div class="ink-row">'
+            '<div class="ink-row">' + cards +
             '<span class="act ink-switch" id="notebook-squared" '
             'data-qb="notebook:squared">%s</span>'
             '<span class="act ink-switch" id="notebook-highlight" '
             'data-qb="notebook:highlight">%s</span></div>' % (paper, titles))
+
+    def sheet(self):
+        return getattr(self.app, "sheet", None)
+
+    def plan(self):
+        """Where this ladder's teaching cards go, or None if none are placed."""
+        sheet = self.sheet()
+        return teaching_plans.plan_for(sheet) if sheet else None
 
     def pick(self, value):
         if value in ("squared", "highlight"):
@@ -112,27 +200,66 @@ class NotebookDesk:
             paper, titles = self.names()
             self.app.ladder.patch_many([("#notebook-squared", paper),
                                         ("#notebook-highlight", titles)])
-        elif self.job.running or self.group.running:
+        elif value == "cards":
+            self.switch(value)
+            ladder, folder = self.contents()
+            self.app.ladder.patch_many([("#notebook-cards", self.cards_name()),
+                                        ("#main-ladder", ladder),
+                                        ("#main-lesson", folder)])
+        elif value.startswith("format:"):
+            self.choose_format(value[len("format:"):])
+        elif self.busy():
             console.hud_alert("Still writing the last one…")
+        elif value == "ladder" and not self.to_goodnotes:
+            self.app.pick({"item": "share"})     # the Studio makes its PDFs
         else:
             self.say("Setting the pages…")
             focus = self.app.focus
             stages = (focus[0] + 1, focus[1]) if focus else None
+            guided = (value in ("ladder", "lesson")
+                      and self.with_cards(self.app.sheet))
             front = self.app.front_source(
-                self.app.sheet, stages, answers=value == "answers")
-            self.job.start({
+                self.app.sheet, stages, answers=value == "answers",
+                guided=guided)
+            request = {
                 "sheet": self.app.sheet,
                 "title": self.app.file_title(self.app.sheet),
-                "mode": "key" if value == "answers" else "pdf",
+                "mode": ("key" if value == "answers" else
+                         "guided" if guided else "pdf"),
                 "grades": self.app.show_grades,
                 "stages": stages,
-                "ending": self.app.closing_problems()}, self.look(), front)
+                "ending": self.app.closing_problems()}
+            if value == "lesson":
+                self.lesson.start({
+                    "request": request, "front": front,
+                    "row": dict(self.app.lookup[self.app.sheet["ladder"]]),
+                    "number": secrets.randbelow(MOST_SHEETS) + 1},
+                    self.look(), not self.to_goodnotes)
+            else:
+                self.job.start(request, self.look(), front)
 
     def work(self, run, request, look, front):
         """Runs on a background thread, so it never touches the window."""
         pdf = output.prepare(**request)
         vectors = request["sheet"]["ladder"].startswith("vector")
-        return write(run, pdf, look, vectors, run.put, front=front)
+        cards = guided_lesson.gaps(request["sheet"], request["stages"]) \
+            if request["mode"] == "guided" else ()
+        return write(run, pdf, look, vectors, run.put, front=front, cards=cards)
+
+    def work_lesson(self, run, lesson, look, as_pdf=False):
+        return lesson_folder.make(run, self.app.bank, lesson, look, as_pdf)
+
+    def lesson_made(self, result):
+        self.say("")
+        if result is None:
+            return
+        path, missing, failed = result
+        if failed:
+            console.hud_alert("Not made: " + ", ".join(failed), "error", 4)
+        deliver((path, missing))
+
+    def busy(self):
+        return self.job.running or self.group.running or self.lesson.running
 
     def say(self, message):
         self.app.ladder.patch(".qb-msg", message)
@@ -166,7 +293,7 @@ class NotebookDesk:
             self.group.cancel()
             self.rest("Stopped")
             return
-        if self.group.running or self.job.running:
+        if self.busy():
             console.hud_alert("Still writing the last one…")
             return
         rows = self.rows_in(name)
@@ -176,9 +303,9 @@ class NotebookDesk:
         console.set_idle_timer_disabled(True)        # the screen stays on
         self.say_group("Starting…")
         self.group.start(name, [row["key"] for row in rows], self.look(),
-                         self.app.show_grades)
+                         self.app.show_grades, not self.to_goodnotes)
 
-    def work_group(self, run, name, keys, look, grades):
+    def work_group(self, run, name, keys, look, grades, as_pdf=False):
         """(path, characters left out, ladders that failed), or None."""
         library.HOME.mkdir(parents=True, exist_ok=True)
         for left in library.HOME.glob("sending*"):   # a run that was cut off
@@ -195,14 +322,23 @@ class NotebookDesk:
                 run.put(place)
                 try:
                     sheet = ladders.build(self.app.bank, key, 0)
+                    guided = self.with_cards(sheet)
+                    front = self.app.front_source(sheet, guided=guided)
                     # Its own home, so Saved sets does not fill with these.
+                    request = {"home": room, "grades": grades, "title": title,
+                               "ending": challenges.ending(key, 0)}
+                    if as_pdf:
+                        made.append(output.prepare(
+                            sheet, mode="lesson" if guided else "pdf",
+                            front=front, **request))
+                        continue
                     pdf = output.prepare(
-                        sheet, home=room, mode="pdf", grades=grades, title=title,
-                        ending=challenges.ending(key, 0))
+                        sheet, mode="guided" if guided else "pdf", **request)
                     written = write(
                         run, pdf, look, key.startswith("vector"),
                         lambda page, place=place: run.put(place + " · " + page),
-                        front=self.app.front_source(sheet),
+                        front=front,
+                        cards=guided_lesson.gaps(sheet) if guided else (),
                         home=room / "documents", keep=len(keys))
                 except Exception as error:
                     print("%s: %s" % (title, error))
@@ -215,7 +351,8 @@ class NotebookDesk:
             if not made:
                 raise RuntimeError("None of these ladders could be written")
             run.put("Putting them in one folder…")
-            return notebook.pack(name, made), sorted(missing), failed
+            return (notebook.pack_pdfs(name, made) if as_pdf else
+                    notebook.pack(name, made)), sorted(missing), failed
         finally:
             shutil.rmtree(str(room), ignore_errors=True)
 

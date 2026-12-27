@@ -816,6 +816,7 @@ def clear_journey(d1, first, d2, second):
     # The page is about twice as wide as it is tall.
     size = max((max(xs) - min(xs)) / 2, max(ys) - min(ys))
     across = Vee(d1, d2, between(first, second)[0]).across
+    need(across > 0)                     # not there and straight back again
     height = d1 * d2 * abs(math.sin(math.radians(second - first))) / across
     need(height >= THIN * size)
 

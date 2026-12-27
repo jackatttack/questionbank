@@ -40,27 +40,26 @@ STAGES = (
      "Write each formula using the letters given."),
     ("Changing the subject: adding and subtracting",
      "subject.addition subject.addition subject.addition subject.addition",
-     "Do the same to both sides until the new subject is on its own."),
+     "Make moves until the new subject is on its own."),
     ("Multiplying and dividing",
      "subject.product subject.product subject.quotient subject.quotient",
-     "Undo a multiplication by dividing both sides, and a division by "
-     "multiplying both sides."),
+     "A multiplication moves over as a division. A division moves over as "
+     "a multiplication."),
     ("Two steps",
      "subject.two_step subject.two_step subject.two_step subject.two_step",
-     "Undo the operations in reverse order: adding or subtracting first, "
-     "then multiplying or dividing."),
+     "Move what is added or subtracted first. Then move what multiplies "
+     "or divides."),
     ("Negative terms",
      "subject.negative subject.negative subject.negative subject.negative",
-     "First move the term with the new subject to the side where it is "
+     "First move the term with the new subject over, so that it is "
      "positive."),
     ("Brackets",
      "subject.bracket subject.bracket subject.bracket subject.bracket",
-     "Divide by the number outside the bracket, or expand the bracket "
-     "first."),
+     "Expand the bracket first, then make your moves."),
     ("The subject in a denominator",
      "subject.denominator subject.denominator subject.denominator "
      "subject.denominator",
-     "Multiply both sides by the denominator first."),
+     "Move the denominator up to the other side first."),
     ("Squares and square roots",
      "subject.square subject.square subject.root subject.root",
      "For a positive number, taking the square root reverses squaring. To "
