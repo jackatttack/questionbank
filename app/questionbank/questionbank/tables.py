@@ -573,14 +573,15 @@ def two_samples(rng):
         tuple(r.randint(1, 10) for _ in range(4)) for _ in range(2)))
     width = pick(rng, 10, (10, 20, 4, 6))
     total = sum(first)
+    need(total == sum(second) and total in (20, 24, 25, 30)
+         and first != second)
     edges = [width * i for i in range(5)]
     mids = middles(edges)
     names = classes(edges, letter)
     means = [sum(m * c for m, c in zip(mids, s)) / F(total)
              for s in (first, second)]
     high = [s[2] + s[3] for s in (first, second)]
-    need(total == sum(second) and total in (20, 24, 25, 30)
-         and all(finite(m, 2) for m in means) and first != second
+    need(all(finite(m, 2) for m in means)
          and abs(high[0] - high[1]) >= 4
          and (means[0] > means[1]) == (high[0] > high[1])
          and abs(means[0] - means[1]) >= F(width, 4)

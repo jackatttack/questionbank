@@ -3,8 +3,8 @@
 Role: generate · Part of: questionbank/expanding · Pure
 """
 
-from copy import deepcopy
 
+from .copying import copied
 from . import expanding_model as model
 from .expanding_plan import form_id
 
@@ -29,8 +29,8 @@ def item(code, expression, result, record, steps,
         "version": 2,
         "expression": str(expression),
         "result": str(result),
-        "expansion_model": deepcopy(record),
-        "teaching_steps": deepcopy(steps),
+        "expansion_model": copied(record),
+        "teaching_steps": copied(steps),
     }
 
     if prompt is not None:
@@ -40,13 +40,13 @@ def item(code, expression, result, record, steps,
         q["display"] = str(display)
 
     if figure is not None:
-        q["figure"] = deepcopy(figure)
+        q["figure"] = copied(figure)
 
     if explanation is not None:
-        q["explanation_figure"] = deepcopy(explanation)
+        q["explanation_figure"] = copied(explanation)
 
     if domain is not None:
-        q["domain"] = deepcopy(domain)
+        q["domain"] = copied(domain)
 
     return q
 
@@ -59,7 +59,7 @@ def illustration(drawing, role="supporting", teaching=True):
         "kind": "expanding",
         "role": role,
         "teaching": bool(teaching),
-        "drawing": deepcopy(drawing),
+        "drawing": copied(drawing),
     }
 
 

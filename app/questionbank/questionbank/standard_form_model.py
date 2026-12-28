@@ -12,11 +12,13 @@ digits, which Studio sets as powers.
 """
 
 from fractions import Fraction as F
+from functools import lru_cache
 
 
 SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 
+@lru_cache(maxsize=None)
 def ten(n):
     """The exact value of 10 to the power n."""
     return F(10) ** n
@@ -30,6 +32,7 @@ def power(n):
     return "10" + str(n).translate(SUPERSCRIPT)
 
 
+@lru_cache(maxsize=4096)
 def full(value):
     """An exact terminating decimal, with every digit written."""
     value = F(value)
@@ -46,6 +49,7 @@ def full(value):
     return sign + digits
 
 
+@lru_cache(maxsize=4096)
 def split(value):
     """(coefficient, exponent) of a non-zero value, 1 <= |coefficient| < 10."""
     value = F(value)

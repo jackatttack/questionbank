@@ -373,6 +373,9 @@ def exercise(key, plan, sets):
         for name in ("figure", "domain"):
             if name in question and plan["pictures"]:
                 record[name] = question[name]
+        # For an answer sheet that shows a drawing finished. Not for students.
+        if plan["pictures"] and question.get("explanation_figure"):
+            record["finished"] = question["explanation_figure"]
         questions.append(record)
 
     say = plan["say"]

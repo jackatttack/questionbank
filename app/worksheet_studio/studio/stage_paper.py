@@ -318,9 +318,10 @@ class StagePaper:
 
         marks = self.banners(sheet) if not cards and not key else {}
 
-        parts = [style, paper_style.page_style(cards, self.title)]
+        look = getattr(style, "look", paper_style)
+        parts = [style, look.page_style(cards, self.title)]
         if not cards:
-            parts.append(paper_style.heading(
+            parts.append(look.heading(
                 sheet["seed"], key, grades, self.title))
 
         for stage in range(first, last + 1):

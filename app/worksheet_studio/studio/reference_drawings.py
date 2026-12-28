@@ -17,8 +17,8 @@ from questionbank import reference_pages
 from questionbank.teaching_cards import BAG, SPINS
 
 from . import (
-    book_club_cards, proportion_cards, race_day_cards, rates_cards, ratio_cards,
-    sports_day_cards, trig_cards)
+    book_club_cards, connected_cards, proportion_cards, race_day_cards,
+    rates_cards, ratio_cards, sports_day_cards, square_cards, trig_cards)
 from .card_ink import BLUE, GREEN, INK, PAPER, RED, Canvas
 from .card_kit import arrow, result
 from .chance_kit import (
@@ -159,6 +159,7 @@ DRAWINGS = {
     **race_day_cards.PAGES, **sports_day_cards.PAGES, **book_club_cards.PAGES,
     **trig_cards.PAGES, **ratio_cards.PAGES,
     **rates_cards.PAGES, **proportion_cards.PAGES,
+    **square_cards.PAGES, **connected_cards.PAGES,
 }
 
 

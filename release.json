@@ -1,8 +1,8 @@
 {
   "name": "questionbank",
-  "version": "0.5.0",
-  "staged": "2026-12-27",
-  "content": "68114d7ca3b4281fa7bc",
+  "version": "0.6.0",
+  "staged": "2026-12-28",
+  "content": "5cae16cd0c7b73aeb10a",
   "pieces": [
     "QuestionBank.py",
     "Update QuestionBank.py",

@@ -35,7 +35,8 @@ from pathlib import Path
 from questionbank import facts, progression, reference_pages
 from questionbank import teaching_cards, teaching_plans, worksheets
 from studio import card_book, facts_output, guided_lesson, library, notebook, output
-from studio import reference_drawings, teaching_output, worksheet_output
+from studio import reference_drawings, teaching_output, themed_output
+from studio import worksheet_output
 
 # ---- Settings (editable) -----------------------------------------------
 
@@ -73,16 +74,20 @@ def documents(bank, lesson, room):
     def ladder():
         return output.prepare(home=room, **request)
 
+    def asked(level):
+        return {"ladder": key, "title": row["title"], "level": level,
+                "number": lesson["number"]}
+
     def worksheet(level, answers=False):
-        return worksheet_output.prepare(bank, {
-            "ladder": key, "title": row["title"], "level": level,
-            "number": lesson["number"]}, answers=answers,
-            home=room / "worksheets")
+        return worksheet_output.prepare(bank, asked(level), answers=answers,
+                                        home=room / "worksheets")
 
     below_higher = reference_pages.foundation_only(
         request.get("sheet"), request.get("stages"))
     pages = reference_pages.pages_for(key, below_higher)
     more = {"front": lesson["front"], "vectors": key.startswith("vector")}
+    new = lesson.get("new")
+    card_pages = themed_output.card_pages if new else teaching_output.faces
     plan = placed(lesson)
     if plan:
         more["cards"] = guided_lesson.gaps(request["sheet"], request["stages"])
@@ -90,7 +95,7 @@ def documents(bank, lesson, room):
         found = [("Guided ladder", ladder, more),
                  ("Cards and facts", card,
                   {"extra": lambda: reference_drawings.faces(pages)
-                   + teaching_output.faces(every)})]
+                   + card_pages(every)})]
     else:
         if has_card and FACTS_IN_LADDER:
             more["facts"] = card
@@ -99,11 +104,23 @@ def documents(bank, lesson, room):
             found.append(("Facts card", card, {
                 "extra": lambda: reference_drawings.faces(pages)}
                 if pages else {}))
+    if new:
+        # These are written by the new look itself, which has their pages.
+        found[0] = found[0][:2] + ({"ready": lambda: themed_output.ladder(
+            request, lesson["front"], ink=True, home=room / "new")},)
     for level in worksheets.levels(key):
         found.append((level.capitalize() + " worksheet",
                       lambda level=level: worksheet(level), {}))
+        if new:
+            found[-1] = found[-1][:2] + ({"ready": lambda level=level:
+                                          themed_output.worksheet_ink(
+                                              bank, asked(level), False, room / "new")},)
     levels = worksheets.levels(key)
-    if levels and ANSWERS:
+    if levels and ANSWERS and new:
+        found.append(("Worksheet answers", None, {
+            "ready": lambda: themed_output.all_answers_ink(
+                bank, [asked(level) for level in levels], room / "new")}))
+    elif levels and ANSWERS:
         found.append(("Worksheet answers", lambda: worksheet(levels[0], True), {
             "after": lambda: [worksheet(level, True) for level in levels[1:]]}))
     return [("%d %s - %s" % (number, name, title), name, pdf, more)
@@ -125,19 +142,31 @@ def pdfs(bank, lesson, room):
         cards = tuple(card.key for card in teaching_cards.for_ladder(key))
         stages = {}
 
-    def worksheet(level, answers=False):
-        return worksheet_output.prepare(bank, {
-            "ladder": key, "title": row["title"], "level": level,
-            "number": lesson["number"]}, answers=answers,
-            home=room / "worksheets")
+    new = lesson.get("new")
 
-    found = [("Guided ladder" if plan else "Ladder", lambda: output.prepare(
-        home=room, front=lesson["front"], **request))]
+    def worksheet(level, answers=False):
+        asked = {"ladder": key, "title": row["title"], "level": level,
+                 "number": lesson["number"]}
+        if new:
+            return themed_output.worksheet(bank, asked, answers, room / "new")
+        return worksheet_output.prepare(bank, asked, answers=answers,
+                                        home=room / "worksheets")
+
+    def ladder():
+        if new:
+            return themed_output.ladder(lesson["request"], lesson["front"],
+                                        home=room / "new")[0]
+        return output.prepare(home=room, front=lesson["front"], **request)
+
+    found = [("Guided ladder" if plan else "Ladder", ladder)]
     if key in facts.CARDS:
         found.append(("Facts card", lambda: facts_output.prepare(
             [row], home=room / "facts",
             pages=reference_pages.pages_for(key, below_higher))))
-    if cards:
+    if cards and new:
+        found.append(("Teaching cards", lambda: themed_output.cards_pdf(
+            title, cards, room / "new")))
+    elif cards:
         found.append(("Teaching cards", lambda: card_book.prepare(
             [card_book.Section(row["area"], row["title"], cards, tuple(
                 stages.get(card) for card in cards))], home=room / "cards")))
@@ -151,7 +180,22 @@ def pdfs(bank, lesson, room):
             for number, (name, pdf) in enumerate(found, 1)]
 
 
+def names(bank, lesson, as_pdf=False):
+    """What the folder will have in it, without making any of it."""
+    return [row[1] for row in (pdfs if as_pdf else documents)(
+        bank, lesson, library.HOME)]
+
+
 # ---- Making it ---------------------------------------------------------
+
+def named(make, place):
+    """A document that is finished already, under its name in the folder."""
+    path, missing = make()
+    place.parent.mkdir(exist_ok=True)
+    kept = place.with_name(place.name + ".goodnotes")
+    shutil.copyfile(path, str(kept))
+    return str(kept), missing
+
 
 def make_pdfs(run, bank, lesson, room):
     """([path, ...], [what failed, ...]), or None if it was stopped."""
@@ -203,11 +247,14 @@ def make(run, bank, lesson, look, as_pdf=False):
                 return None
             try:
                 # Extra PDFs are made here, so that a stop comes before them.
-                more = {key: value() if callable(value) else value
-                        for key, value in more.items()}
-                written = notebook.make(
-                    pdf(), progress=progress, name=name, home=room / "documents",
-                    keep=len(parts), **look, **more)
+                more = {key: value if key == "ready" or not callable(value)
+                        else value() for key, value in more.items()}
+                if "ready" in more:
+                    written = named(more["ready"], room / "documents" / name)
+                else:
+                    written = notebook.make(
+                        pdf(), progress=progress, name=name,
+                        home=room / "documents", keep=len(parts), **look, **more)
             except Exception as error:
                 print("%s: %s" % (name, error))
                 failed.append(part)

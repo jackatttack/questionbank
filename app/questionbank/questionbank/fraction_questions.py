@@ -8,8 +8,8 @@ Fractions retain their authored numerator and denominator.
 """
 
 from fractions import Fraction
-from copy import deepcopy
 
+from .copying import copied
 from .fraction_model import representation, reduced
 from .fraction_plan import form_id
 
@@ -101,7 +101,7 @@ def illustration(drawing, role="essential", teaching=True):
         "kind": "fractions",
         "role": role,
         "teaching": bool(teaching),
-        "drawing": deepcopy(drawing),
+        "drawing": copied(drawing),
     }
 
 
@@ -121,15 +121,15 @@ def question(code, prompt, result, model, steps,
         "expression": prompt,
         "prompt": [prompt],
         "result": str(result),
-        "fraction_model": deepcopy(model),
-        "teaching_steps": deepcopy(steps),
+        "fraction_model": copied(model),
+        "teaching_steps": copied(steps),
     }
 
     if figure is not None:
-        item["figure"] = deepcopy(figure)
+        item["figure"] = copied(figure)
 
     if explanation_figure is not None:
-        item["explanation_figure"] = deepcopy(explanation_figure)
+        item["explanation_figure"] = copied(explanation_figure)
 
     return item
 
@@ -177,7 +177,7 @@ def shade_partition(drawing, count):
     if type(count) is not int or not 0 < count < parts:
         raise ValueError("Invalid shading request")
 
-    answer = deepcopy(drawing)
+    answer = copied(drawing)
     answer["shaded"] = list(range(count))
 
     return question(

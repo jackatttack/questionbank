@@ -34,6 +34,8 @@ SIGNS = {"-": "−", "+": "+"}
 
 def number(value):
     """7, -7 or -7/2."""
+    if type(value) is int:
+        return str(value)
     value = Fraction(value)
     return (str(value.numerator) if value.denominator == 1
             else "%d/%d" % (value.numerator, value.denominator))

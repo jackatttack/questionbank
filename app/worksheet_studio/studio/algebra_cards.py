@@ -15,9 +15,10 @@ words match questionbank/equation_moves.py, which prints the worked answers.
 The equation cards are here. Each other topic has a file of its own, listed in
 TOPICS.
 """
-from . import algebraic_fraction_cards, bracket_cards, formulae_cards
-from . import inequality_cards, line_cards, quadratic_cards, sequence_cards
-from . import simultaneous_cards, term_cards
+from . import algebraic_fraction_cards, bracket_cards, connected_cards
+from . import curve_cards, formulae_cards, inequality_cards, line_cards
+from . import quadratic_cards, root_cards, sequence_cards, simultaneous_cards
+from . import square_cards, term_cards
 from .card_ink import FOREST, GOLD, PAPER
 from .card_kit import RULE, RUST, Moves, result
 
@@ -26,6 +27,14 @@ from .card_kit import RULE, RUST, Moves, result
 
 def front(canvas, card):
     canvas.text(300, 130, card.title, 38, PAPER, bold=True)
+    card_given(canvas, card)
+    canvas.line(56, 640, 544, 640, "ffac62", 3)
+    for i, words in enumerate(card.question.splitlines()):
+        canvas.text(300, 712 + 42 * i, words, 21, PAPER)
+
+
+def card_given(canvas, card):
+    """What the question gives, in the middle of the page."""
     if card.key == "two_fractions":
         canvas.fraction(176, 400, "x", 3, 46, GOLD, 70)
         canvas.text(246, 400, "+", 42, GOLD, bold=True)
@@ -43,9 +52,6 @@ def front(canvas, card):
         for i, equation in enumerate(lines):
             canvas.text(300, top + 110 * i, equation.replace("-", "−"), 52,
                         GOLD, 505, True)
-    canvas.line(56, 640, 544, 640, "ffac62", 3)
-    for i, words in enumerate(card.question.splitlines()):
-        canvas.text(300, 712 + 42 * i, words, 21, PAPER)
 
 
 def fits(canvas, parts, size=52, widest=520):
@@ -240,7 +246,8 @@ BACKS = {
 
 TOPICS = (formulae_cards, inequality_cards, bracket_cards, simultaneous_cards,
           sequence_cards, line_cards, algebraic_fraction_cards, term_cards,
-          quadratic_cards)
+          quadratic_cards, square_cards, curve_cards, root_cards,
+          connected_cards)
 FRONTS, SECOND, GIVEN = {}, {}, {}
 for topic in TOPICS:
     BACKS.update(topic.BACKS)

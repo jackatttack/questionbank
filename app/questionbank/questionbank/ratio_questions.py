@@ -8,9 +8,9 @@ exact quantities, the requested order and anything needed to check the
 answer; teaching_steps hold the worked reasoning.
 """
 
-from copy import deepcopy
 from fractions import Fraction
 
+from .copying import copied
 from . import ratio_model
 from .ratio_plan import form_id
 
@@ -209,7 +209,7 @@ def illustration(drawing, role="essential", teaching=True):
         "kind": "ratio",
         "role": role,
         "teaching": bool(teaching),
-        "drawing": deepcopy(drawing),
+        "drawing": copied(drawing),
     }
 
 
@@ -229,17 +229,17 @@ def question(code, prompt, result, model, steps,
         "expression": prompt,
         "prompt": [prompt],
         "result": str(result),
-        "ratio_model": deepcopy(model),
-        "teaching_steps": deepcopy(steps),
+        "ratio_model": copied(model),
+        "teaching_steps": copied(steps),
     }
 
     if figure is not None:
-        item["figure"] = deepcopy(figure)
+        item["figure"] = copied(figure)
 
     if explanation_figure is not None:
-        item["explanation_figure"] = deepcopy(explanation_figure)
+        item["explanation_figure"] = copied(explanation_figure)
 
     if demand is not None:
-        item["demand"] = deepcopy(demand)
+        item["demand"] = copied(demand)
 
     return item

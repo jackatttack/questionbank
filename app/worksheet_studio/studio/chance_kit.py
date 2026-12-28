@@ -28,6 +28,7 @@ from .card_ink import BLUE, GREEN, INK, MINT, PAPER, RED
 from .card_kit import arrow
 
 PALE = "879599"              # a route that is not wanted
+BESIDE = 38                  # from a branch to the middle of its chance
 EMPTY = "e2e8e5"             # a trial where it did not happen
 SOLID = {"R": RED, "B": BLUE, "G": GREEN}
 
@@ -138,9 +139,11 @@ def product(figure, route):
     return along, total
 
 
-def tree(c, figure, x, y, wide=309, high=366, products=True):
+def tree(c, figure, x, y, wide=309, high=366, products=True, tones=None):
     """Two stages. x, y is where it starts, and wide reaches the last results.
-    The routes in the figure are lit, and the others are pale."""
+    The routes in the figure are lit, and the others are pale. tones gives
+    each lit route a colour of its own, such as {"WM": GREEN, "MW": RED}, and
+    then the chances sit beside the branches."""
     names = [name for name in figure["branches"] if len(name) == 2]
     lit = set(figure["routes"])
     gap = high / (len(names) - 1)
@@ -152,6 +155,9 @@ def tree(c, figure, x, y, wide=309, high=366, products=True):
         place[first] = x + wide * .5, sum(ends) / len(ends)
 
     def tone(name):
+        if tones:
+            return next((tones[route] for route in tones
+                         if route.startswith(name)), PALE)
         return GREEN if any(route.startswith(name) for route in lit) else PALE
     if products:
         for route in names:
@@ -171,9 +177,12 @@ def tree(c, figure, x, y, wide=309, high=366, products=True):
     for name in ends:
         (u, v), (p, q) = place[name[:-1]], place[name]
         colour = tone(name)
-        c.line(u, v, p, q, colour, 3 if colour == GREEN else 1.7)
+        c.loose([(u, v), (p, q)], colour, 1.7 if colour == PALE else 3)
         middle, height = (u + p) / 2, (v + q) / 2
-        c.box(middle - 20, height - 27, 40, 54, PAPER)
+        if tones:
+            height += BESIDE if q > v else -BESIDE
+        else:
+            c.box(middle - 20, height - 27, 40, 54, PAPER)
         c.fraction(middle, height, *figure["branches"][name].split("/"), 14,
                    colour, 28)
     for name in ends:

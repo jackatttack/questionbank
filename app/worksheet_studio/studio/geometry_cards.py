@@ -14,7 +14,9 @@ from questionbank import geometry_circle
 from questionbank.teaching_cards import (
     CENTRE_ANGLE, POLYGON, RIM_ANGLE, SCALE, SECTOR, SECTOR_ARC, SECTOR_AREA,
     SQUARES, interior_sum, pi_times)
-from . import shape_cards, triangle_cards
+from . import (
+    angle_cards, bearing_cards, circle_cards, perimeter_cards, shape_cards,
+    similar_cards, tangent_cards, triangle_cards, vector_cards)
 from .card_ink import BLUE, GOLD, GREEN, INK, PAPER, RED
 from .card_kit import question_page
 from .shape_kit import arc, join, lattice as grid, point
@@ -213,7 +215,8 @@ BACKS = {
     "exact": ("One triangle, two sines.", exact),
 }
 
-TOPICS = (triangle_cards, shape_cards)
+TOPICS = (triangle_cards, shape_cards, angle_cards, bearing_cards, circle_cards,
+          tangent_cards, similar_cards, perimeter_cards, vector_cards)
 SECOND = {}
 FRONTS = {
     "squares": large("%d cm   %d cm" % SQUARES[:2]),

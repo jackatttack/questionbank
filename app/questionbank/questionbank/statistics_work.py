@@ -431,6 +431,7 @@ def quantile(edges, counts, part):
         before += count
 
 
+@lru_cache(maxsize=None)
 def waiting(seed):
     """(times in order, class edges, counts) for service R."""
     if seed == 0:
@@ -481,10 +482,12 @@ def class_counts(edges, total):
     found = []
     for halves in product(range(1, 9), range(1, 13), range(1, 9),
                           range(1, 6)):
-        counts = [F(h * w, 2) for h, w in zip(halves, widths)]
-        if (sum(counts) == total and all(c.denominator == 1 for c in counts)
-                and all(finite(q, 1) for q in quartiles(edges, counts))):
-            found.append(tuple(int(c) for c in counts))
+        doubled = [h * w for h, w in zip(halves, widths)]
+        if sum(doubled) != 2 * total or any(d % 2 for d in doubled):
+            continue
+        counts = tuple(d // 2 for d in doubled)
+        if all(finite(q, 1) for q in quartiles(edges, counts)):
+            found.append(counts)
     return found
 
 
@@ -500,6 +503,11 @@ def service_shape(edges, counts):
             and finite(F(counts[2] + counts[3], edges[4] - edges[2]), 2))
 
 
+@lru_cache(maxsize=None)
+def service_shapes(edges, total):
+    return [c for c in class_counts(edges, total) if service_shape(edges, c)]
+
+
 def shorter(edges, first, counts):
     """Whether these counts give shorter waits that vary less."""
     a, b, c = quartiles(edges, first)
@@ -508,6 +516,7 @@ def shorter(edges, first, counts):
             and sum(counts[:2]) > sum(first[:2]))
 
 
+@lru_cache(maxsize=None)
 def service(seed):
     """(times in order, class edges, counts) for service R in the Higher
     ladders. Set A has the same 40 times as waiting(0)."""
@@ -516,8 +525,7 @@ def service(seed):
     rng = Random("statistics.service.%d" % seed)
     while True:
         edges, total = rng.choice(SERVICE_EDGES), rng.choice((40, 60, 80))
-        shapes = [c for c in class_counts(edges, total)
-                  if service_shape(edges, c)]
+        shapes = service_shapes(edges, total)
         if not shapes:
             continue
         counts = rng.choice(shapes)

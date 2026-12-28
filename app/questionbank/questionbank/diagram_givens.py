@@ -25,8 +25,13 @@ Role: clean · Part of: questionbank/teaching_cards · Pure
                                           graph, its table or two points
 
 Bags, trials and trees are in chance_givens.py. Lists, tables, charts and
-samples are in data_givens.py, triangles with angles in trig_givens.py, and
-ratios in ratio_givens.py.
+samples are in data_givens.py, triangles with angles in trig_givens.py, ratios
+in ratio_givens.py, quadratics in quadratic_givens.py, and lines, parallels and
+bearings in angle_givens.py, circles in circle_givens.py, and bars of fractions
+in fraction_givens.py. Similar lengths are in similar_givens.py, and
+shapes with a perimeter are in perimeter_givens.py. Vectors are in
+vector_givens.py. A
+transformation is read with its grid, in transform_givens.py.
 
 Teaching cards use this to find a question that asks what a card works out.
 Many questions print their numbers only on the diagram, and some have no
@@ -44,11 +49,15 @@ from itertools import combinations
 from math import dist, isclose, isqrt
 import re
 
-from . import chance_givens, data_givens, ratio_givens, trig_givens
+from . import (
+    angle_givens, chance_givens, circle_givens, data_givens, fraction_givens,
+    perimeter_givens, quadratic_givens, ratio_givens, similar_givens,
+    transform_givens, trig_givens, vector_givens)
 
 WORDS = {"triangle": 3, "quadrilateral": 4, "pentagon": 5, "hexagon": 6,
          "heptagon": 7, "octagon": 8, "nonagon": 9, "decagon": 10,
          "hendecagon": 11, "dodecagon": 12}
+NAMED = re.compile(r"\b(%s)s?\b" % "|".join(WORDS), re.I)
 LENGTHS = ("length", "height", "width", "edge", "depth", "perimeter", "radius",
            "diameter")
 AREAS = ("area",)
@@ -121,7 +130,8 @@ def composite(figure):
             if ends == others:
                 facts.add(("angle at centre", label))
                 facts.add(("angle on circle", second))
-    return {fact for fact in facts if fact[1]} | parallel_scale(figure)
+    return ({fact for fact in facts if fact[1]} | parallel_scale(figure)
+            | angle_givens.named(figure))
 
 
 def parallel_scale(figure):
@@ -425,9 +435,13 @@ READERS = {
     # Their sides and angles are found with the words, by trig_givens.
     "triangle_geometry": lambda figure: set(),
     "triangle_comparison": lambda figure: set(),
-    "bearing_map": lambda figure: set(),
     # A ratio question carries its numbers, so ratio_givens reads those.
     "ratio": lambda figure: set(),
+    # The words say what is done to the shape, so transform_givens reads both.
+    "transform": lambda figure: set(),
+    "vectors": lambda figure: set(),               # and so does vector_givens
+    **quadratic_givens.FIGURES, **angle_givens.FIGURES,
+    **fraction_givens.FIGURES, **perimeter_givens.FIGURES,
 }
 TRIANGLES = ("right_triangle", "right_trapezium", "triangle_geometry",
              "triangle_comparison", "bearing_map", "composite_geometry")
@@ -435,12 +449,14 @@ TRIANGLES = ("right_triangle", "right_trapezium", "triangle_geometry",
 
 # ---- Words -------------------------------------------------------------
 
-def words(text):
+def words(text, wanted):
     plain = text.replace("−", "-")
-    facts = chance_givens.words(plain) | data_givens.words(plain)
-    for name, sides in WORDS.items():
-        if re.search(r"\b%ss?\b" % name, plain, re.I):
-            facts.add(("polygon", sides))
+    facts = set()
+    for reader in (chance_givens, data_givens, angle_givens):
+        if wanted is None or wanted & reader.KINDS:
+            facts |= reader.words(plain)
+    for name in NAMED.findall(plain):
+        facts.add(("polygon", WORDS[name.lower()]))
     for sides in re.findall(r"\b(\d+)(?:-sided| sides)\b", plain):
         facts.add(("polygon", int(sides)))
     if re.search(r"\b(?:a|the) (?:regular )?square\b(?! (?:of|root|number|metre|"
@@ -496,17 +512,35 @@ def words(text):
     return facts
 
 
-def givens(question):
-    """Everything the question gives, in words and on the page."""
+def givens(question, wanted=None):
+    """Everything the question gives, in words and on the page.
+
+    wanted is a set of kinds, such as {"sequence", "line"}. Every fact of those
+    kinds is found, and a reader that can give none of them is skipped, which is
+    much quicker. Other kinds may be missing, so only look for these."""
     said = " ".join(str(line) for line in question.get("prompt", ()))
-    facts = words(said)
+    facts = words(said, wanted)
     figure = question.get("figure") or question.get("stage_figure")
+    if figure and figure.get("kind") == "right_triangle" and "right" not in figure:
+        figure = None                    # its sides are in x. Nothing to read
     reader = READERS.get(figure.get("kind")) if figure else None
     facts |= reader(figure) if reader else set()
     plain = said.replace("−", "-")
     drawn = bool(figure) and figure.get("kind") in TRIANGLES
-    facts |= trig_givens.words(plain, drawn)
+    if wanted is None or wanted & trig_givens.KINDS:
+        facts |= trig_givens.words(plain, drawn)
     if drawn:
         facts |= trig_givens.drawing(figure, plain)
+        if wanted is None or wanted & circle_givens.KINDS:
+            facts |= circle_givens.drawing(figure, plain)
+    if wanted is None or wanted & quadratic_givens.KINDS:
+        facts |= quadratic_givens.words([
+            str(line).replace("−", "-") for line in question.get("prompt", ())])
     facts |= ratio_givens.facts(question)
+    if wanted is None or wanted & similar_givens.KINDS:
+        facts |= similar_givens.facts(question)
+    if wanted is None or wanted & vector_givens.KINDS:
+        facts |= vector_givens.facts(question)
+    if wanted is None or wanted & transform_givens.KINDS:
+        facts |= transform_givens.facts(question)
     return facts | chance_givens.asked(said, facts)

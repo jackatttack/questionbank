@@ -88,8 +88,9 @@ def notation(value):
     return "$" + value + "$"
 
 
-def vector_art(scene):
-    """Produce text-free SVG using the approved geometry renderer."""
+def vector_art(scene, paint=None):
+    """Produce text-free SVG using the approved geometry renderer.
+    paint is as in render_coordinate."""
     if scene["shape"] == "pair":
         raise ValueError("A pair contains two vector illustrations")
 
@@ -104,7 +105,11 @@ def vector_art(scene):
 
     for node in scene["nodes"]:
         if node["kind"] != "label":
-            parts.append(geometry_svg.draw(node))
+            art = geometry_svg.draw(node)
+            colour = paint and paint(node)
+            if colour:
+                art = re.sub("#[0-9a-fA-F]{6}", colour, art)
+            parts.append(art)
 
     parts.append("</svg>")
     return "".join(parts)
@@ -121,7 +126,8 @@ def coordinate_label(value):
     return art.text(text)
 
 
-def render_coordinate(scene, width=FIGURE_WIDTH, typeset=coordinate_label):
+def render_coordinate(scene, width=FIGURE_WIDTH, typeset=coordinate_label,
+                      paint=None):
     """Place a vector scene with native mixed-text labels.
 
     Used by coordinate plots, angle diagrams, statistical illustrations,
@@ -129,10 +135,11 @@ def render_coordinate(scene, width=FIGURE_WIDTH, typeset=coordinate_label):
 
     Existing mathematical-only illustrations continue to use single().
     typeset(text) can supply a ladder's own notation for the labels.
+    paint(node) can give a part its own colour, "#rrggbb", or None.
     """
     scale = float(width) / scene["width"]
     height = scene["height"] * scale
-    svg = vector_art(scene)
+    svg = vector_art(scene, paint)
     parts = [
         "#box(width:%.3fpt,height:%.3fpt,{" % (width, height),
         'place(top+left,image(bytes(%s),format:"svg",width:%.3fpt,height:%.3fpt))'
@@ -143,6 +150,9 @@ def render_coordinate(scene, width=FIGURE_WIDTH, typeset=coordinate_label):
             continue
         x, y = node["position"]
         colour = "rust" if node["role"] == "angle_label" else "forest"
+        own = paint and paint(node)
+        if own:
+            colour = 'rgb("%s")' % own
         is_tick = node["id"].startswith(("xl_", "yl_", "origin_"))
         floor = 6.8 if is_tick else 8.5
         size = max(floor, node["size"] * scale)

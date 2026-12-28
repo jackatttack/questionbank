@@ -3,8 +3,7 @@
 Role: clean · Part of: questionbank/perimeter · Pure
 """
 
-import sympy as sp
-
+from .lazy_sympy import sp
 from . import perimeter_model as geometry
 from . import perimeter_questions as questions
 from . import perimeter_curves as curves
@@ -199,9 +198,9 @@ def sector_error(random):
     )
 
     item["diagnostic"].update({
-        "wrong_left": str(fraction * sp.pi * curved.X),
+        "wrong_left": str(fraction * sp.pi * curved.unknown()),
         "correct_left": str(
-            fraction * sp.pi * curved.X + 2 * curved.X
+            fraction * sp.pi * curved.unknown() + 2 * curved.unknown()
         ),
     })
     return item

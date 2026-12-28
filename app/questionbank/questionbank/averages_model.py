@@ -311,9 +311,13 @@ def completions(template, high, low=1, **clues):
         return high
 
     found = []
+    # Most lists have the wrong total, and adding up is the quickest check.
+    whole = clues["mean"] * len(template) if "mean" in clues else None
 
     def fill(index, previous, built):
         if index == len(template):
+            if whole is not None and sum(built) != whole:
+                return
             if meets(built, clues):
                 found.append(tuple(built))
             return

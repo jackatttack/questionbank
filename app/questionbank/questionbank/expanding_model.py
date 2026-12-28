@@ -8,6 +8,7 @@ All public records survive JSON serialisation.
 """
 
 from fractions import Fraction
+from functools import lru_cache
 
 
 VARIABLES = "xyabkn"
@@ -47,8 +48,13 @@ def term(coefficient, **powers):
     }
 
 
+@lru_cache(maxsize=4096)
+def fraction(numerator, denominator):
+    return Fraction(numerator, denominator)
+
+
 def coefficient(t):
-    return Fraction(t["numerator"], t["denominator"])
+    return fraction(t["numerator"], t["denominator"])
 
 
 def identity(t):
@@ -111,17 +117,21 @@ def collect(terms):
     ]
 
 
-def letters(t):
+@lru_cache(maxsize=4096)
+def letters_of(powers):
     result = ""
 
-    for name in VARIABLES:
-        power = t["powers"].get(name, 0)
+    for name, power in zip(VARIABLES, powers):
         if power:
             result += name
             if power != 1:
                 result += str(power).translate(SUPERSCRIPT)
 
     return result
+
+
+def letters(t):
+    return letters_of(identity(t))
 
 
 def unsigned(t):

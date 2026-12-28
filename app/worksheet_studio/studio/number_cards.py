@@ -6,9 +6,11 @@ Card pairs share a header and paper. Each answer has its own composition.
 Keep the fronts independent of the solution, even when drawing the prompt.
 """
 from questionbank import factors_model, teaching_cards
+from . import fraction_cards, power_cards, share_cards, standard_cards
 from .card_ink import BLUE, GOLD, GREEN, INK, MINT, PAPER, RED
 from .card_kit import (
-    RULE, Moves, arrow, bracket, mixed, pieces, sum_line)
+    RULE, Moves, arrow, bracket, givens, mixed, pieces, question_page,
+    sum_line)
 
 
 PEACH = "f9e2cf"
@@ -35,9 +37,20 @@ PAIRS = {
 # ---- The cards ---------------------------------------------------------
 
 def front(canvas, card):
-    c = canvas
-    c.text(300, 116, card.title, 42, PAPER, bold=True)
-    if card.key in PAIRS:
+    if card.key in FRONTS:
+        return question_page(canvas, card, FRONTS[card.key])
+    canvas.text(300, 116, card.title, 42, PAPER, bold=True)
+    card_given(canvas, card)
+    canvas.line(38, 680, 562, 680, "8cb2bf")
+    for i, words in enumerate(card.question.splitlines()):
+        canvas.text(300, 737 + 41*i, words, 19, PAPER)
+
+
+def card_given(c, card):
+    """What the question gives, in the middle of the page."""
+    if card.key in FRONTS:
+        givens(c, FRONTS[card.key])
+    elif card.key in PAIRS:
         a, b, sign, d, e = PAIRS[card.key]
         c.fraction(175, 408, a, b, 68, GOLD, 102)
         c.text(300, 408, sign, 55, PAPER)
@@ -55,9 +68,6 @@ def front(canvas, card):
     else:
         for y, words, size in PROMPTS[card.key]:
             c.text(300, y, words, size, GOLD, bold=True)
-    c.line(38, 680, 562, 680, "8cb2bf")
-    for i, words in enumerate(card.question.splitlines()):
-        c.text(300, 737 + 41*i, words, 19, PAPER)
 
 
 def primes(c):
@@ -492,3 +502,11 @@ SECOND = {
     "reverse": ("Or solve it with a move.", reverse_by_a_move),
     "rationalise": ("Or split the top and cancel.", rationalise_by_splitting),
 }
+
+# These are drawn in files of their own.
+TOPICS = (power_cards, standard_cards, fraction_cards, share_cards)
+FRONTS = {}
+for topic in TOPICS:
+    BACKS.update(topic.BACKS)
+    FRONTS.update(topic.FRONTS)
+    SECOND.update(topic.SECOND)

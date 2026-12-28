@@ -373,6 +373,20 @@ def linear():
     )
 
 
+def linear_move():
+    """A term changes sides, and its sign changes with it."""
+    return (
+        text(52, 36, "4x", 24, PINE, True)
+        + text(84, 36, "+7", 24, CLAY, True)
+        + text(127, 36, "= 27", 24, PINE, True)
+        + path("M86 45C92 62 128 54 138 63", CLAY, 1.9)
+        + path("M131 57L139 64L129 67", CLAY, 1.9)
+        + text(47, 88, "4x", 24, PINE, True)
+        + text(88, 88, "= 27", 24, PINE, True)
+        + text(135, 88, "−7", 24, CLAY, True)
+    )
+
+
 def simplifying():
     return (
         text(42, 44, "3x", 23, PINE, True)
@@ -1014,9 +1028,19 @@ ARTWORK = {
 }
 
 
-def illustration(key, title=""):
+# The Library shows these in place of an older drawing, which front pages and
+# the diagram collection still have.
+NEWER = {"linear.full": linear_move}
+
+
+def cover(key, title=""):
+    """The picture for the Library."""
+    return illustration(key, title, NEWER.get(key))
+
+
+def illustration(key, title="", draw=None):
     """Return a self-contained SVG suitable for an illustrated card."""
-    draw = ARTWORK.get(key)
+    draw = draw or ARTWORK.get(key)
     if draw is None:
         body = text(90, 61, "∑", 34, PINE)
     else:

@@ -10,7 +10,8 @@ from . import probability_paper, stage_paper
 from .probability_paper import prose
 
 
-def drawing(fig, width, height):
+def drawing(fig, width, height, tones=None):
+    """tones gives each route its own colour, such as {"WM": "#007257"}."""
     if fig["kind"] == "probability":
         return probability_paper.drawing(fig, width, height)
     branches = fig["branches"]
@@ -18,6 +19,11 @@ def drawing(fig, width, height):
     contents = fig["counters"]
     depth = max(2, max(map(len, branches), default=0))
     stops = "FF" in branches and "SS" not in branches
+    if tones:
+        # Working and failing also have an FF. Only a tree that ends at the
+        # first success has nothing after it.
+        stops = stops and all(path[0] == "F" for path in branches
+                              if len(path) > 1)
     strip = 18 if contents else 0
     h = min(height, 142 if depth == 3 else 113) if branches else 0
     inset = (width-24)*0.06 if depth == 2 else 0
@@ -65,6 +71,9 @@ def drawing(fig, width, height):
         points[path] = (end_x, end_y)
         active = any(route.startswith(path) for route in routes)
         colour = "#185c4c" if active or not routes else "#92a6a0"
+        if tones:
+            colour = next((tones[route] for route in tones
+                           if route.startswith(path)), colour)
         weight = 1.9 if active else 0.85
         at(x, y, f'#line(end:({dx:.2f}pt,{end_y-y:.2f}pt),stroke:{weight}pt+rgb("{colour}"))')
         labels.append((end_x, end_y, path[-1], colour, path[-1] in "HTRB"))

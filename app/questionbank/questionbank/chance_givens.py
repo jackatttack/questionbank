@@ -25,6 +25,10 @@ import re
 
 COLOURS = {"R": "red", "B": "blue", "G": "green"}
 CHANCE = r"(\d+/\d+|0?\.\d+|\d+%)"
+# Everything words() and asked() can give. diagram_givens skips them for a card
+# that wants none of these.
+KINDS = {"bag", "red and blue", "pick", "trials", "sections", "one trial",
+         "sample", "relative frequency", "independent"}
 TESTS = (r"(?:spins?|flips?|tosses|rolls?|drops?|times|picks|goes|kicks|"
          r"trials)")
 

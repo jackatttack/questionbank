@@ -12,12 +12,16 @@ question condition. Decimal answers are calculated only at the end.
 
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from fractions import Fraction
+from functools import lru_cache
 
-import sympy as sp
-
+from .lazy_sympy import sp
 from .linear_model import reduce_expression
 
-X = sp.Symbol("x", real=True)
+
+@lru_cache(maxsize=None)
+def unknown():
+    """x. It is made when it is first asked for, because that loads SymPy."""
+    return sp.Symbol("x", real=True)
 
 
 # ---- Exact symbolic dimensions ----------------------------------------
@@ -34,8 +38,13 @@ def expression(source):
     """Translate a validated rational linear expression into SymPy."""
     if isinstance(source, (float, bool)):
         raise TypeError("Use an exact dimension")
-    reduced = reduce_expression(str(source))
-    return rational(reduced.coefficient) * X + rational(reduced.constant)
+    return expression_of(str(source))
+
+
+@lru_cache(maxsize=4096)
+def expression_of(source):
+    reduced = reduce_expression(source)
+    return rational(reduced.coefficient) * unknown() + rational(reduced.constant)
 
 
 def pi_value(supplied=None):
@@ -197,16 +206,24 @@ def perimeter(model, supplied_pi=None):
     ))
 
 
+def is_positive(value):
+    """SymPy's simplify is slow, and an exact length seldom needs it."""
+    known = value.is_positive
+    return known if known is not None else sp.simplify(value).is_positive
+
+
+def is_zero(value):
+    return sp.cancel(value) == 0 or sp.simplify(value) == 0
+
+
 def validate(model, solution):
     """Reject non-positive dimensions and invalid physical boundaries."""
     for name, source in model["dimensions"].items():
-        value = sp.simplify(expression(source).subs(X, solution))
-        if value.is_positive is not True:
+        if is_positive(expression(source).subs(unknown(), solution)) is not True:
             raise ValueError("Non-positive dimension: " + name)
 
     for segment in model["segments"]:
-        length = sp.simplify(segment_length(segment).subs(X, solution))
-        if length.is_positive is not True:
+        if is_positive(segment_length(segment).subs(unknown(), solution)) is not True:
             raise ValueError("Non-positive boundary segment")
     return True
 
@@ -214,17 +231,17 @@ def validate(model, solution):
 def solve_linear(left, right):
     """Solve a linear symbolic equation and retain all solution-set cases."""
     difference = sp.expand(left - right)
-    coefficient = sp.simplify(difference.coeff(X))
-    constant = sp.simplify(difference.subs(X, 0))
+    coefficient = sp.simplify(difference.coeff(unknown()))
+    constant = sp.simplify(difference.subs(unknown(), 0))
 
-    if sp.simplify(difference - coefficient * X - constant) != 0:
+    if not is_zero(difference - coefficient * unknown() - constant):
         raise ValueError("Equation is not linear in x")
 
     if coefficient == 0:
         return ("all" if constant == 0 else "none"), None
 
     solution = sp.cancel(-constant / coefficient)
-    if sp.simplify(difference.subs(X, solution)) != 0:
+    if not is_zero(difference.subs(unknown(), solution)):
         raise ValueError("Exact solution failed substitution")
     return "unique", solution
 
@@ -281,7 +298,7 @@ def equal_perimeters(first, second, places=None):
 
     validate(first, solution)
     validate(second, solution)
-    common = sp.simplify(left.subs(X, solution))
+    common = sp.simplify(left.subs(unknown(), solution))
 
     return {
         "shapes": [first, second],

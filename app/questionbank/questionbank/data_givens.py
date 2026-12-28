@@ -37,6 +37,10 @@ CLASS = re.compile(r"\s*(%s) ≤ [a-z] < (%s)\s*" % (NUMBER, NUMBER))
 LIST = re.compile(r"(?<![\d.(])%s(?:, %s){2,}(?: and %s)?(?![\d,])"
                   % (NUMBER, NUMBER, NUMBER))
 HOW_MANY = r"\b(%s|\d+)\b" % "|".join(COUNTS)
+# Everything words() can give. diagram_givens skips it for a card that wants
+# none of these.
+KINDS = {"mean", "all but one", "systematic", "part", "list", "middle pair",
+         "total"}
 MOST = 200                   # values in a table worth writing out
 
 

@@ -68,6 +68,61 @@ AREA_ORDER = (
 )
 
 
+# How a teacher would look for a ladder in a long collection, in order. One
+# that is new and not listed yet comes at the end, so it is never lost.
+FAMILIES = {
+    "Number": (
+        ("Factors, powers and roots", (
+            "factors.full", "indices.full", "surds.full")),
+        ("Fractions and percentages", (
+            "fractions.understanding", "fractions.calculating",
+            "fractions.problems", "percentages.full", "number.mixed")),
+        ("Standard form", (
+            "standard_form.writing", "standard_form.calculating",
+            "standard_form.problems")),
+    ),
+    "Algebra": (
+        ("Expressions", (
+            "simplifying.full", "substitution.full", "expanding.full",
+            "factorising.full", "algebraic_fractions.full")),
+        ("Equations and formulae", (
+            "linear.full", "simultaneous.linear", "inequalities.full",
+            "formulae.full")),
+        ("Quadratics", (
+            "quadratics.factorising", "quadratics.solving", "quadratics.graphs",
+            "quadratics.formula", "quadratics.square", "quadratics.connected")),
+        ("Lines and sequences", (
+            "straight_lines.equations", "straight_lines.perpendicular",
+            "sequences.full")),
+    ),
+    "Geometry": (
+        ("Angles and bearings", (
+            "angles.foundations", "angles.parallel", "angles.triangles",
+            "angles.polygons", "angles.connected", "bearings.full")),
+        ("Circles", (
+            "circle.theorems", "circle.tangents", "circle.connected",
+            "area.circles")),
+        ("Lengths, areas and similarity", (
+            "perimeter.linear", "similarity.lengths", "similarity.volumes")),
+        ("Pythagoras and trigonometry", (
+            "pythagoras.full", "trigonometry.right", "trigonometry.connected",
+            "trigonometry.exact", "trigonometry.sine", "trigonometry.cosine",
+            "trigonometry.area")),
+        ("Transformations and vectors", (
+            "transformation.moves", "transformation.turn", "transformation.scale",
+            "transformation.combine", "vector.full")),
+    ),
+    "Statistics": (
+        ("Collecting and showing data", (
+            "statistics.sampling", "statistics.displays", "statistics.tables",
+            "statistics.pie", "statistics.scatter")),
+        ("Averages and spread", (
+            "averages.full", "statistics.cumulative", "statistics.box",
+            "statistics.histogram")),
+    ),
+}
+
+
 # ---- Catalogue ---------------------------------------------------------
 
 def area_order(area):
@@ -142,6 +197,20 @@ def collections(rows):
         shelf = OLDER if row.get("older") else row["area"]
         grouped.setdefault(shelf, []).append(row)
     return grouped
+
+
+def families(area, rows):
+    """[(name, rows)] for one collection. A short one has a single group with
+    no name."""
+    wanted = {row["key"]: row for row in rows}
+    out = []
+    for name, keys in FAMILIES.get(area, ()):
+        found = [wanted.pop(key) for key in keys if key in wanted]
+        if found:
+            out.append((name, found))
+    if wanted:
+        out.append(("More" if out else "", list(wanted.values())))
+    return out
 
 
 def find_ladders(rows, query):

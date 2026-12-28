@@ -103,6 +103,10 @@ PAGES = (
          "RATES"),
     Page("same_point", "proportion.full", "Same point. Different rules.", 25,
          HIGHER),
+    # Quadratics. One curve on both, seen from the square and then whole.
+    Page("four_short", "quadratics.square", "Where did the four go?", 29, HIGHER),
+    Page("three_ways_in", "quadratics.connected", "One curve, three ways in", 4,
+         HIGHER),
 )
 BY_KEY = {page.key: page for page in PAGES}
 

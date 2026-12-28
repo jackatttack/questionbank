@@ -131,7 +131,8 @@ def simple(value):
         value,
     )
 
-    return value
+    # A space at both ends would put the maths on a line of its own.
+    return value.strip()
 
 
 def maths(content, size=12, colour=None):

@@ -49,16 +49,20 @@ class Canvas:
         self.page = Page(build_pdf(size, self.background, self.ground),
                          size, ground=self.ground)
 
+    def sheet(self):
+        """The paper under the ink, as SVG in tenths of a point."""
+        board, top = self.flat
+        wide, high = (part * 10 for part in self.size)
+        return ['<path fill="#%s" d="M0 0H%dV%dH0z"/>' % (PAPER, wide, high),
+                '<path fill="#%s" d="M0 %dH%dV%dH0z"/>'
+                % (board, top * 10, wide, high)]
+
     def svg(self):
         """The same page as a picture, for a PDF. Tenths of a point."""
-        board, top = self.flat
         wide, high = (part * 10 for part in self.size)
         parts = ['<svg xmlns="http://www.w3.org/2000/svg" '
                  'viewBox="0 0 %d %d">' % (wide, high),
-                 '<path fill="#%s" d="M0 0H%dV%dH0z"/>'
-                 % (PAPER, wide, high),
-                 '<path fill="#%s" d="M0 %dH%dV%dH0z"/>'
-                 % (board, top * 10, wide, high),
+                 *self.sheet(),
                  '<g fill="none" stroke-linecap="round" '
                  'stroke-linejoin="round">']
         for stroke in self.page.strokes:
@@ -77,6 +81,11 @@ class Canvas:
 
     def line(self, x, y, end_x, end_y, colour, width=1.7):
         self.path([(x, y), (end_x, end_y)], colour, width)
+
+    def loose(self, points, colour, width=1.7):
+        """A line that measures nothing: an arrow, or a branch of a tree. It
+        is the same as path here. A themed page may give it a chalky drift."""
+        self.path(points, colour, width)
 
     def box(self, x, y, width, height, colour):
         pen = min(3.2, width / 2, height / 2)

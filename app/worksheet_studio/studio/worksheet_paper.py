@@ -387,8 +387,10 @@ def header(worksheet, title, key):
                 "" if key else words(NOTE))
 
 
-def source(worksheet, title=None, key=False):
-    """The complete Typst document for the questions or the answers."""
+def parts(worksheet, title=None, key=False):
+    """What decides a sheet, as Typst: its measurements, how it chooses, and
+    the questions it chooses from. Another look must start from the same, so
+    that it prints the same questions (themed_worksheet.py)."""
     title = title or worksheet["topic"]
     kit = notation(worksheet["ladder"])
     pair = reasoning.discussion(worksheet["ladder"], worksheet["level"],
@@ -417,8 +419,12 @@ bottom:bottom-margin),fill:cream,footer:context [
     mixed = "+" in worksheet["tier"]
     exercises = ",\n".join(exercise_source(e, kit, key, mixed)
                            for e in worksheet["exercises"] if e["questions"])
-    return "\n".join([
-        STYLE, settings, LAYOUT,
-        "#let exercises = (\n%s,)" % exercises,
+    return [STYLE, settings, LAYOUT, "#let exercises = (\n%s,)" % exercises]
+
+
+def source(worksheet, title=None, key=False):
+    """The complete Typst document for the questions or the answers."""
+    title = title or worksheet["topic"]
+    return "\n".join(parts(worksheet, title, key) + [
         "#%s(exercises, %s)" % ("answers" if key else "questions",
                                 header(worksheet, title, key))])

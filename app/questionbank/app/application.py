@@ -9,7 +9,9 @@ inspection surface, saved sets and PDF delivery.
 
 from copy import deepcopy
 from html import escape
+import json
 import queue
+from types import SimpleNamespace
 
 import console
 import editorkit as ek
@@ -19,12 +21,14 @@ from objc_util import on_main_thread
 from questionbank import gcse, progression, review_queue
 from studio import desk, feedback_panel, stage_reviews
 
-from . import feedback_file, library_data, library_page, review_page
+from . import feedback_file, home_page, library_data, review_page
+from . import topic_page
 from . import ink_desk
 from .facts_desk import FactsDesk
 from .notebook_desk import NotebookDesk
 from . import front_page
 from .visual_browser import VisualLibrary
+from .topic_desk import TopicDesk
 from .worksheet_desk import WorksheetDesk
 
 
@@ -51,17 +55,20 @@ class QuestionBank(desk.Studio):
         self.rows = rows
         self.lookup = {row["key"]: row for row in rows}
         self.preferences = library_data.load_preferences()
-        self.query = ""
+        self.area, self.queries = "", {}     # which page, and its search
 
         self.win = ek.Window(
             "QuestionBank", emoji="📖", key=WINDOW_KEY
         )
         self.win.set_panel_look(**desk.PANEL_LOOK)
+        self.win.set_full_look(             # the same green when it fills the screen
+            background=desk.PANEL_LOOK["panel"], button=desk.PANEL_LOOK["button"],
+            text=desk.PANEL_LOOK["text"], accent=desk.PANEL_LOOK["accent"])
 
         self.bankpage = tiles.Cards(
             self.win,
-            extra_css=library_page.CSS,
-            extra_js=library_page.JS,
+            extra_css=home_page.CSS,
+            extra_js=home_page.JS,
         )
         self.ladder = desk.Inbox(
             self.win, extra_css=desk.CSS + ink_desk.CSS, extra_js=desk.JS
@@ -77,6 +84,7 @@ class QuestionBank(desk.Studio):
         self.facts_desk = FactsDesk(self)
         self.ink_desk = ink_desk.InkDesk(self)
         self.notebook_desk = NotebookDesk(self)
+        self.topic_desk = TopicDesk(self)
 
         self.mail = queue.Queue()
         self.serial = 0
@@ -91,6 +99,7 @@ class QuestionBank(desk.Studio):
         self.feedback = feedback_panel.StageFeedback(self)
         self.ladder.on_field(self.feedback.typed)
         self.bankpage.on_field(self.search_field)
+        self.bankpage.page_margin = 0
         self.bankpage.on_message("library", self.library_action)
 
         for name, tile in (
@@ -120,32 +129,33 @@ class QuestionBank(desk.Studio):
         self.win.show()
         self.win.set_page("Library")
 
+    @property
+    def query(self):
+        return self.queries.get(self.area, "")
+
+    def library_state(self):
+        return SimpleNamespace(area=self.area, query=self.query,
+                               format=self.notebook_desk.format)
+
     def show_library(self):
+        """The home page, or one subject, where it was left."""
         field = fields.text(
             "topic-search",
             value=self.query,
-            placeholder="Search topics and stages…",
+            placeholder="Search %s" % (self.area or "topics and stages"),
             live=True,
         )
-        present(
-            self.bankpage,
-            library_page.page_html(
-                self.rows, self.preferences, field, self.notebook_desk.format),
-        )
+        present(self.bankpage, home_page.page_html(
+            self.rows, self.preferences, field, self.library_state()))
+        self.bankpage.run("window.hmBack(%s);" % json.dumps(self.area))
 
     def refresh_library(self):
-        """Update cards without recreating the search field."""
-        content = library_page.content(
-            self.rows, self.preferences, self.query, self.notebook_desk.format
-        )
-        self.bankpage.run(
-            "window.qbOpenGroups=window.ekKeepers.qbLibrary.keep();"
-        )
-        self.bankpage.patch("#library-content", content)
-        if not self.query:
-            self.bankpage.run(
-                "window.ekKeepers.qbLibrary.restore(window.qbOpenGroups);"
-            )
+        """Update the rows without recreating the search field."""
+        self.bankpage.patch("#library-content", home_page.content(
+            self.rows, self.preferences, self.library_state()))
+        self.bankpage.patch(".hm .tools", home_page.sharing(
+            self.rows, self.preferences, self.area,
+            self.notebook_desk.format) if self.area else "")
 
     def search_field(self, key, text, how):
         if key != "topic-search":
@@ -153,7 +163,7 @@ class QuestionBank(desk.Studio):
         query = text.strip()
         if query == self.query:
             return
-        self.query = query
+        self.queries[self.area] = query
         self.refresh_library()
 
     def update_preferences(self, change, key):
@@ -171,7 +181,7 @@ class QuestionBank(desk.Studio):
     def library_action(self, data):
         command = data["command"]
         if command == "clear":
-            self.query = ""
+            self.queries[self.area] = ""
             self.bankpage.set_field("topic-search", "")
             self.refresh_library()
             return
@@ -180,7 +190,15 @@ class QuestionBank(desk.Studio):
             self.facts_desk.open()
             return
 
+        if command == "continue":
+            self.topic_desk.resume()
+            return
+
         action, _, key = command.partition(":")
+        if action in ("area", "home"):
+            self.area = key
+            self.show_library()
+            return
         if action == "stage":
             key, _, value = key.rpartition(":")
             try:
@@ -191,7 +209,7 @@ class QuestionBank(desk.Studio):
             if not row or not 1 <= number <= len(row["titles"]):
                 console.hud_alert("Stage unavailable", "error")
                 return
-            self.open_ladder(key, (number - 1, number), "search")
+            self.topic_desk.open(row, stage=number)
             return
         if action == "tier":
             def choose(preferences, value):
@@ -211,7 +229,7 @@ class QuestionBank(desk.Studio):
         if action == "pin":
             self.update_preferences(library_data.toggle_pin, key)
         elif action == "open":
-            self.worksheet_desk.open(self.lookup[key])
+            self.topic_desk.open(self.lookup[key])
 
     def open_ladder(self, key, focus=None, label=None):
         """focus is (first, last) stages, counted from 0, or None for all.
@@ -321,9 +339,12 @@ class QuestionBank(desk.Studio):
         if stages:
             under.append("Stage %d" % first if first == last
                          else "Stages %d to %d" % (first, last))
+        main = topic_page.main_colour(row["area"])
         return front_page.source(
             row, self.front_look(), "Set %s" % (sheet["seed"] or "A"),
-            ", ".join(under).capitalize())
+            ", ".join(under).capitalize(),
+            (main, topic_page.wash(main), home_page.GOLD)
+            if self.topic_desk.showing_new(sheet) else None)
 
     def front_page(self, kind):
         """The Studio asks this for each PDF. Its answer keys go without."""

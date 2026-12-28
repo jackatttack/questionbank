@@ -16,6 +16,7 @@ clashes(). A new edition of a ladder needs its own plan, read and placed by a
 person. How to do a ladder, step by step: docs/CARD_WORKFLOW.txt.
 """
 
+from functools import lru_cache
 import re
 from typing import NamedTuple
 
@@ -138,12 +139,188 @@ ANGLES_POLYGONS = Plan("angles.polygons", 2, (
     Place("shared_side", "before", 19, "geometry.angles.poly_gap"),
 ))
 
+# Transformations. Each ladder draws the arrows and rays at first and then takes
+# them away, so a card comes as they go, or once the questions have found it.
+MOVED, MIRROR = "geometry.translation.", "geometry.reflection."
+ROTATED, CENTRE = "geometry.rotation.", "geometry.rotation_centre."
+ENLARGED, COMBINED = "geometry.enlargement.", "geometry.combined_"
+TRANSFORM_MOVES = Plan("transformation.moves", 1, (
+    Place("slide", "before", 7, MOVED + "translate_shape"),
+    Place("hinge", "after", 11, MIRROR + "on_mirror"),
+    Place("fold", "before", 15, MIRROR + "reflect_shape"),
+    Place("hidden_fold", "after", 20, MIRROR + "find_mirror"),
+))
+
+TRANSFORM_TURN = Plan("transformation.turn", 1, (
+    Place("trace_arrow", "after", 3, "geometry.turning.trace_shape"),
+    Place("turn_pin", "before", 8, ROTATED + "turn_point"),
+    Place("two_joins", "after", 16, CENTRE + "corner_fits"),
+    Place("half_pin", "before", 19, CENTRE + "half_centre"),
+))
+
+# One triangle three times, and only the scale factor changes. The last two are
+# Higher.
+TRANSFORM_SCALE = Plan("transformation.scale", 1, (
+    Place("twice", "before", 4, ENLARGED + "enlarge_point"),
+    Place("extend", "after", 12, "geometry.enlargement_centre.rays_meet"),
+    Place("reverse_ray", "before", 21, "geometry.negative_enlargement.negative_point"),
+    Place("reverse_half", "after", 24, "geometry.negative_enlargement.negative_shape"),
+))
+
+# Stages 13 and 14 are between last_first and pass_on. Practice begins at 15.
+TRANSFORM_COMBINE = Plan("transformation.combine", 1, (
+    Place("order", "after", 1, COMBINED + "order.order_matters"),
+    Place("mirror_gap", "after", 5, COMBINED + "mirrors.mirror_pair"),
+    Place("mirrors_meet", "after", 6, COMBINED + "mirrors.mirror_pair"),
+    Place("last_first", "after", 10, COMBINED + "undo.undo_point"),
+    Place("pass_on", "before", 15, COMBINED + "single.draw_two"),
+))
+
+# Fractions and Mixed number skills. The bars are the ladders' own, redrawn so
+# that the same length is divided again.
+PARTS, SKILLS = "number.fraction_", "number.mixed."
+FRACTIONS_UNDERSTANDING = Plan("fractions.understanding", 1, (
+    Place("equal_units", "after", 3, PARTS + "meaning.unequal_parts"),
+    Place("whole_groups", "before", 8, "number.mixed_numbers.to_mixed"),
+    Place("more_marks", "after", 12, PARTS + "compare.between"),
+    Place("gap", "after", 16, PARTS + "amount.reverse"),
+))
+
+# pages and book_back are one book. The second is Higher, and starts at its end.
+FRACTIONS_PROBLEMS = Plan("fractions.problems", 1, (
+    Place("pages", "after", 2, PARTS + "amount.successive"),
+    Place("close", "before", 6, PARTS + "compare.close"),
+    Place("book_back", "before", 8, PARTS + "amount.reverse_successive"),
+))
+
+MIXED_SKILLS = Plan("number.mixed", 1, (
+    Place("nested", "after", 3, SKILLS + "nested"),
+    Place("whole_only", "after", 6, SKILLS + "rounding"),
+    Place("seconds", "before", 8, SKILLS + "units"),
+    Place("split_pay", "before", 10, SKILLS + "pay"),
+    Place("no_total", "before", 17, SKILLS + "no_total"),
+))
+
+# Indices and Standard form. The laws are found from numbers first, and a card
+# comes once the questions have been past the idea it gathers.
+INDEX, SHIFT = "number.indices.", "number.ten_shift."
+STANDARD, WORKED = "number.standard_form.", "number.standard_calculation."
+USED = "number.standard_application."
+INDICES = Plan("indices.full", 2, (
+    Place("groups", "after", 10, INDEX + "power"),
+    Place("cover", "before", 12, INDEX + "which_law"),
+    Place("down", "after", 14, INDEX + "negative"),
+    Place("fraction_turn", "after", 17, INDEX + "negative_fraction_base"),
+    Place("read_flip", "before", 23, "number.fractional_indices.negative"),
+    Place("same_base", "before", 30, "number.index_equations.linear_exponents"),
+))
+
+STANDARD_WRITING = Plan("standard_form.writing", 1, (
+    Place("columns", "after", 6, SHIFT + "shift_rule"),
+    Place("whole_count", "before", 14, STANDARD + "internal_zeros"),
+    Place("zero_count", "before", 19, STANDARD + "internal_zeros"),
+    Place("trade", "after", 25, STANDARD + "missing_power"),
+    Place("zoom", "after", 31, STANDARD + "compare"),
+))
+
+# ordinary and match_power ask the same sum. Stages 15 and 16 find the second
+# way between them.
+STANDARD_CALCULATING = Plan("standard_form.calculating", 1, (
+    Place("ordinary", "after", 3, WORKED + "add"),
+    Place("regroup", "before", 6, WORKED + "renormalise"),
+    Place("whole_index", "after", 12, WORKED + "divide"),
+    Place("match_power", "before", 17, WORKED + "add"),
+))
+
+# The signal and the microscope are whole stories, so their cards wait for the
+# last question.
+STANDARD_PROBLEMS = Plan("standard_form.problems", 1, (
+    Place("pulse", "after", 1, USED + "distance"),
+    Place("same_unit", "after", 2, USED + "scale_model"),
+    Place("edge", "after", 5, USED + "volume"),
+    Place("interval", "before", 12, USED + "bound_perimeter"),
+))
+
+# Angles and Bearings. The questions find each relationship, and its card then
+# gives one picture to carry into the stages that use it with no help.
+ANGLE, BEARING = "geometry.angles.", "geometry.bearings."
+ANGLES_FOUNDATIONS = Plan("angles.foundations", 1, (
+    Place("one_total", "before", 10, ANGLE + "line_multi"),
+    Place("across", "before", 15, ANGLE + "crossing_find"),
+))
+
+# inside is the drawing from families, asked again. Stage 13 asks whether every
+# acute angle is equal, so two_tracks waits until it is over.
+ANGLES_PARALLEL = Plan("angles.parallel", 1, (
+    Place("families", "before", 6, ANGLE + "parallel_find"),
+    Place("inside", "before", 10, ANGLE + "parallel_name"),
+    Place("two_tracks", "after", 13, ANGLE + "multi_transversal"),
+    Place("sum_first", "before", 17, ANGLE + "parallel_solve"),
+))
+
+ANGLES_TRIANGLES = Plan("angles.triangles", 1, (
+    Place("share_base", "before", 8, ANGLE + "iso_apex"),
+    Place("outside", "before", 13, ANGLE + "ext_apply"),
+))
+
+# Stage 9 has the student decide to add a line, and stage 12 finds the equal
+# halves, so those two cards come after them.
+ANGLES_CONNECTED = Plan("angles.connected", 1, (
+    Place("top_line", "before", 6, ANGLE + "connect_between"),
+    Place("bend", "after", 9, ANGLE + "connect_route"),
+    Place("half_diagonals", "after", 12, ANGLE + "connect_diagonal"),
+    Place("equate", "before", 15, ANGLE + "parallel_solve"),
+))
+
+BEARINGS = Plan("bearings.full", 1, (
+    Place("long_turn", "before", 12, BEARING + "reflex"),
+    Place("return_trip", "before", 17, BEARING + "reverse"),
+    Place("journey_corner", "before", 22, BEARING + "interior"),
+    Place("components", "before", 27, BEARING + "components"),
+))
+
 # Stages 1 to 6 meet the squares and write the equation. Stage 7 solves it.
 PYTHAGORAS = Plan("pythagoras.full", 2, (
     Place("squares", "before", 7, "geometry.pythagoras.hypotenuse_find"),
     Place("missing_side", "before", 9, "geometry.pythagoras.leg_find"),
     Place("half_isosceles", "before", 16, "geometry.pythagoras.hidden_use"),
     Place("across_cuboid", "before", 25, "geometry.pythagoras.solid_exact"),
+))
+
+# join and turn_b end Foundation. The rest come once their idea has been met,
+# and crossing after the first crossing that is worked through in steps.
+VECTOR = "geometry.vector_"
+VECTOR_FULL = Plan("vector.full", 1, (
+    Place("join", "before", 4, VECTOR + "columns.add_columns"),
+    Place("turn_b", "before", 6, VECTOR + "columns.subtract_columns"),
+    Place("via_o", "after", 13, VECTOR + "routes.write_route"),
+    Place("part", "before", 20, VECTOR + "division.divided_route"),
+    Place("past", "before", 21, VECTOR + "division.past_the_end"),
+    Place("multiple", "after", 23, VECTOR + "proof.prove_parallel"),
+    Place("shared", "after", 25, VECTOR + "proof.prove_collinear"),
+    Place("crossing", "after", 28, VECTOR + "proof.compare_routes"),
+))
+
+# semi and joined have the same half circle. Only joined is Higher.
+AROUND, CURVED = "algebra.linear_model.", "geometry.perimeter_algebra."
+PERIMETER_LINEAR = Plan("perimeter.linear", 1, (
+    Place("actual_width", "before", 3, AROUND + "perimeter"),
+    Place("whole_bracket", "before", 5, AROUND + "perimeter"),
+    Place("notch", "before", 6, AROUND + "perimeter"),
+    Place("equal_edges", "before", 7, AROUND + "equal_perimeters"),
+    Place("semi", "before", 10, CURVED + "semicircle"),
+    Place("joined", "before", 11, CURVED + "single_cap"),
+))
+
+# whole starts at A for both triangles. leftover is the same picture, and takes
+# the top piece away.
+MATCHED = "geometry.similar_triangles."
+SIMILARITY_LENGTHS = Plan("similarity.lengths", 1, (
+    Place("there_back", "before", 6, "geometry.similar_lengths.scale_down"),
+    Place("angle_pair", "before", 11, MATCHED + "triangle_side"),
+    Place("whole", "before", 15, MATCHED + "triangle_side"),
+    Place("leftover", "before", 16, MATCHED + "leftover_side"),
+    Place("cross", "before", 17, MATCHED + "triangle_side"),
 ))
 
 # Tiles give k² at stage 2, and cubes give k³ at stage 8. Stage 9 needs both.
@@ -155,9 +332,30 @@ SIMILARITY_VOLUMES = Plan("similarity.volumes", 1, (
     Place("square_units", "before", 17, "geometry.cubic_units.convert_area"),
 ))
 
-# Stages 5 to 7 find the rule and stage 8 doubles. The card opens the halving.
+# Stages 5 to 7 find the rule and stage 8 doubles. centre opens the halving.
+# Each of the others comes after the stage that lets a student find the idea.
+ROUND = "geometry.circles."
 CIRCLE_THEOREMS = Plan("circle.theorems", 1, (
-    Place("centre", "before", 9, "geometry.circles.circle_centre"),
+    Place("centre", "before", 9, ROUND + "circle_centre"),
+    Place("diameter_turn", "before", 14, ROUND + "circle_semicircle"),
+    Place("same_chord", "before", 17, ROUND + "circle_segment"),
+    Place("across_chord", "before", 20, ROUND + "circle_opposite"),
+    Place("split_chord", "before", 24, ROUND + "circle_chord_length"),
+))
+
+CIRCLE_TANGENTS = Plan("circle.tangents", 1, (
+    Place("touch", "before", 3, ROUND + "tangent_right"),
+    Place("two_tangents", "before", 8, ROUND + "tangent_length"),
+    Place("tangent_base", "after", 9, ROUND + "tangent_isosceles"),
+    Place("choose_vertex", "after", 15, ROUND + "tangent_applies"),
+    Place("follow_ab", "before", 18, ROUND + "tangent_alternate"),
+    Place("other_ray", "before", 20, ROUND + "tangent_other"),
+))
+
+CIRCLE_CONNECTED = Plan("circle.connected", 1, (
+    Place("radii_chain", "before", 3, ROUND + "connected_radii"),
+    Place("two_alternates", "after", 12, ROUND + "connected_alternate"),
+    Place("hidden_diameter", "after", 14, ROUND + "connected_pythagoras"),
 ))
 
 # Each of these comes after its ladder has let the student find the idea, and
@@ -219,6 +417,48 @@ QUADRATICS_SOLVING = Plan("quadratics.solving", 1, (
     Place("two_roots", "after", 4, "algebra.quadratic_equation.bracket_square"),
     Place("zero_product", "before", 10, "algebra.quadratic_equation.brackets"),
     Place("zero_first", "before", 14, "algebra.quadratic_equation.rearranged"),
+))
+
+# Stages 1 to 6 build the square in pieces, so the picture waits for stage 7.
+# Stage 22 asks how many solutions there could be, before two_steps finds them.
+SQUARED = "algebra.complete_square."
+QUADRATICS_SQUARE = Plan("quadratics.square", 1, (
+    Place("corner_gap", "before", 7, SQUARED + "monic"),
+    Place("signed_corner", "before", 8, SQUARED + "monic"),
+    Place("two_corners", "before", 13, SQUARED + "general"),
+    Place("lowest_value", "before", 17, SQUARED + "extreme"),
+    Place("two_steps", "before", 23, SQUARED + "undo"),
+))
+
+# Foundation ends at stage 18. Stage 5 asks what is wrong with a curve, so
+# smooth_plot comes after it. Stages 19 to 21 find what three_anchors uses.
+CURVE = "algebra.quadratic_graph."
+QUADRATICS_GRAPHS = Plan("quadratics.graphs", 1, (
+    Place("smooth_plot", "after", 5, CURVE + "judge"),
+    Place("read_across", "before", 17, CURVE + "solve_graph"),
+    Place("three_anchors", "before", 22, CURVE + "sketch"),
+    Place("halfway_roots", "before", 23, CURVE + "turn_algebra"),
+))
+
+# Stages 14 and 15 ask what a number inside the root means, and what an error
+# on a calculator means. count_crossings sums them up, so it comes after both.
+BY_FORMULA = "algebra.quadratic_formula."
+QUADRATICS_FORMULA = Plan("quadratics.formula", 1, (
+    Place("sign_slots", "before", 4, BY_FORMULA + "substitute"),
+    Place("two_entries", "before", 6, BY_FORMULA + "agree"),
+    Place("zero_then_read", "before", 10, BY_FORMULA + "rearranged"),
+    Place("keep_root", "before", 13, BY_FORMULA + "exact"),
+    Place("count_crossings", "after", 15, BY_FORMULA + "discriminant"),
+))
+
+# Stages 1 to 4 let the student choose a method, so they have no card. Three
+# cards come after the student has built the same model a step at a time.
+LINKED = "algebra.quadratic_connections."
+QUADRATICS_CONNECTED = Plan("quadratics.connected", 2, (
+    Place("photo_frame", "after", 6, LINKED + "interpret_border"),
+    Place("largest_area", "after", 8, LINKED + "greatest"),
+    Place("both_coordinates", "before", 10, LINKED + "intersect"),
+    Place("pin_the_curve", "after", 13, LINKED + "rebuild_roots"),
 ))
 
 # Stages 1 and 2 ask what is possible and what counts. Stage 16 starts from a
@@ -407,9 +647,15 @@ PLANS = {(plan.ladder, plan.version): plan for plan in (
     LINEAR, FACTORS, FRACTIONS_CALCULATING, PERCENTAGES, SURDS, FORMULAE,
     INEQUALITIES, EXPANDING, FACTORISING, SIMULTANEOUS, CIRCLE_THEOREMS,
     AREA_CIRCLES, TRIGONOMETRY_EXACT, ANGLES_POLYGONS, PYTHAGORAS,
-    SIMILARITY_VOLUMES, SEQUENCES, STRAIGHT_LINES, PERPENDICULAR,
+    ANGLES_FOUNDATIONS, ANGLES_PARALLEL, ANGLES_TRIANGLES, ANGLES_CONNECTED,
+    BEARINGS, INDICES, STANDARD_WRITING, STANDARD_CALCULATING,
+    STANDARD_PROBLEMS, TRANSFORM_MOVES, TRANSFORM_TURN, TRANSFORM_SCALE,
+    TRANSFORM_COMBINE, FRACTIONS_UNDERSTANDING, FRACTIONS_PROBLEMS,
+    MIXED_SKILLS, CIRCLE_TANGENTS, CIRCLE_CONNECTED,
+    VECTOR_FULL, PERIMETER_LINEAR, SIMILARITY_LENGTHS, SIMILARITY_VOLUMES, SEQUENCES, STRAIGHT_LINES, PERPENDICULAR,
     ALGEBRAIC_FRACTIONS, SIMPLIFYING, SUBSTITUTION, QUADRATICS_FACTORISING,
-    QUADRATICS_SOLVING, PROBABILITY, PROBABILITY_TREES, HISTOGRAM, CUMULATIVE,
+    QUADRATICS_SOLVING, QUADRATICS_SQUARE, QUADRATICS_GRAPHS,
+    QUADRATICS_FORMULA, QUADRATICS_CONNECTED, PROBABILITY, PROBABILITY_TREES, HISTOGRAM, CUMULATIVE,
     BOX, DISPLAYS, PIE, SCATTER, AVERAGES, TABLES, SAMPLING,
     TRIGONOMETRY_RIGHT, TRIGONOMETRY_SINE, TRIGONOMETRY_COSINE,
     TRIGONOMETRY_AREA, TRIGONOMETRY_CONNECTED, RATIO_SHARING,
@@ -533,16 +779,28 @@ def runs(plan, first, last):
 
 # ---- Card numbers ------------------------------------------------------
 
-def asks(question, works_out):
+@lru_cache(maxsize=1024)
+def looked_for(works_out):
+    """(the parts that must be there, the pattern that decides)."""
+    parts = works_out.replace("−", "-").split(" … ")
+    return parts, re.compile(
+        r"(?<![\w.(])(?<![+\-−×÷] )" + ".*".join(map(re.escape, parts))
+        + r"(?![\w(])(?!\.\d)(?! [+\-×÷])")
+
+
+def lines_of(question):
+    """Each line of a question by itself, and all of them together."""
+    prompt = [str(line) for line in question.get("prompt", ())]
+    lines = [str(question.get("expression", "")), " ".join(prompt)] + prompt
+    return [line.replace("−", "-") for line in lines]
+
+
+def asks(question, works_out, lines=None):
     """Whether a question contains what a card works out, as a whole. Part of
     a longer sum or number does not count. "…" stands for any words."""
-    wanted = ".*".join(map(re.escape, works_out.replace("−", "-").split(" … ")))
-    pattern = (r"(?<![\w.(])(?<![+\-−×÷] )" + wanted
-               + r"(?![\w(])(?!\.\d)(?! [+\-×÷])")
-    prompt = [str(line) for line in question.get("prompt", ())]
-    lines = [question.get("expression", ""), " ".join(prompt)] + prompt
-    return any(re.search(pattern, str(line).replace("−", "-"))
-               for line in lines)
+    parts, pattern = looked_for(works_out)
+    return any(all(part in line for part in parts) and pattern.search(line)
+               for line in (lines_of(question) if lines is None else lines))
 
 
 def marked(question, mark, given=None):
@@ -552,9 +810,10 @@ def marked(question, mark, given=None):
                                     else given))
 
 
-def repeats(question, card, given=None):
+def repeats(question, card, given=None, lines=None):
     given = givens(question) if given is None and card.marks else given
-    return (any(asks(question, words) for words in card.shows)
+    lines = lines_of(question) if lines is None else lines
+    return (any(asks(question, words, lines) for words in card.shows)
             or any(marked(question, mark, given) for mark in card.marks))
 
 
@@ -569,19 +828,38 @@ class Seen(NamedTuple):
     #                          different question gives a number the card uses
 
 
-def survey(module, cards, sets):
-    """{card key: Seen}. One walk through the sets, however many cards."""
+def reads_givens(cards, near):
+    """Whether a question of this form needs its givens read for these cards.
+
+    Reading them is slow. They only decide anything for a mark that names the
+    question's form, or names none, and for the numbers a card lists as near."""
+    marks = [mark for card in cards for mark in card.marks]
+    every = (any(not mark.forms for mark in marks)
+             or near and any(card.near for card in cards))
+    forms = {form for mark in marks for form in mark.forms}
+    return lambda form: every or form in forms
+
+
+def survey(module, cards, sets, near=True):
+    """{card key: Seen}. One walk through the sets, however many cards.
+
+    With near=False nothing is reused, which is quicker. The rest is the same."""
+    needed = reads_givens(cards, near)
+    wanted = None if near else {
+        fact[0] for card in cards for mark in card.marks for fact in mark.facts}
     first = {card.key: [] for card in cards}
     others, turned, answered = ({card.key: set() for card in cards}
                                 for _ in range(3))
     latest = dict.fromkeys(first, 0)
     reused_ = {card.key: {} for card in cards}
     for seed, question, place in every_question(module, sets):
-        given, form = givens(question), question.get("form")
+        form = question.get("form")
+        given = givens(question, wanted) if needed(form) else set()
+        lines = lines_of(question)
         for card in cards:
             key = card.key
-            if not repeats(question, card, given):
-                for fact in given & set(card.near):
+            if not repeats(question, card, given, lines):
+                for fact in given & set(card.near) if near else ():
                     places, seeds = reused_[key].setdefault(fact, ([], set()))
                     seeds.add(seed)
                     if seed == 0:

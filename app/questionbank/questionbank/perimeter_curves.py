@@ -6,8 +6,7 @@ Preserve exact symbolic values until a question explicitly asks
 for a rounded answer or supplies an approximation for pi.
 """
 
-import sympy as sp
-
+from .lazy_sympy import sp
 from . import connections
 from . import curved_perimeter as curved
 from .linear_questions import display, linear
@@ -138,11 +137,11 @@ def make(key, model, target, geometry_level, algebra_level,
 
     coefficient = curved.perimeter(
         model, supplied_pi
-    ).coeff(curved.X)
+    ).coeff(curved.unknown())
 
     constant = curved.perimeter(
         model, supplied_pi
-    ).subs(curved.X, 0)
+    ).subs(curved.unknown(), 0)
 
     right = sp.sympify(record["right"])
     remaining = sp.expand(right - constant)
@@ -162,7 +161,7 @@ def make(key, model, target, geometry_level, algebra_level,
     if constant != 0:
         steps.append({
             "action": "Remove the constant term from both sides.",
-            "left": str(coefficient * curved.X),
+            "left": str(coefficient * curved.unknown()),
             "right": str(remaining),
         })
 

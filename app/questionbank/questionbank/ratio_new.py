@@ -37,11 +37,13 @@ MOST_IN_RATIO = 15        # the largest number in a ratio that is an answer
 
 def simplest(values):
     """Whole numbers in the same ratio, as small as possible."""
-    values = [F(value) for value in values]
-    scale = 1
-    for value in values:
-        scale = scale * value.denominator // gcd(scale, value.denominator)
-    whole = [int(value * scale) for value in values]
+    whole = list(values)
+    if any(type(value) is not int for value in whole):
+        whole = [F(value) for value in whole]
+        scale = 1
+        for value in whole:
+            scale = scale * value.denominator // gcd(scale, value.denominator)
+        whole = [int(value * scale) for value in whole]
     shared = 0
     for value in whole:
         shared = gcd(shared, value)
@@ -89,8 +91,8 @@ EXTRA = pool((500, 100, 114, 20), (
     (grams, plain, dear, more)
     for grams in (400, 500, 1000) for more in (20, 25, 50)
     for plain in range(80, 320, 4) for dear in range(plain + 4, plain + 90, 2)
-    if F(plain * 100, grams).denominator == 1
-    and F(dear * 10000, grams * (100 + more)).denominator == 1
+    if plain * 100 % grams == 0
+    and dear * 10000 % (grams * (100 + more)) == 0
     and 0 < abs(F(plain, grams) - F(dear * 100, grams * (100 + more)))
     * 100 <= 3))
 
@@ -463,7 +465,9 @@ def chains():
         for r, s in ((2, 5), (3, 2), (4, 3), (2, 3), (5, 2), (3, 4)):
             for m, n in pairs_:
                 for u, v in pairs_:
-                    abc = simplest((F(m, n) * F(q, p), 1, F(v, u) * F(r, s)))
+                    # a : b is mq : np and b : c is us : vr
+                    abc = simplest((m * q * u * s, n * p * u * s,
+                                    n * p * v * r))
                     if (max(abc) <= 9 and len(set(abc)) == 3
                             and (p, q) != (r, s)):
                         found.append((p, q, m, n, r, s, u, v))

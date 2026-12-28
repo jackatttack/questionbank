@@ -684,7 +684,10 @@ LAYOUT = {
 }
 
 
-def source(sheet, key=False, cards=False, grades=True, stages=None):
+def source(sheet, key=False, cards=False, grades=True, stages=None,
+           style=STYLE):
+    """style is the Typst that every page starts with. One that also has a
+    look, such as themed_paper.Style, supplies the page and its heading."""
     edition = (sheet["ladder"], sheet["version"])
     if edition not in EDITIONS:
         raise ValueError("Unknown ladder edition: %s v%s" % edition)
@@ -695,7 +698,7 @@ def source(sheet, key=False, cards=False, grades=True, stages=None):
         # grades, stages); imported lazily so Studio starts fast.
         from importlib import import_module
         module = import_module("." + renderer, __package__)
-        return module.source(sheet, STYLE, key=key, cards=cards,
+        return module.source(sheet, style, key=key, cards=cards,
                              grades=grades, stages=stages)
     starts = settings["answers"] if key else settings["practice"]
     first, last = stages or (1, len(sheet["sections"]))
@@ -723,7 +726,8 @@ footer:context text(size:9pt,fill:forest)[%s  ·  Set %s #h(1fr) #counter(page).
             "#h(1fr) #counter(page)",
         )
 
-    parts = [STYLE, page]
+    look = None if cards else getattr(style, "look", None)
+    parts = [style, look.page_style(cards, title) if look else page]
     estimates = None
     boundary = None
     challenge = None
@@ -734,7 +738,8 @@ footer:context text(size:9pt,fill:forest)[%s  ·  Set %s #h(1fr) #counter(page).
         boundary = progression.transition(sheet)
         challenge = progression.challenge(sheet)
         from . import teaching_margin
-        parts.append(teaching_margin.practice_style(grades))
+        if not look:
+            parts.append(teaching_margin.practice_style(grades))
         if grades:
             estimates = teaching_margin.estimates(sheet)
 
@@ -790,6 +795,16 @@ footer:context text(size:9pt,fill:forest)[%s  ·  Set %s #h(1fr) #counter(page).
 #v(4pt)%s#v(18pt)"""
                 % (page_label, label, title, text(subtitle))
             )
+
+            if look:
+                crossed = None
+                if challenge_page:
+                    crossed = ("HIGHER COMPLETE   /   Q%d"
+                               % challenge["questions"], page_label)
+                elif transition_page:
+                    crossed = ("FOUNDATION COMPLETE   /   Q1–%d"
+                               % boundary["foundation_questions"], page_label)
+                parts[-1] = look.opening(title, text(subtitle), crossed)
 
             if challenge_page:
                 parts[-1] = parts[-1].replace(

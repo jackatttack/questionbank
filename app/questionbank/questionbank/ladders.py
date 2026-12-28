@@ -6,6 +6,7 @@ Role: plan, check · Part of: questionbank/ladders · Pure
 import hashlib
 import json
 from . import linear_ladder, connections
+from .spacing import hint
 from . import perimeter_full, factorising_v3
 from . import fraction_ladder, ratio_ladder, ratio_family
 from . import expanding_v2
@@ -161,9 +162,27 @@ def extend(bank):
     return bank
 
 
+WRITER = json.JSONEncoder(sort_keys=True, separators=(",", ":"))
+
+
+def written(data):
+    """The exact text that every ID is made from. Changing it changes them all."""
+    return WRITER.encode(data)
+
+
+def fingerprint(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 def digest(data):
-    raw = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
-    return hashlib.sha256(raw).hexdigest()
+    return fingerprint(written(data))
+
+
+def joined(parts):
+    """written(), for a dict whose values are written already. Its names are
+    plain words, such as teaching_steps."""
+    return "{%s}" % ",".join(
+        '"%s":%s' % (name, parts[name]) for name in sorted(parts))
 
 
 def parent(key):
@@ -179,30 +198,42 @@ def homework(bank, key, seed):
 
 
 def build(bank, key, seed, plan=None):
-    """plan is an earlier edition of the ladder, or None for today's."""
+    """plan is an earlier edition of the ladder, or None for today's.
+
+    An ID is the digest of everything in a question or sheet. Writing it all out
+    is slow, so each part is written once, and joined to make the larger ones."""
     plan = plan or LADDERS[key]
-    groups = []
+    groups, texts = [], []
     seen = set()
     for name, items in plan.sections(seed):
         if not items:
             raise ValueError("Empty section " + name)
+        questions = []
         for item in items:
             connections.check_placement(
                 bank, plan.TOPIC, item, getattr(plan, "PLACEMENTS", ())
             )
             visible = item.get("prompt", item.get("display", item["expression"]))
-            signature = digest([visible, item.get("figure")])
+            parts = {name: written(value) for name, value in item.items()}
+            signature = written(visible), parts.get("figure", "null")
             if signature in seen:
                 raise ValueError("Duplicate prompt " + str(visible))
             seen.add(signature)
-            from .spacing import hint
             item["layout"] = hint(item)
-            item["id"] = digest(item)
+            parts["layout"] = written(item["layout"])
+            item["id"] = fingerprint(joined(parts))
+            parts["id"] = written(item["id"])
+            questions.append(joined(parts))
         groups.append(dict(title=name, questions=items))
+        texts.append(joined({"title": written(name),
+                             "questions": "[%s]" % ",".join(questions)}))
     sheet = dict(
         topic=plan.TOPIC, ladder=key, version=plan.VERSION, seed=seed, sections=groups
     )
-    sheet["id"] = digest(sheet)
+    parts = {name: written(value) for name, value in sheet.items()
+             if name != "sections"}
+    parts["sections"] = "[%s]" % ",".join(texts)
+    sheet["id"] = fingerprint(joined(parts))
     return sheet
 
 

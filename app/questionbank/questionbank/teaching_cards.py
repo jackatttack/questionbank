@@ -7,11 +7,20 @@ Only authored examples are registered. Empty selection means the whole deck.
 """
 from fractions import Fraction
 
+from .angle_cards import ANGLES
+from .circle_cards import CIRCLES
+from .fraction_cards import FRACTIONS
+from .perimeter_cards import PERIMETER
+from .power_cards import POWERS
 from .proportion_cards import PROPORTION, RATES
+from .quadratic_cards import QUADRATICS
 from .ratio_cards import RATIO
 from .statistics_cards import BOOK_CLUB, RACE_DAY, SPORTS_DAY
+from .similar_cards import SIMILAR
 from .teaching_card import Card, Mark
+from .transform_cards import TRANSFORMATIONS
 from .trig_cards import TRIGONOMETRY
+from .vector_cards import VECTORS
 
 
 NUMBER = (
@@ -42,7 +51,7 @@ NUMBER = (
     Card("surds", "surds.full", "Surds", "Simplify fully.", ("√117",)),
     Card("rationalise", "surds.full", "A root on the bottom",
          "Simplify, so that there is\nno root on the bottom.", ("26/(√13)",), 2),
-)
+) + POWERS + FRACTIONS
 
 
 # The angle at the centre. The drawing, its sum and the clash check all start
@@ -204,7 +213,7 @@ GEOMETRY = (
          ("tan(90°)",),
          recall="tan 90° has no value, and there is no other angle to use "
                 "instead. The card comes straight after the student finds it."),
-)
+) + ANGLES + CIRCLES + SIMILAR + PERIMETER + VECTORS
 
 # Every kind of question that wants a rule from a sequence's terms.
 NTH_FORMS = tuple("sequence.linear." + kind for kind in (
@@ -340,7 +349,7 @@ ALGEBRA = (
          "Solve for x.", ("(x + 7)(x - 12) = 0", "(x - 12)(x + 7) = 0")),
     Card("zero_first", "quadratics.solving", "Quadratic equations",
          "Solve for x.", ("x² = 6x + 40",)),
-)
+) + QUADRATICS
 
 # ---- Probability -------------------------------------------------------
 
@@ -392,11 +401,12 @@ PROBABILITY = (
 
 STATISTICS = RACE_DAY + SPORTS_DAY + BOOK_CLUB
 CARDS = (NUMBER + GEOMETRY + ALGEBRA + PROBABILITY + STATISTICS + TRIGONOMETRY
-         + RATIO + RATES + PROPORTION)
+         + RATIO + RATES + PROPORTION + TRANSFORMATIONS)
 GROUPS = {"number": NUMBER, "geometry": GEOMETRY, "algebra": ALGEBRA,
           "probability": PROBABILITY, "statistics": STATISTICS,
           "trigonometry": TRIGONOMETRY, "ratio": RATIO,
           "rates": RATES, "proportion": RATES + PROPORTION,
+          "transformations": TRANSFORMATIONS,
           "race": RACE_DAY, "sports": SPORTS_DAY, "books": BOOK_CLUB,
           "all": CARDS}
 BY_KEY = {card.key: card for card in CARDS}

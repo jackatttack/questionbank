@@ -1,14 +1,14 @@
-"""The illustrated QuestionBank teaching library.
+"""The look that the Facts cards and the earlier ladder menu share.
 
 Role: present · Part of: questionbank/app · Pure
 
-Builds the library surface from catalogue records and teacher preferences.
-Cards and pin controls send separate actions to the application host.
+    CSS                 its colours, headings and grids
+    tier_marks(tier)    F, H or both
+
+The Library itself is home_page.py.
 """
 
-from html import escape
-
-from . import covers, catalogue_data, library_data
+from . import library_data
 
 
 # ---- Settings (editable) -----------------------------------------------
@@ -241,229 +241,11 @@ body{
 }
 """
 
-JS = """
-ekTouch.buttons('data-library',function(node){
-    var command=node.getAttribute('data-library');
-    if(command==='expand'||command==='collapse'){
-        document.querySelectorAll('.qbl .family').forEach(function(group){
-            group.open=command==='expand';
-        });
-        return;
-    }
-    ekSend('library',{command:command});
-});
-window.ekKeepers=window.ekKeepers||{};
-window.ekKeepers.qbLibrary={
-    keep:function(){
-        return Array.from(document.querySelectorAll('.qbl .family[open]'))
-            .map(function(group){return group.id;});
-    },
-    restore:function(ids){
-        if(!ids)return;
-        document.querySelectorAll('.qbl .family').forEach(function(group){
-            group.open=ids.indexOf(group.id)>=0;
-        });
-    }
-};
-"""
 
-
-# ---- Library components ------------------------------------------------
+# ---- Shared marks ------------------------------------------------------
 
 def tier_marks(tier):
     """F, H or both, from a row's tier such as 'Foundation + Higher'."""
     return "".join(
         '<span class="tier %s">%s</span>' % (name.lower(), name[0])
         for name in library_data.TIERS[1:] if name in tier)
-
-
-def tier_choice(chosen):
-    return '<div class="tiers">%s</div>' % "".join(
-        '<span class="%s" data-library="tier:%s" role="button">%s</span>'
-        % ("chosen" if name == chosen else "", name, name)
-        for name in library_data.TIERS)
-
-
-def icon(row):
-    background = covers.PAPERS.get(row["area"], "#edf3e9")
-    return (
-        '<div class="family-icon" style="background:%s">%s</div>'
-        % (background, covers.illustration(row["key"], row["title"]))
-    )
-
-
-def card(row, pins, query=""):
-    key = escape(row["key"], quote=True)
-    title = escape(row["title"])
-    background = covers.PAPERS.get(row["area"], "#edf3e9")
-    pinned = row["key"] in pins
-
-    if row["stages"] is None:
-        info = "Open ladder"
-    else:
-        info = "%d stages · %d questions" % (
-            row["stages"], row["questions"])
-
-    # Keep stage actions beside the topic button so a tap has one target.
-    links = [
-        '<span class="stage-match" role="button" data-library="stage:%s:%d">'
-        '<b>Stage %d ›</b>%s</span>' % (key, number, number, escape(stage))
-        for number, stage in library_data.stage_matches(row, query)
-    ] if query else []
-    match = links[0] if links else ""
-    if len(links) > 1:
-        match += (
-            '<details class="more-stages"><summary>%d more</summary>%s</details>'
-            % (len(links) - 1, "".join(links[1:]))
-        )
-
-    return (
-        '<div class="book">'
-        '<div class="book-main" data-library="open:%s">'
-        '<div class="book-art" style="background:%s">%s</div>'
-        '<div class="book-label"><div class="book-name">%s</div>'
-        '<div class="book-info">%s</div></div></div>%s'
-        '<span class="bookmark%s" data-library="pin:%s" '
-        'role="button" aria-label="%s %s">%s</span></div>'
-        % (
-            key, background,
-            covers.illustration(row["key"], row["title"]),
-            title, tier_marks(row["tier"]) + info, match,
-            " chosen" if pinned else "", key,
-            "Unpin" if pinned else "Pin", title,
-            "★" if pinned else "☆",
-        )
-    )
-
-
-def grid(rows, pins, query=""):
-    layout = "book-grid search-grid" if query else "book-grid"
-    return '<div class="%s">%s</div>' % (layout, "".join(
-        card(row, pins, query) for row in rows
-    ))
-
-
-def heading(title, right=""):
-    return (
-        '<div class="section-title"><h2>%s</h2>%s</div>'
-        % (escape(title), right)
-    )
-
-
-def recent_row(row):
-    return (
-        '<div class="recent" data-library="open:%s">%s'
-        '<div class="recent-name">%s</div>'
-        '<span class="recent-arrow">›</span></div>'
-        % (escape(row["key"], quote=True), icon(row), escape(row["title"]))
-    )
-
-
-def send_button(name, rows, ready):
-    """Every ladder in this group as one folder. ready is "pdf" or
-    "goodnotes", and the small button beside it swaps them. The words change
-    while they are made (notebook_desk.py), and then a tap stops it."""
-    if not ready or len(rows) < 2 or name == catalogue_data.OLDER:
-        return ""
-    return (
-        '<div class="family-tools"><span class="small-action" id="send-%s" '
-        'data-library="send:%s">%s</span>'
-        '<span class="small-action" data-library="format:%s">%s</span></div>'
-        % (escape(name.lower()), escape(name), send_words(len(rows), ready),
-           *(("goodnotes", "Use GoodNotes") if ready == "pdf" else
-             ("pdf", "Use PDF"))))
-
-
-def send_words(count, ready="goodnotes"):
-    return ("Share all %d as PDFs" if ready == "pdf" else
-            "✎ Send all %d to GoodNotes") % count
-
-
-def family(area, rows, pins, ready=False):
-    return (
-        '<details class="family" id="collection-%s">'
-        '<summary>%s<div class="family-title">%s</div>'
-        '<span class="family-count">%d %s</span></summary>'
-        '%s</details>'
-        % (
-            escape(area.lower().replace(" ", "-")), icon(rows[0]), escape(area), len(rows),
-            "ladder" if len(rows) == 1 else "ladders",
-            send_button(area, rows, ready) + grid(rows, pins),
-        )
-    )
-
-
-def content(rows, preferences, query="", ready=False):
-    """ready is what whole groups are sent as, or nothing for no button."""
-    pins = preferences["pins"]
-    tier = preferences.get("tier", "All")
-    rows = library_data.in_tier(rows, tier)
-    parts = [tier_choice(tier)]
-
-    if query.strip():
-        matches = library_data.search(rows, query)
-        parts.append(heading(
-            "%d result%s" % (
-                len(matches), "" if len(matches) == 1 else "s"),
-            '<span class="clear" data-library="clear">Clear</span>',
-        ))
-        if matches:
-            parts.append(grid(matches, pins, query))
-        else:
-            parts.append('<div class="empty">No matching topics or stages.</div>')
-        return "".join(parts)
-
-    pinned = library_data.selected(rows, pins)
-    recent = library_data.selected(rows, preferences["recent"])
-
-    if pinned:
-        parts.append(heading("Pinned"))
-        parts.append(send_button("Pinned", pinned, ready))
-        parts.append(grid(pinned, pins))
-
-    if recent:
-        parts.append(heading("Recently opened"))
-        parts.extend(recent_row(row) for row in recent[:3])
-
-    parts.append(heading("Collections"))
-    parts.append(
-        '<div class="family-tools">'
-        '<span class="small-action" data-library="expand">Expand all</span>'
-        '<span class="small-action" data-library="collapse">Collapse all</span>'
-        '</div>'
-    )
-
-    for area, items in catalogue_data.collections(rows).items():
-        parts.append(family(area, items, pins, ready))
-
-    if not pinned:
-        parts.append(
-            '<div class="empty">Tap a star to pin a favourite ladder.</div>'
-        )
-    return "".join(parts)
-
-
-FACTS_LINK = (
-    '<div class="facts-link" data-library="facts" role="button">'
-    '<span><b>Facts cards</b><small>The key facts for every ladder</small>'
-    '</span><i>›</i></div>'
-)
-
-
-def page_html(rows, preferences, search_field, ready=False):
-    current = library_data.in_use(rows)
-    stage_count = sum(row["stages"] or 0 for row in current)
-    subtitle = "%d teaching ladders" % len(current)
-    if all(row["stages"] is not None for row in rows):
-        subtitle += " · %d stages" % stage_count
-
-    return (
-        '<div class="qbl">'
-        '<div class="eyebrow">GCSE Mathematics</div>'
-        '<h1>Teaching library</h1>'
-        '<div class="subtitle">%s</div>'
-        '%s'
-        '<div class="searchbox">%s</div>'
-        '<div id="library-content">%s</div></div>'
-        % (subtitle, FACTS_LINK, search_field, content(rows, preferences, ready=ready))
-    )

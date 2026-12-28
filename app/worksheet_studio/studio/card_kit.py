@@ -193,19 +193,19 @@ class Moves:
     def sign_ink(self):
         return CHALK if self.ink == FOREST else self.ink
 
-    def carry(self, a, b):
+    def carry(self, a, b, colour=RUST):
         """A term moves over the sign and lands in the next line."""
-        self.swoop(*a.below, *b.above)
+        self.swoop(*a.below, *b.above, colour)
 
-    def drop(self, a, b):
+    def drop(self, a, b, colour=RUST):
         """A number in front moves over, and lands underneath the others."""
         (x, y), way = a.below, 1 if b.x > a.x else -1
         stop, under = b.left if way > 0 else b.right
         self.canvas.path([(x + (stop - x) * t ** 5,
                            y + (under - y) * (2 * t - t * t))
-                          for t in [i / 60 for i in range(61)]], RUST, 3)
+                          for t in [i / 60 for i in range(61)]], colour, 3)
         for dy in (-9, 9):
-            self.canvas.line(stop, under, stop - 14 * way, under + dy, RUST, 3)
+            self.canvas.line(stop, under, stop - 14 * way, under + dy, colour, 3)
 
     def lift(self, a, b, bulge=60):
         """A bottom moves up to the other side, where it multiplies."""
@@ -248,18 +248,18 @@ class Moves:
     def equals(self, x, y, size=28):
         self.canvas.text(x, y, "=", size, CHALK, 60, True)
 
-    def label(self, x, y, text, size=16, room=170):
-        self.canvas.text(x, y, text, size, RUST, room)
+    def label(self, x, y, text, size=16, room=170, colour=RUST):
+        self.canvas.text(x, y, text, size, colour, room)
 
-    def swoop(self, x, y, u, v):
+    def swoop(self, x, y, u, v, colour=RUST):
         """A term moving over the equals sign, ending in an arrow."""
         points = []
         for i in range(61):
             t = i / 60
             points.append((x + (u - x) * t * t * (3 - 2 * t), y + (v - y) * t))
-        self.canvas.path(points, RUST, 3)
+        self.canvas.path(points, colour, 3)
         for dx in (-9, 9):
-            self.canvas.line(u, v, u + dx, v - 13, RUST, 3)
+            self.canvas.line(u, v, u + dx, v - 13, colour, 3)
 
     def divide(self, y, down, number, total, tile_x=172, eq=310, right=390,
                size=28, wide=54, high=56):
@@ -286,19 +286,28 @@ class Moves:
             self.canvas.line(stop, under, stop - 14, under + dy, RUST, 3)
 
 
-def question_page(c, card, given):
-    """The front of a card. given is a tuple of lines, or a function that
-    draws. The question sits under the rule."""
-    c.text(300, 116, card.title, 42, PAPER, bold=True)
+def givens(c, given):
+    """What a front gives: a tuple of lines, or a function that draws."""
     if callable(given):
         given(c)
     else:
         for i, line in enumerate(given):
             c.text(300, 404 + 92 * (i - (len(given) - 1) / 2), line, 44, GOLD,
                    508, True)
+
+
+def question_page(c, card, given):
+    """The front of a card, with its givens. The question sits under the
+    rule."""
+    c.text(300, 116, card.title, 42, PAPER, bold=True)
+    givens(c, given)
     c.line(38, 680, 562, 680, "8cb2bf")
     for i, words in enumerate(card.question.splitlines()):
-        c.text(300, 737 + 41 * i, words, 19, PAPER)
+        if any(letter in words for letter in "𝐚𝐛"):
+            from .vector_kit import phrase             # it uses this file
+            phrase(c, 300, 737 + 41 * i, words, 21, PAPER, (PAPER, PAPER), False)
+        else:
+            c.text(300, 737 + 41 * i, words, 19, PAPER)
 
 
 def result(canvas, answer, check, rule=""):

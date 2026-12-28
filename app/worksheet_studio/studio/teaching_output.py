@@ -18,7 +18,7 @@ from questionbank import teaching_cards
 from . import (
     algebra_cards, book_club_cards, geometry_cards, number_cards,
     probability_cards, proportion_cards, race_day_cards, rates_cards, ratio_cards,
-    sports_day_cards, trig_cards)
+    sports_day_cards, transform_cards, trig_cards)
 from .card_ink import BLUE, FOREST, PAPER, Canvas
 
 # The cards of a family, its name, who draws it, and its board colour.
@@ -34,6 +34,7 @@ FAMILIES = (
     (teaching_cards.RATIO, "RATIO", ratio_cards, BLUE),
     (teaching_cards.RATES, "RATES", rates_cards, BLUE),
     (teaching_cards.PROPORTION, "PROPORTION", proportion_cards, BLUE),
+    (teaching_cards.TRANSFORMATIONS, "TRANSFORMATIONS", transform_cards, BLUE),
 )
 
 

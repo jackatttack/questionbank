@@ -26,6 +26,10 @@ import re
 
 NUMBER = r"\d+(?:\.\d+)?"
 UNIT = r" ?(?:mm|cm|km|m)\b(?!²)"
+# Everything words() can give. diagram_givens skips it for a card that wants
+# none of these.
+KINDS = {"ratio", "inverse", "two angles and a side", "two sides and an angle",
+         "arms", "three sides", "area and arm"}
 RATIOS = {("opposite", "hypotenuse"): "sin", ("adjacent", "hypotenuse"): "cos",
           ("opposite", "adjacent"): "tan"}
 

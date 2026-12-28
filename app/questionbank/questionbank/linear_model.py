@@ -17,6 +17,7 @@ The returned records contain only JSON-compatible values.
 import ast
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache
 
 
 # ---- Exact linear arithmetic ------------------------------------------
@@ -90,7 +91,12 @@ def reduce_expression(source):
     source = source.strip()
     if len(source) > 500:
         raise ValueError("Expression is too long")
+    return reduced(source)
 
+
+@lru_cache(maxsize=4096)
+def reduced(source):
+    """The same text always reduces to the same Linear, which cannot change."""
     try:
         tree = ast.parse(source, mode="eval")
     except SyntaxError as error:

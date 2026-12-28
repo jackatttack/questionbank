@@ -57,8 +57,13 @@ def time_axis(edges, title="Time (minutes)"):
 
 def below(edges, counts, cut):
     """How many are below cut, if every class is evenly spread."""
-    return sum(c * min(max(F(cut) - a, 0), b - a) / F(b - a)
-               for a, b, c in zip(edges, edges[1:], counts))
+    found = F(0)
+    for a, b, count in zip(edges, edges[1:], counts):
+        if cut >= b:
+            found += count
+        elif cut > a:
+            found += count * (F(cut) - a) / (b - a)
+    return found
 
 
 def certain_and_possible(edges, counts, cut):

@@ -81,8 +81,8 @@ def drawing(key):
         "Georgia,Times New Roman,serif", "Libertinus Serif")
 
 
-def chalk(key, colour, accent):
-    """The same drawing as chalk on a coloured board."""
+def chalk(key, colour, accent, svg=None):
+    """The same drawing as chalk on a coloured board. svg is another cover."""
     inks = {
         covers.PINE: CREAM, covers.INK: CREAM,
         covers.CLAY: accent, covers.ORANGE: accent,
@@ -91,7 +91,7 @@ def chalk(key, colour, accent):
         covers.MINT: mix(colour, CREAM, .2),
         covers.PEACH: mix(colour, accent, .3),
     }
-    svg = drawing(key)
+    svg = svg or drawing(key)
     # The whites of a drawing are all "#fffdf" and one more figure.
     for last in "567":
         inks["#fffdf" + last] = mix(colour, CREAM, .1)
@@ -137,12 +137,13 @@ def crossing(row, ink):
             % (ink, content(row["crossing"])))
 
 
-def source(row, look=LOOK, label="Set A", under=None):
+def source(row, look=LOOK, label="Set A", under=None, colours=None):
+    """colours is (the main one, a pale one, an accent), or the usual ones."""
     if look == "off":
         return ""
     if look not in LOOKS:
         raise ValueError("Unknown front page: %s" % look)
-    colour, pale, accent = COLOURS.get(row["area"], OTHER)
+    colour, pale, accent = colours or COLOURS.get(row["area"], OTHER)
     light = look == "light"
     ground, title = (CREAM, colour) if light else (colour, CREAM)
     if light:

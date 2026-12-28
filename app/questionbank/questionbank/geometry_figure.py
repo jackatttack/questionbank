@@ -19,6 +19,7 @@ from . import geometry_constructions as geo
 # ---- Contract rules --------------------------------------------------
 
 KIND = "composite_geometry"
+VERTICES = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 VERSION = 1
 EPSILON = 1e-8
 ANGLE_TOLERANCE = 1e-6
@@ -33,6 +34,8 @@ def need(condition, message):
 
 
 def identity(name):
+    if type(name) is str and name in VERTICES:
+        return name
     need(isinstance(name, str) and name.isascii()
          and name.isalpha() and name.isupper() and len(name) == 1,
          "Expected a single uppercase vertex identity")

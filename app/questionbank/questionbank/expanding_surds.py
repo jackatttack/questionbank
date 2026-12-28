@@ -9,8 +9,8 @@ Authored inputs retain their original square factors.
 
 from random import Random
 from math import isqrt
-from copy import deepcopy
 
+from .copying import copied
 from . import connections
 from . import expanding_plan as plan
 from .expanding_questions import item, maths, words, signature
@@ -119,8 +119,8 @@ def product(left, right):
     result = collect(products)
 
     return {
-        "left": deepcopy(left),
-        "right": deepcopy(right),
+        "left": copied(left),
+        "right": copied(right),
         "cells": cells,
         "raw": raw,
         "products": products,
@@ -201,8 +201,8 @@ def connect(q, expanding, surds, intention,
 
 
 def expansion(key, left, right, hidden=False):
-    original_left = deepcopy(left)
-    original_right = deepcopy(right)
+    original_left = copied(left)
+    original_right = copied(right)
 
     source = (
         written(left) if len(left) == 1 else bracket(left)

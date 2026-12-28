@@ -129,7 +129,7 @@ class FactsDesk:
         self.request(self.rows())
 
     def read(self, row, back):
-        """Open one card large. back is "wall" or "menu"."""
+        """Open one card large. back is "wall", "menu" or "topic"."""
         self.practice_set = 0
         self.row, self.back = row, back
         self.failed = ""
@@ -137,13 +137,16 @@ class FactsDesk:
         self.draw_reader()
         self.app.win.show_sheet(self.reader)
         self.wanted = row["key"]
-        self.request([row] if back == "menu" else self.rows())
+        self.request([row] if back in ("menu", "topic") else self.rows())
 
     def leave_reader(self):
         if self.back == "menu":
             row = self.row
             self.put_away()
             self.app.worksheet_desk.open(row)
+        elif self.back == "topic":
+            self.put_away()
+            self.app.topic_desk.again()
         else:
             self.show_wall()
 
