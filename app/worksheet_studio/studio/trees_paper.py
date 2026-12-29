@@ -4,16 +4,37 @@ Role: present · Part of: worksheet_studio/probability · Pure
 Labels sit on a paper-coloured backing. A missing fork still reserves the
 same space as a complete one, so pupils can finish it by hand.
 """
+import re
+
 from questionbank import probability_trees as plan
 
 from . import probability_paper, stage_paper
-from .probability_paper import prose
+
+
+# You lose a game. You do not miss it. The questions were saved with an M, so
+# it becomes an L as it is printed, on the trees and in the answers.
+ROUTE = re.compile(r"\b(?=[WM]*M)[WM]{1,2}\b")
+
+
+def lettered(text):
+    return re.sub(r"\bmiss\b", "lose", re.sub(r"\bMiss\b", "Lose", ROUTE.sub(
+        lambda found: found[0].replace("M", "L"), text)))
+
+
+def prose(value, size=11, colour=None):
+    value = str(value)
+    return probability_paper.prose(
+        value if "one miss" in value else lettered(value), size, colour)
 
 
 def drawing(fig, width, height, tones=None):
     """tones gives each route its own colour, such as {"WM": "#007257"}."""
     if fig["kind"] == "probability":
         return probability_paper.drawing(fig, width, height)
+    if "M" in fig["branches"]:
+        fig = dict(fig, routes=[lettered(route) for route in fig["routes"]],
+                   branches={lettered(path): chance for path, chance
+                             in fig["branches"].items()})
     branches = fig["branches"]
     routes = fig["routes"]
     contents = fig["counters"]

@@ -3,127 +3,136 @@
 Role: plan, check · Part of: questionbank/ladders · Pure
 """
 
+from collections.abc import MutableMapping
 import hashlib
+import importlib
 import json
-from . import linear_ladder, connections
+from . import connections, wording
 from .spacing import hint
-from . import perimeter_full, factorising_v3
-from . import fraction_ladder, ratio_ladder, ratio_family
-from . import expanding_v2
-from . import substitution_v2, algebraic_fractions_v2
-from . import formulae_v2, surds_v2
-from . import straight_lines_v2
-from . import exact_trig
-from . import indices
-from . import bearings
-from . import pythagoras
-from . import angles_foundations
-from . import angles_parallel
-from . import angles_triangles
-from . import angles_polygons
-from . import angles_connected
-from . import trig_connected
-from . import trig_area
-from . import trig_cosine
-from . import trig_sine
-from . import circle_area
-from . import mixed_problems
-from . import shorter_ladders
-from . import averages
-from . import factors
-from . import quadratics_factorising
-from . import quadratics_solving
-from . import quadratics_graphs
-from . import quadratics_formula
-from . import quadratics_square
-from . import quadratics_connected
-from . import circle_theorems
-from . import circle_tangents
-from . import circle_connected
-from . import probability_foundations
-from . import probability_trees
-from . import standard_form
-from . import percentages
-from . import sequences
-from . import inequalities
-from . import displays
-from . import tables
-from . import pie
-from . import sampling
-from . import scatter
-from . import histogram
-from . import cumulative
-from . import box
-from . import similarity
-from . import moves
-from . import turn
-from . import scale
-from . import combine
-from . import vectors
 from .catalogue import REASONING, CONNECTED
 
-LADDERS = {
-    "expanding.full": expanding_v2,
-    "factorising.full": factorising_v3,
-    "linear.full": linear_ladder,
-    perimeter_full.KEY: perimeter_full,
-    fraction_ladder.KEY: fraction_ladder,
-    ratio_ladder.KEY: ratio_ladder,
-    **{ladder.KEY: ladder for ladder in ratio_family.LADDERS},
-    **{ladder.KEY: ladder for ladder in shorter_ladders.LADDERS},
-    substitution_v2.KEY: substitution_v2,
-    formulae_v2.KEY: formulae_v2,
-    algebraic_fractions_v2.KEY: algebraic_fractions_v2,
-    surds_v2.KEY: surds_v2,
-    exact_trig.KEY: exact_trig,
-    straight_lines_v2.KEY: straight_lines_v2,
-    indices.KEY: indices,
-    bearings.KEY: bearings,
-    pythagoras.KEY: pythagoras,
-    angles_foundations.KEY: angles_foundations,
-    angles_parallel.KEY: angles_parallel,
-    angles_triangles.KEY: angles_triangles,
-    angles_polygons.KEY: angles_polygons,
-    angles_connected.KEY: angles_connected,
-    trig_connected.KEY: trig_connected,
-    trig_area.KEY: trig_area,
-    trig_cosine.KEY: trig_cosine,
-    trig_sine.KEY: trig_sine,
-    circle_area.KEY: circle_area,
-    mixed_problems.KEY: mixed_problems,
-    averages.KEY: averages,
-    factors.KEY: factors,
-    quadratics_factorising.KEY: quadratics_factorising,
-    quadratics_solving.KEY: quadratics_solving,
-    quadratics_graphs.KEY: quadratics_graphs,
-    quadratics_formula.KEY: quadratics_formula,
-    quadratics_square.KEY: quadratics_square,
-    quadratics_connected.KEY: quadratics_connected,
-    circle_theorems.KEY: circle_theorems,
-    circle_tangents.KEY: circle_tangents,
-    circle_connected.KEY: circle_connected,
-    probability_foundations.KEY: probability_foundations,
-    probability_trees.KEY: probability_trees,
-    standard_form.KEY: standard_form,
-    percentages.KEY: percentages,
-    sequences.KEY: sequences,
-    inequalities.KEY: inequalities,
-    displays.KEY: displays,
-    tables.KEY: tables,
-    pie.KEY: pie,
-    sampling.KEY: sampling,
-    scatter.KEY: scatter,
-    histogram.KEY: histogram,
-    cumulative.KEY: cumulative,
-    box.KEY: box,
-    similarity.KEY: similarity,
-    moves.KEY: moves,
-    turn.KEY: turn,
-    scale.KEY: scale,
-    combine.KEY: combine,
-    vectors.KEY: vectors,
+# Key -> module name in this package, or (module_name,) for a module that
+# exposes a LADDERS tuple of objects with .KEY attributes.
+_LADDER_SPECS = {
+    "expanding.full": "expanding_v2",
+    "factorising.full": "factorising_v3",
+    "linear.full": "linear_ladder",
+    "perimeter.linear": "perimeter_full",
+    "fractions.full": "fraction_ladder",
+    "ratio.full": "ratio_ladder",
+    "ratio.sharing": ("ratio_family",),
+    "proportion.full": ("ratio_family",),
+    "ratio.problems": ("ratio_family",),
+    "trigonometry.right": ("shorter_ladders",),
+    "simplifying.full": ("shorter_ladders",),
+    "simultaneous.linear": ("shorter_ladders",),
+    "standard_form.writing": ("shorter_ladders",),
+    "standard_form.calculating": ("shorter_ladders",),
+    "standard_form.problems": ("shorter_ladders",),
+    "fractions.understanding": ("shorter_ladders",),
+    "fractions.calculating": ("shorter_ladders",),
+    "fractions.problems": ("shorter_ladders",),
+    "straight_lines.equations": ("shorter_ladders",),
+    "straight_lines.perpendicular": ("shorter_ladders",),
+    "similarity.lengths": ("shorter_ladders",),
+    "similarity.volumes": ("shorter_ladders",),
+    "substitution.full": "substitution_v2",
+    "formulae.full": "formulae_v2",
+    "algebraic_fractions.full": "algebraic_fractions_v2",
+    "surds.full": "surds_v2",
+    "trigonometry.exact": "exact_trig",
+    "straight_lines.full": "straight_lines_v2",
+    "indices.full": "indices",
+    "bearings.full": "bearings",
+    "pythagoras.full": "pythagoras",
+    "angles.foundations": "angles_foundations",
+    "angles.parallel": "angles_parallel",
+    "angles.triangles": "angles_triangles",
+    "angles.polygons": "angles_polygons",
+    "angles.connected": "angles_connected",
+    "trigonometry.connected": "trig_connected",
+    "trigonometry.area": "trig_area",
+    "trigonometry.cosine": "trig_cosine",
+    "trigonometry.sine": "trig_sine",
+    "area.circles": "circle_area",
+    "number.mixed": "mixed_problems",
+    "averages.full": "averages",
+    "factors.full": "factors",
+    "quadratics.factorising": "quadratics_factorising",
+    "quadratics.solving": "quadratics_solving",
+    "quadratics.graphs": "quadratics_graphs",
+    "quadratics.formula": "quadratics_formula",
+    "quadratics.square": "quadratics_square",
+    "quadratics.connected": "quadratics_connected",
+    "circle.theorems": "circle_theorems",
+    "circle.tangents": "circle_tangents",
+    "circle.connected": "circle_connected",
+    "probability.foundations": "probability_foundations",
+    "probability.trees": "probability_trees",
+    "standard_form.full": "standard_form",
+    "percentages.full": "percentages",
+    "sequences.full": "sequences",
+    "inequalities.full": "inequalities",
+    "statistics.displays": "displays",
+    "statistics.tables": "tables",
+    "statistics.pie": "pie",
+    "statistics.sampling": "sampling",
+    "statistics.scatter": "scatter",
+    "statistics.histogram": "histogram",
+    "statistics.cumulative": "cumulative",
+    "statistics.box": "box",
+    "similarity.full": "similarity",
+    "transformation.moves": "moves",
+    "transformation.turn": "turn",
+    "transformation.scale": "scale",
+    "transformation.combine": "combine",
+    "vector.full": "vectors",
 }
 
+
+class _LazyLadders(MutableMapping):
+    """Load each ladder module on first access while preserving dict semantics."""
+
+    def __init__(self, specs):
+        self._specs = dict(specs)
+        self._cache = {}
+
+    def __getitem__(self, key):
+        if key in self._cache:
+            return self._cache[key]
+        if key not in self._specs:
+            raise KeyError(key)
+        spec = self._specs[key]
+        if isinstance(spec, tuple):
+            mod = importlib.import_module("." + spec[0], __package__)
+            for ladder in mod.LADDERS:
+                self._cache.setdefault(ladder.KEY, ladder)
+            return self._cache[key]
+        mod = importlib.import_module("." + spec, __package__)
+        self._cache[key] = mod
+        return mod
+
+    def __setitem__(self, key, value):
+        self._specs.setdefault(key, None)
+        self._cache[key] = value
+
+    def __delitem__(self, key):
+        if key not in self._specs:
+            raise KeyError(key)
+        self._specs.pop(key, None)
+        self._cache.pop(key, None)
+
+    def __iter__(self):
+        return iter(self._specs)
+
+    def __len__(self):
+        return len(self._specs)
+
+    def __contains__(self, key):
+        return key in self._specs
+
+
+LADDERS = _LazyLadders(_LADDER_SPECS)
 
 def extend(bank):
     add = bank.form
@@ -248,7 +257,9 @@ def student(sheet):
         items = []
         for q in group["questions"]:
             if "prompt" in q:
-                item = {"prompt": list(q["prompt"])}
+                item = {"prompt": [
+                    wording.plainer(sheet["ladder"], sheet["version"], line)
+                    for line in q["prompt"]]}
             else:
                 item = {"display": q.get("display", q["expression"])}
             for key in ("figure", "domain", "shapes"):

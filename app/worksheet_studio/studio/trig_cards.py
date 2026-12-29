@@ -136,6 +136,50 @@ def pair_front(labels, words, left=LEFT):
     return draw
 
 
+def two_places_back(c):
+    """BC swings from C like a gate, and meets the line below twice."""
+    angle, short, long = trig.TWO_PLACES
+    unit, a = 22, (92, 392)
+    across, up = (long * turn(radians(angle)) for turn in (cos, sin))
+    reach = sqrt(short ** 2 - up ** 2)
+    top = a[0] + across * unit, a[1] - up * unit
+    near, far = (a[0] + (across + way * reach) * unit for way in (-1, 1))
+    c.line(*a, 556, a[1], INK, 2.5)
+    c.line(*a, *top, INK, 3)
+    c.loose([(top[0] + short * unit * cos(radians(turn)),
+              top[1] - short * unit * sin(radians(turn)))
+             for turn in range(-145, -34, 3)], "9db3ad", 2)
+    for x, colour, side in ((near, RED, -20), (far, GREEN, 22)):
+        c.line(*top, x, a[1], colour, 4)
+        c.circle(x, a[1], 6, colour, colour)
+        c.text(x, a[1] + 24, "B", 22, colour, bold=True)
+        c.text((x + top[0]) / 2 + side, (a[1] + top[1]) / 2 + (
+            26 if side < 0 else -6), short, 22, colour, bold=True)
+    c.text(a[0] - 6, a[1] + 24, "A", 22, INK, bold=True)
+    c.text(top[0], top[1] - 22, "C", 22, INK, bold=True)
+    c.text((a[0] + top[0]) / 2 - 24, (a[1] + top[1]) / 2 - 14, long, 22, INK)
+    corner(c, a, 0, angle, 44, degrees_of(angle), INK, 17)
+    c.text(300, 456, "BC can swing. It meets the line in two places.", 18, INK, 520)
+    value = long * sin(radians(angle)) / short
+    first = round(degrees(asin(value)), 1)
+    c.text(300, 508, "sin(B) = %d × sin(%d°) ÷ %d = %.3f" % (
+        long, angle, short, value), 21, BLUE, 540)
+    c.text(150, 562, "B = %.1f°" % first, 26, GREEN, 250, True)
+    c.text(424, 562, "B = 180° − %.1f° = %.1f°" % (first, 180 - first), 20, RED,
+           310, True)
+    c.text(300, 614, "Your calculator only gives you the first one.", 18, INK, 520)
+    result(c, "%.1f° or %.1f°" % (first, 180 - first),
+           "%d + %.1f is less than 180, so both of them fit." % (
+               angle, 180 - first), "The two angles at B add up to 180°.")
+
+
+def two_places_front(c):
+    angle, short, long = trig.TWO_PLACES
+    for y, words in ((284, "Angle A = %d°" % angle), (370, "AC = %d cm" % long),
+                     (456, "BC = %d cm" % short)):
+        c.text(300, y, words, 38, GOLD, bold=True)
+
+
 def degrees_of(angle):
     return "%d°" % angle
 
@@ -514,6 +558,7 @@ FRONTS = {
                                               degrees_of(RIGHT))),
     "sine_side": pair_front((str(trig.SIDE), "x"), (degrees_of(LEFT),
                                                     degrees_of(RIGHT))),
+    "two_places": two_places_front,
     "sine_angle": pair_front((str(trig.TWO_SIDES[1]), str(trig.TWO_SIDES[0])),
                              ("x", degrees_of(RIGHT)), OTHER),
     "two_arms": arms_front(("b", "c", "a"), "A"),
@@ -538,6 +583,7 @@ BACKS = {
     "inverse_tan": ("Go back from the ratio", inverse_tan_back),
     "opposite_pairs": ("Look across the triangle", opposite_pairs_back),
     "sine_side": ("Put the sides on top", sine_side_back),
+    "two_places": ("Two triangles fit", two_places_back),
     "sine_angle": ("Put the sines on top", sine_angle_back),
     "two_arms": ("Find the two arms", two_arms_back),
     "across_side": ("Remember the square root", across_side_back),

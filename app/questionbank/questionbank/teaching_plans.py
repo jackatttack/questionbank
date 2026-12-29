@@ -54,15 +54,21 @@ LINEAR = Plan("linear.full", 3, (
     Place("two_moves", "before", 4, "algebra.linear_two_step.add"),
     Place("whole_term", "before", 5,
           "algebra.linear_two_step.reversed_difference"),
+    Place("bar_covers", "before", 6, "algebra.linear_two_step.grouped_division"),
     Place("both_sides", "before", 8, "algebra.linear_balance.one_constant"),
     Place("minus_bracket", "before", 13, "algebra.linear_brackets.subtract"),
+    Place("both_bottoms", "before", 15, "algebra.linear_fractions.both_sides"),
     Place("two_fractions", "before", 16,
           "algebra.linear_fractions.different_denominators"),
+    Place("call_it_x", "before", 18, "algebra.linear_model.sum"),
+    Place("x_goes", "before", 22, "algebra.linear_reason.identity"),
+    Place("x_below", "before", 24, "algebra.linear_rational.shift"),
 ))
 
 FACTORS = Plan("factors.full", 1, (
     Place("primes", "before", 8, "number.primes.test"),
     Place("hcf", "before", 19, "number.hcf.venn"),
+    Place("pick_powers", "before", 24, "number.hcf.given_factors"),
 ))
 
 FRACTIONS_CALCULATING = Plan("fractions.calculating", 1, (
@@ -74,6 +80,9 @@ FRACTIONS_CALCULATING = Plan("fractions.calculating", 1, (
 
 PERCENTAGES = Plan("percentages.full", 1, (
     Place("build", "before", 8, "number.percent_amount.build"),
+    Place("one_factor", "before", 15, "number.percentage_change.multiplier"),
+    Place("sale_pair", "before", 16, "number.percentage_change.read_multiplier"),
+    Place("price_return", "before", 21, "number.percentage_change.percent_change"),
     Place("reverse", "before", 24, "number.percentage_change.before_change"),
     Place("change", "before", 26, "number.percentage_change.up_and_down"),
     Place("interest", "before", 28, "number.percentage_repeated.compound_balance"),
@@ -81,6 +90,10 @@ PERCENTAGES = Plan("percentages.full", 1, (
 
 SURDS = Plan("surds.full", 2, (
     Place("surds", "before", 2, "number.surds.simplify"),
+    Place("root_groups", "before", 7, "number.surds.collect"),
+    Place("hidden_root", "before", 8, "number.surds.simplify_collect"),
+    Place("root_square", "after", 10, "number.surds.multiply"),
+    Place("root_pair", "before", 16, "number.surd_expand.conjugate"),
     Place("rationalise", "before", 17, "number.rationalise.single"),
 ))
 
@@ -89,6 +102,8 @@ FORMULAE = Plan("formulae.full", 2, (
     Place("subject_bracket", "before", 11, "algebra.subject.bracket"),
     Place("subject_below", "before", 13, "algebra.subject.denominator"),
     Place("subject_twice", "before", 19, "algebra.subject_repeated.both_sides"),
+    Place("top_and_bottom", "before", 25,
+          "algebra.subject_repeated.denominator"),
 ))
 
 INEQUALITIES = Plan("inequalities.full", 2, (
@@ -100,16 +115,27 @@ INEQUALITIES = Plan("inequalities.full", 2, (
 
 EXPANDING = Plan("expanding.full", 2, (
     Place("minus_outside", "before", 4, "algebra.expand.negative"),
+    Place("letter_outside", "before", 5, "algebra.expand.monomial"),
+    Place("take_bracket", "before", 9, "algebra.expand_collect.subtract_bracket"),
     Place("two_brackets", "before", 13, "algebra.expand_double.grid"),
+    Place("square_bracket", "before", 16, "algebra.expand_double.square"),
+    Place("six_boxes", "before", 20, "algebra.expand_polynomial.quadratic_linear"),
 ))
 
 FACTORISING = Plan("factorising.full", 3, (
+    Place("take_out", "before", 3, "algebra.factor_common.numeric"),
+    Place("take_out_x", "before", 5, "algebra.factor_common.combined"),
     Place("two_numbers", "before", 9, "algebra.factor_monic.positive"),
+    Place("no_middle", "before", 11, "algebra.difference_squares.monic"),
+    Place("split_middle", "before", 15, "algebra.factor_non_monic.positive"),
 ))
 
 SIMULTANEOUS = Plan("simultaneous.linear", 2, (
     Place("eliminate", "before", 7, "algebra.simultaneous.first_value"),
     Place("make_match", "before", 14, "algebra.simultaneous.solve_one"),
+    Place("scale_pair", "before", 17, "algebra.simultaneous.solve_two"),
+    Place("shared_point", "before", 27, "algebra.simultaneous.read_graph"),
+    Place("swap_expression", "before", 30, "algebra.simultaneous.substitute"),
 ))
 
 # All of these come after the questions that let the student find the idea.
@@ -273,6 +299,7 @@ ANGLES_CONNECTED = Plan("angles.connected", 1, (
 ))
 
 BEARINGS = Plan("bearings.full", 1, (
+    Place("stand_here", "before", 5, BEARING + "north_line"),
     Place("long_turn", "before", 12, BEARING + "reflex"),
     Place("return_trip", "before", 17, BEARING + "reverse"),
     Place("journey_corner", "before", 22, BEARING + "interior"),
@@ -284,6 +311,7 @@ PYTHAGORAS = Plan("pythagoras.full", 2, (
     Place("squares", "before", 7, "geometry.pythagoras.hypotenuse_find"),
     Place("missing_side", "before", 9, "geometry.pythagoras.leg_find"),
     Place("half_isosceles", "before", 16, "geometry.pythagoras.hidden_use"),
+    Place("sketch_distance", "before", 18, "geometry.pythagoras.distance"),
     Place("across_cuboid", "before", 25, "geometry.pythagoras.solid_exact"),
 ))
 
@@ -370,6 +398,7 @@ SEQUENCES = Plan("sequences.full", 1, (
 
 LINES = "algebra.straight_lines."
 STRAIGHT_LINES = Plan("straight_lines.equations", 1, (
+    Place("how_steep", "before", 11, LINES + "grad_tri_unit"),
     Place("gradient", "before", 14, LINES + "grad_frac_unit"),
     Place("read_line", "before", 20, LINES + "graph_eq_supported"),
     Place("two_points", "before", 25, LINES + "two_pt_eq"),
@@ -396,11 +425,13 @@ SIMPLIFYING = Plan("simplifying.full", 3, (
     Place("like_terms", "before", 6, "algebra.collect.two_variables"),
     Place("powers", "before", 9, "algebra.collect.powers"),
     Place("add_or_times", "before", 16, "algebra.products.squared"),
+    Place("divide_terms", "before", 19, "algebra.products.quotient"),
     Place("power_covers", "before", 21, "algebra.products.powers"),
 ))
 
 SUBSTITUTION = Plan("substitution.full", 2, (
     Place("hidden_times", "before", 2, "algebra.substitute.single"),
+    Place("two_negatives", "before", 10, "algebra.substitute.negative"),
     Place("negative_in", "before", 11, "algebra.substitute.subtract_negative"),
     Place("square_first", "before", 17, "algebra.evaluate.negative_square"),
 ))
@@ -417,6 +448,7 @@ QUADRATICS_SOLVING = Plan("quadratics.solving", 1, (
     Place("two_roots", "after", 4, "algebra.quadratic_equation.bracket_square"),
     Place("zero_product", "before", 10, "algebra.quadratic_equation.brackets"),
     Place("zero_first", "before", 14, "algebra.quadratic_equation.rearranged"),
+    Place("lost_zero", "after", 15, "algebra.quadratic_equation.common"),
 ))
 
 # Stages 1 to 6 build the square in pieces, so the picture waits for stage 7.
@@ -525,6 +557,7 @@ AVERAGES = Plan("averages.full", 1, (
     Place("rebuild_total", "before", 14, "statistics.averages.total"),
     Place("one_missing", "before", 16, "statistics.averages.missing"),
     Place("two_groups", "after", 19, "statistics.averages.combine"),
+    Place("table_mean", "before", 21, "statistics.averages.table_mean"),
 ))
 
 TABLES = Plan("statistics.tables", 1, (
@@ -558,6 +591,7 @@ TRIGONOMETRY_SINE = Plan("trigonometry.sine", 2, (
     Place("opposite_pairs", "after", 3, TRIG + "sine.why"),
     Place("sine_side", "before", 7, TRIG + "sine.side"),
     Place("sine_angle", "before", 10, TRIG + "sine.angle"),
+    Place("two_places", "after", 13, TRIG + "sine.how_many"),
 ))
 
 TRIGONOMETRY_COSINE = Plan("trigonometry.cosine", 1, (
@@ -586,6 +620,7 @@ SHARE, CHANGE, BY_ALGEBRA = ("ratio." + name for name in (
 RATIO_SHARING = Plan("ratio.sharing", 1, (
     Place("counters_whole", "before", 4, "number.ratio_fraction.part_whole"),
     Place("same_groups", "before", 9, "ratio.simplify.integers"),
+    Place("no_bottoms", "before", 13, "ratio.simplify.fractions"),
     Place("share_total", "before", 18, SHARE + "total"),
     Place("share_one", "before", 20, SHARE + "other_share"),
     Place("share_extra", "before", 22, SHARE + "difference"),

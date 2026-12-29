@@ -66,7 +66,7 @@ def front_sheet(source):
 
 def make(pdf_path, squared=False, highlight=True, vectors=False, front="",
          progress=None, home=HOME, keep=KEEP, name="", facts=None,
-         after=(), cards=(), extra=()):
+         after=(), cards=(), extra=(), motion=False):
     """(path, characters that could not be written), or None if stopped.
 
     pdf_path is the ladder without its front page; front is that page's
@@ -109,8 +109,8 @@ def make(pdf_path, squared=False, highlight=True, vectors=False, front="",
     # Written beside its real name first, so a half-made one is never sent.
     unfinished = home / ("%d.part" % time.time_ns())
     try:
-        write_document(str(unfinished), name, pages,
-                       thumbnail=thumbnail)
+        from .motion.export import write as send_pages
+        send_pages(str(unfinished), name, pages, thumbnail, motion)
         os.replace(str(unfinished), str(path))
     finally:
         if unfinished.exists():

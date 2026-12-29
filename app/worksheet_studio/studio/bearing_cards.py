@@ -5,13 +5,13 @@ Role: present · Part of: worksheet_studio/teaching_cards
 A bearing b points along 90 - b, so the arcs go down from 90 as they turn
 clockwise. Long turns are on the backs only.
 """
-from math import cos, radians, sin
+from math import atan2, cos, degrees, radians, sin
 
 from questionbank import angle_cards as numbers
 
 from .angle_cards import front, work
 from .angle_kit import Sketch, figures, plain
-from .card_ink import BLUE, GREEN, INK, RED
+from .card_ink import BLUE, GOLD, GREEN, INK, RED
 from .card_kit import result
 from .shape_kit import point, right_angle
 
@@ -42,6 +42,51 @@ def long_turn(canvas):
     result(canvas, "Bearing %s" % figures(360 - west),
            "%d° more would bring you back to north." % west,
            "Bearings always turn clockwise.")
+
+
+PLACES = (150, 70), (430, -22)          # the lighthouse, then the boat
+
+
+def places(s, y, colours=None):
+    """Both places with a line between them. The one with a colour of its own
+    is where you stand."""
+    spots = [(x, y + down) for x, down in PLACES]
+    s.line(*spots)
+    for spot, colour in zip(spots, colours or (s.pale, s.pale)):
+        s.canvas.circle(*spot, 6, colour, colour)
+    return spots
+
+
+def stand_here_front(canvas):
+    canvas.text(300, 262, "The bearing of the boat", 34, GOLD, 540, True)
+    canvas.text(300, 308, "from the lighthouse", 34, GOLD, 540, True)
+    s = Sketch(canvas, False)
+    light, boat = places(s, 470)
+    s.say((light[0] - 8, light[1] + 30), "Lighthouse", 21)
+    s.say((boat[0] + 8, boat[1] - 28), "Boat", 21)
+
+
+def stand_here(canvas):
+    s = Sketch(canvas, True)
+    for y, top, words, at, colour in (
+            (222, 134, "the boat from the lighthouse", 0, GREEN),
+            (528, 372, "the lighthouse from the boat", 1, RED)):
+        canvas.text(300, top, "The bearing of " + words, 20, colour, 540, True)
+        spots = places(s, y, [colour if i == at else INK for i in (0, 1)])
+        here, there = spots[at], spots[1 - at]
+        s.north(here, 72, colour)
+        way_there = degrees(atan2(here[1] - there[1], there[0] - here[0]))
+        s.sector(here, 90, way_there, 34, "", colour, arrow=True)
+        light, boat = spots
+        s.say((light[0] - 8, light[1] + 26), "Lighthouse", 18)
+        s.say((boat[0] + (0 if at else 14), boat[1] + (56 if at else -24)),
+              "Boat", 18)
+        canvas.text(*((440, y + 66) if not at else (170, y - 40)),
+                    "Stand at the " + ("boat" if at else "lighthouse"), 19, colour,
+                    260, True)
+    result(canvas, "North goes at the lighthouse",
+           "Then turn clockwise until you face the boat.",
+           'The word after "from" tells you where to stand.')
 
 
 def return_picture(canvas, answer, a):
@@ -140,12 +185,14 @@ def components(canvas):
 
 
 FRONTS = {
+    "stand_here": stand_here_front,
     "long_turn": front(west_picture, 480),
     "return_trip": front(return_picture, (126, 580)),
     "journey_corner": front(corner_picture, (290, 400)),
     "components": front(boat_picture, (96, 540)),
 }
 BACKS = {
+    "stand_here": ("Where are you standing?", stand_here),
     "long_turn": ("Keep turning clockwise", long_turn),
     "return_trip": ("Start again at B", return_trip),
     "journey_corner": ("Look back from B first", journey_corner),

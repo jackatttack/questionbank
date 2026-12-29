@@ -18,7 +18,7 @@ import json
 from math import cos, dist, radians, sin
 import re
 
-from questionbank import ladders, progression
+from questionbank import ladders, progression, scaffolding
 
 from . import (
     circle_paper, fraction_paper, fraction_print, linear_paper, paper,
@@ -27,16 +27,18 @@ from . import (
 # ---- Settings (editable) ---------------------------------------------
 
 EQUATION = 21                # a short equation, in handwriting
+PLAIN = 19                   # the same, in a ladder with longer ones
+INSIDE = 18                  # one among the words of a question
 ONE_STEP = 25                # one move to make, so it can be larger
 LONGEST = 34                 # characters that still count as short
 WORDS = 11.5
+ASKS = 12.5                  # the words of a question, on its tile
+TITLE = 21                   # a stage, in handwriting on its board
 CIRCLE = (236, 200)          # the most room for a circle
 ANGLE_LETTER = 1.3           # how much larger its angles are written
 CLEAR = 4                    # and how far they stay from a line
 TREE = 118                   # points to draw a tree in, before any spare
 
-# Where the angles at the centre and at the rim keep one colour each.
-CIRCLE_ROLES = {("circle.theorems", stage) for stage in (8, 9, 10)}
 # Where a student draws a tree of their own. It has more room, two to a page.
 TREES = {("probability.trees", stage): room for stage, room in
          ((9, TREE), (11, TREE), (12, 215), (13, TREE))}
@@ -50,23 +52,47 @@ LAYOUT = r"""
 #let page-room = 841.89pt - top-margin - bottom-margin
 #let label = 42pt
 #let gap = 20pt
-#let between = 18pt
+#let between = 15pt
+#let smallest = 0.82      // the least a drawing may be of its own size
 
 // Space for writing: whole lines, never closer than the theme allows.
 #let lines-for(n) = calc.max(2, calc.round(n * 13 / (writing / 1pt))) * writing
 
 #let wide(c) = (body-width - (c - 1) * gap) / c
-#let words(q, c) = block(width:wide(c),grid(columns:(label,1fr),
-  align:if q.short {left+horizon} else {left+top},badge(q.n),
-  block(width:100%,inset:(top:if q.short {0pt} else {2pt}),q.words)))
+
+// One line of maths, made smaller only if it would leave its tile.
+#let fits(body) = block(above:9pt,below:10pt,width:100%,layout(size => {
+  let now = measure(body).width
+  if now <= size.width {body} else {
+    scale(x:size.width / now * 100%,y:size.width / now * 100%,reflow:true,body)}
+}))
+// A flat colour behind something, as tall as that thing or as it is told.
+// The layer is measured so that ink can put it in the paper.
+#let over(kind, w, inset, body, h:auto) = {
+  let high = if h == auto {measure(block(width:w,inset:inset,body)).height} else {h}
+  block(width:w,height:high,{
+    place(top+left,flat(w,high,kind,6pt))
+    block(width:w,height:high,inset:inset,body)})
+}
+// A question on its tile. One with no words of its own is only a number.
+#let words(q, c, h:auto) = if q.words == [] {
+  block(width:wide(c),height:h,badge(q.n))
+} else {
+  over("pale",wide(c),(x:9pt,y:6pt),h:h,grid(columns:(label - 2pt,1fr),
+    rows:if h == auto {auto} else {1fr},
+    align:if q.short {left+horizon} else {left+top},badge(q.n),
+    block(width:100%,inset:(top:if q.short {0pt} else {2pt}),{
+      set par(leading:0.7em); q.words})))
+}
 #let tall(body, w) = if body == none {0pt} else {measure(block(width:w,body)).height}
 
-// How a row of questions lines up, and the least room that it needs.
-#let row-of(stage, cells, c) = {
+// How a row of questions lines up, and the least room that it needs. fit makes
+// its drawings a little smaller, so that a stage can keep to one page.
+#let row-of(stage, cells, c, fit:1) = {
   let head = calc.max(..cells.map(q => measure(words(q,c)).height))
-  let art = calc.max(..cells.map(q => tall(q.figure,wide(c))))
+  let art = fit * calc.max(..cells.map(q => tall(q.figure,wide(c))))
   let room = calc.max(..cells.map(q => lines-for(q.lines) + q.draw))
-  (cells:cells, c:c, head:head, art:art,
+  (cells:cells, c:c, head:head, art:art, fit:fit,
    high: head + (if art > 0pt {art + 8pt} else {0pt}) + 7pt + room)
 }
 
@@ -78,9 +104,10 @@ LAYOUT = r"""
   ..r.cells.map(q => {
     let least = lines-for(q.lines)
     if zones {place(link("qb:" + str(q.n), box(width:wide(r.c),height:r.high + extra)))}
-    block(height:r.head,words(q,r.c))
+    block(height:r.head,words(q,r.c,h:r.head))
     if r.art > 0pt { v(8pt); block(height:r.art,width:100%,
-      if q.figure != none {align(center+horizon,q.figure)}) }
+      if q.figure != none {align(center+horizon,if r.fit == 1 {q.figure} else {
+        scale(x:r.fit * 100%,y:r.fit * 100%,reflow:true,block(width:wide(r.c),q.figure))})}) }
     v(7pt)
     let room = r.high + extra - r.head - 7pt - (if r.art > 0pt {r.art + 8pt} else {0pt})
     let inside = pad(left:if r.c == 1 {label} else {0pt},
@@ -91,12 +118,14 @@ LAYOUT = r"""
   }))
 
 #let heading(s, again) = {
-  grid(columns:(1fr,auto),align:(left+bottom,right+bottom),
-    text(20pt,fill:forest,weight:"bold",{
-      text(weight:"medium",s.mark); h(9pt); s.title
-      if again {text(13pt,weight:"medium")[ · continued]}}),
-    text(9.5pt,fill:forest,s.grades))
-  v(7pt); hair; v(9pt)
+  let side = text(9.5pt,fill:cream,if again [continued] else {s.grades})
+  let room = body-width - 28pt - measure(side).width - 14pt
+  let now = measure(s.title).width
+  let title = if now <= room {s.title} else {
+    scale(x:room / now * 100%,y:room / now * 100%,reflow:true,s.title)}
+  over("main",body-width,(x:14pt,y:0pt),h:33pt,
+    grid(columns:(1fr,auto),rows:1fr,align:(left+horizon,right+horizon),title,side))
+  v(10pt)
 }
 #let guidance(s) = if s.said != none {block(width:100%,s.said); v(11pt)}
 #let ask(s) = if s.once != none {block(text(13pt,fill:forest,weight:"bold",s.once)); v(11pt)}
@@ -110,14 +139,14 @@ LAYOUT = r"""
 #let columns-for(s) = {
   let room = wide(2) - label
   if s.across {return 1}
-  if s.cells.any(q => q.short and measure(q.words).width > room) {1} else {2}
+  if s.cells.any(q => q.short and measure(q.words).width > room - 16pt) {1} else {2}
 }
-#let cut(s, c) = {
+#let cut(s, c, fit:1) = {
   let rows = ()
   let start = 0
   for size in (if s.apart > 0 {(s.apart, s.cells.len() - s.apart)} else {(s.cells.len(),)}) {
     rows += s.cells.slice(start, start + size).chunks(c).enumerate().map(((i, group)) =>
-      row-of(s, group, c) + (fresh: start > 0 and i == 0))
+      row-of(s, group, c, fit:fit) + (fresh: start > 0 and i == 0))
     start += size
   }
   rows
@@ -132,6 +161,12 @@ LAYOUT = r"""
     let quiet = before != none and before == s.key
     let head = tall(opening(s,quiet),body-width)
     let total = head + rows.map(r => r.high).sum() + between * (rows.len() - 1)
+    let art = rows.map(r => r.art).sum()
+    let over = total - page-room
+    if over > 0pt and s.apart == 0 and over + 2pt <= (1 - smallest) * art {
+      rows = cut(s, columns-for(s), fit:1 - (over + 2pt) / art)
+      total = page-room - 1pt
+    }
     if pages.last().len() > 0 {
       let left = page-room - used - 26pt
       let first = head + rows.first().high
@@ -227,17 +262,22 @@ def cell(number, words, figure="", lines=3, draw=0, short=False, few=0):
         str(short or not words).lower()))
 
 
-def linear_cell(dress, stage, q, original, number):
+def upright(maths):
+    """An equation by itself, with any fraction at its full height."""
+    return "#{show math.equation:math.display;[%s]}" % maths
+
+
+def linear_cell(dress, stage, q, original, number, cue):
     if "prompt" not in q:
         lines = original["layout"]["working_lines"]
         if len(q["display"]) <= LONGEST:
             return cell(number, dress.equation(
-                linear_paper.notation(q["display"]),
-                ONE_STEP if stage <= 3 else EQUATION), lines=lines, short=True,
-                few=3 if stage <= 3 else 0)
+                upright(linear_paper.notation(q["display"])),
+                ONE_STEP if cue == scaffolding.ONE_MOVE else EQUATION), lines=lines, short=True,
+                few=3 if cue == scaffolding.ONE_MOVE else 0)
         return cell(number, linear_paper.maths(q["display"], 16), lines=lines)
-    words = ALONE.sub(lambda found: dress.equation(found[1], EQUATION - 2),
-                      linear_paper.student(q))
+    words = "#text(%gpt)[%s]" % (ASKS, ALONE.sub(lambda found: inside(dress, found[1]),
+                      linear_paper.student(q)))
     return cell(number, words,
                 lines=max(4, original["layout"]["working_lines"]))
 
@@ -257,8 +297,10 @@ def fraction_words(dress, line):
     return dress.large("".join(parts) + fraction_paper.prose(line[start:]))
 
 
-def fraction_cell(dress, stage, q, original, number):
-    drawing = fraction_paper.visible_figure(q, "teaching")
+def fraction_cell(dress, stage, q, original, number, cue):
+    # visible_figure always preserves an essential drawing.
+    mode = "teaching" if cue == scaffolding.DIAGRAM else "independent"
+    drawing = fraction_paper.visible_figure(q, mode)
     words = "#v(7pt)".join("#text(%dpt)[%s]" % (
         12 if re.search("[a-z]{3}", line) else 16, fraction_words(dress, line))
         for i, line in enumerate(q["prompt"]))
@@ -266,14 +308,64 @@ def fraction_cell(dress, stage, q, original, number):
                 else fraction_print.render(drawing, 176), 5)
 
 
-def kit_cell(kit):
+def surd_line(dress, line, cue):
+    """Carry the card's pen into short questions. Only the first has a cue."""
+    match = ALONE.fullmatch(line)
+    if not match:
+        return line
+    maths = match[1]
+    if cue:
+        # Tint only what is already printed. No worked steps or extra hints.
+        if cue == scaffolding.ROOTS:
+            maths = '#{show math.root: set text(fill:rgb("%s")); [%s]}' % (
+                dress.role("green"), maths)
+        elif cue in (scaffolding.PRODUCT, scaffolding.SIGNS):
+            operator = "times" if cue == scaffolding.PRODUCT else "[+-]"
+            maths = re.sub(r" (?P<op>%s) " % operator,
+                           lambda m: ' #text(fill:rgb("%s"))[$%s$] ' %
+                           (dress.role("orange"), m["op"]), maths)
+    equation = dress.equation(maths, EQUATION)
+    # Match the margin around each handwritten PDF expression in ink.
+    if dress.ink:
+        from .hand_maths import AIR
+        return "#box(inset:%gpt)[%s]" % (AIR, equation)
+    return equation
+
+
+def inside(dress, maths):
+    """An equation among the words of a question."""
+    return "#fits[%s]" % dress.equation(upright(maths), INSIDE)
+
+
+def by_hand(dress, line, plain=False):
+    """The maths of a line that is only maths, in the card's pen, or None.
+    line is as its ladder prints it at 16 points. plain is the whole of a
+    question, which has a line to itself if it is long."""
+    match = ALONE.fullmatch(line)
+    if not match:
+        return None
+    return dress.equation(upright(match[1]), PLAIN) if plain else inside(
+        dress, match[1])
+
+
+def kit_cell(kit, surds=False):
     """For a ladder with a paper of its own: its worksheet notation, which
     reads the same words and draws the same pictures."""
-    def make(dress, stage, q, original, number):
+    def make(dress, stage, q, original, number, cue):
         plain = "prompt" not in q
         lines = [q["display"]] if plain else list(map(str, q["prompt"]))
-        words = "#v(5pt)".join(kit.line(line, 17 if plain else WORDS + 1)
-                               for line in lines)
+        if (surds and lines and "√" in lines[0]
+                and len(lines[0]) <= LONGEST and not q.get("figure")
+                and lines[0] == original.get("expression")):
+            words = surd_line(dress, kit.line(lines[0], 16), cue)
+            # Keep the claim and the request to explain a mistake below the sum.
+            for extra in lines[1:]:
+                words += "#v(5pt)" + kit.line(extra, WORDS + 1)
+            working = (original.get("layout") or {}).get("working_lines", 4)
+            return cell(number, words, lines=max(3, working), short=len(lines) == 1)
+        words = "#v(6pt)".join(
+            by_hand(dress, kit.line(line, 16), plain)
+            or kit.line(line, 16 if plain else ASKS) for line in lines)
         # Fractions at their full height, as a hand writes them.
         words = "#{show math.equation: math.display;[%s]}" % words
         drawn = (kit.roomy or kit.figure)(q) if q.get("figure") and (
@@ -292,14 +384,13 @@ class Pages:
         self.dress, self.sheet = dress, sheet
         self.renderer = worksheet_notation.stage_paper_for(sheet["ladder"])
 
-    def drawing(self, fig, stage, beside):
-        place = self.sheet["ladder"], stage
-        if place in CIRCLE_ROLES and fig.get("circles"):
+    def drawing(self, fig, cue, beside):
+        if cue == scaffolding.CIRCLE and fig.get("circles"):
             return circle(self.dress, fig, CIRCLE)
         return self.renderer.drawing(
             fig, *self.renderer.size_for_cell(fig, False, beside))
 
-    def stage(self, group, original, stage, first):
+    def stage(self, group, original, stage, first, cues):
         r, rows = self.renderer, group["questions"]
         shared = stage_paper.shared_figure(rows)
         above = stage_paper.above_figure(rows)
@@ -335,8 +426,8 @@ class Pages:
             own = fig and not (fig.get("shared") or fig.get("above"))
             cells.append(cell(
                 first + i,
-                "" if same else "#v(5pt)".join(self.words(line) for line in lines),
-                self.drawing(fig, stage, bool(shared)) if own else "",
+                "" if same else self.prompt(lines, cues[i]),
+                self.drawing(fig, cues[i], bool(shared)) if own else "",
                 5 if trees else r.work_lines(original["questions"][i]),
                 trees))
         return dict(
@@ -346,8 +437,21 @@ class Pages:
             across=trees > TREE,
             said=r.instruction(self.sheet, group, stage), prose=r.prose)
 
+    def prompt(self, lines, cue):
+        if cue == scaffolding.MATCH:
+            from . import simultaneous_paper as pair
+            rows = [pair.aligned(line) for line in lines]
+            column = pair.matching_column(rows)
+            if column:
+                size = WORDS + 1 + pair.EXTRA
+                colour = self.dress.role("orange")
+                return "#v(5pt)".join(self.dress.large(
+                    pair.equation_row(row, size, column, colour)) for row in rows)
+        return "#v(5pt)".join(self.words(line) for line in lines)
+
     def words(self, line):
-        return self.dress.large(self.renderer.prose(line, WORDS + 1))
+        return by_hand(self.dress, self.renderer.prose(line, 16)) or (
+            self.dress.large(self.renderer.prose(line, ASKS)))
 
 
 # ---- Circles ---------------------------------------------------------
@@ -429,7 +533,7 @@ def cells_for(sheet):
     try:
         worksheet_notation.stage_paper_for(key)
     except ValueError:
-        return kit_cell(worksheet_notation.notation(key))
+        return kit_cell(worksheet_notation.notation(key), surds=key == "surds.full")
     return None                          # Pages has its StagePaper
 
 
@@ -445,33 +549,38 @@ def said_by(sheet, stage):
 
 def stages_of(dress, sheet, first, last):
     """[(stage number, title, estimate, note, its parts)]"""
+    return [row for row, cues in stages_with_cues(dress, sheet, first, last)]
+
+
+def stages_with_cues(dress, sheet, first, last):
+    """Yield the rendered row and the same cues for the single-question view."""
     make = cells_for(sheet)
     if make is None:
         pages = Pages(dress, sheet)
     visible = ladders.student(sheet)
     estimates = teaching_margin.estimates(sheet)
     notes = stage_paper.crossings(sheet)
-    stages, number = [], 1
+    number = 1
     for stage, group in enumerate(visible["sections"], 1):
         rows, start = group["questions"], number
         number += len(rows)
         if not first <= stage <= last:
             continue
         original = sheet["sections"][stage - 1]
+        cues = scaffolding.for_stage(visible, stage, rows)
         if make:
-            found = dict(cells=[make(dress, stage, q, full, start + i)
+            found = dict(cells=[make(dress, stage, q, full, start + i, cues[i])
                                 for i, (q, full) in enumerate(
                                     zip(rows, original["questions"]))],
                          said=said_by(sheet, stage))
         else:
-            found = pages.stage(group, original, stage, start)
-        stages.append((stage, group["title"], estimates[stage - 1],
-                       notes.get(stage, ""), found))
-    return stages
+            found = pages.stage(group, original, stage, start, cues)
+        row = stage, group["title"], estimates[stage - 1], notes.get(stage, ""), found
+        yield row, cues
 
 
 def lesson(dress, sheet, first, last):
-    stages = [one_stage(*row[:4], **row[4])
+    stages = [one_stage(*row[:4], **row[4], dress=dress)
               for row in stages_of(dress, sheet, first, last)]
     return "%s\n#lesson(%s,%s,%s)" % (
         dress.start(), json.dumps(dress.topic, ensure_ascii=False),
@@ -479,7 +588,7 @@ def lesson(dress, sheet, first, last):
 
 
 def one_stage(stage, title, estimate, note, cells, said="", prose=None, top="",
-              again="", apart=0, once="", across=False):
+              again="", apart=0, once="", across=False, dress=None):
     grades, tier = estimate or ("", "")
     span = [int(part) for part in grades.lstrip("G").split("–")] if grades else []
     said_as = (prose(said, WORDS) if prose else "#text(%spt)[%s]" % (
@@ -487,7 +596,8 @@ def one_stage(stage, title, estimate, note, cells, said="", prose=None, top="",
     return (
         '(mark:"%02d",title:%s,tier:"%s",range:(%s),grades:%s,note:%s,key:%s,'
         "said:%s,top:%s,again:%s,once:%s,across:%s,apart:%d,cells:(%s,))" % (
-            stage, content(stage_paper.art.text(title)),
+            stage, content(dress.chalked("%d   %s" % (stage, title), TITLE)
+                           if dress else stage_paper.art.text(title)),
             tier.capitalize() if tier else "",
             "".join("%d," % n for n in span),
             content(stage_paper.art.text(grades.replace("G", "Grades ")))

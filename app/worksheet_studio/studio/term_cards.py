@@ -9,7 +9,7 @@ for a letter is peach, and a negative one keeps its brackets.
 from .card_ink import INK
 from .card_kit import (
     CHALK, FOREST, MINT, PEACH, RULE, RUST, SKY, Moves, bracket, moving, other,
-    result, staying, strike)
+    over, result, staying, strike)
 
 
 def block(canvas, x, y, wide, high, colour, text="", ink=FOREST, size=19):
@@ -120,6 +120,24 @@ def power_covers(canvas):
            "A power belongs to what it touches.")
 
 
+def divide_terms(canvas):
+    c = Moves(canvas)
+    c.row(182, ["44mn", "÷", "11n", "=", over("44mn", "11n")], size=30, gap=.45)
+    c.bend((416, 240), (350, 286), (260, 316), FOREST)
+    c.label(166, 278, "Split into factors", 17, 200)
+    two = c.row(394, [over([staying("4"), moving("11"), staying("m"), moving("n")],
+                           [moving("11"), moving("n")])], size=30, x=240)
+    strike(canvas, two[0].top[1], two[0].bottom[0])
+    strike(canvas, two[0].top[3], two[0].bottom[1])
+    c.label(480, 380, "Strike out what", 16, 150)
+    c.label(480, 404, "matches, top", 16, 150)
+    c.label(480, 428, "and bottom", 16, 150)
+    c.bend((240, 468), (270, 504), (300, 532), FOREST)
+    c.row(576, [staying("4m")], size=40)
+    result(canvas, "4m", "m = 2, n = 5:   440 ÷ 55 = 8,   and 4 × 2 = 8",
+           "Write as a fraction, then cancel matching factors.")
+
+
 # ---- Substitution ------------------------------------------------------
 
 def hidden_times(canvas):
@@ -140,6 +158,28 @@ def hidden_times(canvas):
     canvas.text(434, 552, "The × is hidden.", 19, RUST, 190)
     result(canvas, "9n = 63", "7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 = 63",
            "A number next to a letter multiplies it.")
+
+
+def two_negatives(canvas):
+    c, x = Moves(canvas), 180
+    c.row(176, ["− 2x"], size=34, x=x)
+    c.label(432, 176, "There's a hidden ×", 18, 240, FOREST)
+    c.row(258, ["− 2", "×", "x"], size=34, x=x)
+    c.row(344, ["− 2", "×", moving("( − 7 )")], size=34, x=x)
+    c.label(432, 344, "Put − 7 in a bracket", 18, 240)
+    canvas.line(52, 402, 548, 402, RULE, 2)
+    for x, tint, ink, line, answer, why in (
+            (160, MINT, FOREST, "− 2 × ( − 7 )", "= 14",
+             ("Both negative", "It's positive")),
+            (440, PEACH, RUST, "2 × ( − 7 )", "= − 14",
+             ("Only one negative", "It's negative"))):
+        canvas.box(x - 122, 428, 244, 194, tint)
+        canvas.text(x, 462, line, 25, ink, 228, True)
+        canvas.text(x, 514, answer, 32, ink, 228, True)
+        for i, words in enumerate(why):
+            canvas.text(x, 564 + 30 * i, words, 18, INK, 228)
+    result(canvas, "− 2x = 14", "Two 7s are 14. Then think about the sign.",
+           "Signs the same, positive. Signs different, negative.")
 
 
 def negative_in(canvas):
@@ -180,6 +220,7 @@ FRONTS = {
     "powers": (("2x²", "+ 4x", "+ x²", "+ x"),),
     "add_or_times": (("4m", "+ 3m"), ("4m", "×", "3m")),
     "power_covers": (("4m²",), ("( 4m )²",)),
+    "divide_terms": (("44mn", "÷", "11n"),),
     "hidden_times": (("9n",),),
     "negative_in": (("7", "− 3x"),),
     "square_first": (("3n²",),),
@@ -189,7 +230,9 @@ BACKS = {
     "powers": ("Sort them by shape", powers),
     "add_or_times": ("A length or an area?", add_or_times),
     "power_covers": ("What does the ² touch?", power_covers),
+    "divide_terms": ("Write it as a fraction", divide_terms),
     "hidden_times": ("There is a × hiding", hidden_times),
+    "two_negatives": ("Put the negative in a bracket", two_negatives),
     "negative_in": ("The brackets go in with it", negative_in),
     "square_first": ("Only n is squared", square_first),
 }

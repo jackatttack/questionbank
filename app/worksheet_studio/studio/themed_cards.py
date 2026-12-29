@@ -23,6 +23,7 @@ from .chance_kit import product, tree
 from .circle_kit import Circle
 from .geometry_cards import CENTRE_ANGLE, RIM_ANGLE
 from .probability_cards import GAMES, games_tree
+from .theme import PAPER
 from .themed_canvas import ThemedCanvas
 
 # ---- Settings (editable) -----------------------------------------------
@@ -30,7 +31,12 @@ from .themed_canvas import ThemedCanvas
 BAND = 649                           # where the picture ends
 KIND = "Teaching card"
 TITLED = 87, 27                      # where every title is, and its size
-LARGEST = 28                         # the question on a front
+# The question on a front, on its strip of paper.
+ASKED, ASKED_SMALL = 40, 33          # its size, and when to share it out again
+ASKED_ROOM, ASKED_TALL = 520, 118    # the room for it, across and down
+ASKED_LINE = 1.4                     # from one line to the next
+ASKED_VECTOR = 30
+SPACE = .3                           # a gap between words
 
 VECTORS = (vector_kit.A, vector_kit.B, "\u20d7")
 
@@ -83,19 +89,72 @@ def front(c, card, artist, topic):
         artist.card_given(c, card)
     else:
         givens(c, artist.FRONTS[card.key])
-    divide(c, BAND)
-    lines = card.question.splitlines()
-    ink = c.on("ink", 300, 738)
+    ask(c, card.question.splitlines())
+
+
+def splits(words, count):
+    """Every way to share words between this many lines, never leaving a
+    number without its unit or cutting a pair of coordinates."""
+    if count == 1:
+        yield [" ".join(words)]
+        return
+    for i in range(1, len(words) - count + 2):
+        left, nxt = " ".join(words[:i]), words[i]
+        if (left[-1].isdigit() or left.count("(") > left.count(")")
+                or len(nxt.strip(".,?")) < 2):
+            continue
+        for rest in splits(words[i:], count - 1):
+            yield [left] + rest
+
+
+def asked_size(widths, largest):
+    """The size at which lines this wide, at the largest size, all fit."""
+    return min(largest, largest * (ASKED_ROOM - 10) / max(widths),
+               ASKED_TALL / len(widths))
+
+
+def set_out(c, lines, largest):
+    """(lines, size). A question keeps its own lines unless they would be
+    small. Then its words are shared out again, and a line that ends with a
+    sentence is worth a little."""
+    size = asked_size([c.measure(line, largest) for line in lines], largest)
+    if size >= ASKED_SMALL:
+        return lines, size
+    words = " ".join(lines).split()
+    wide = {word: c.measure(word, largest) for word in words}
+    best, most = (lines, size), size
+    for count in range(2, 5):
+        for found in splits(words, count):
+            now = asked_size([sum(wide[word] + largest * SPACE
+                                  for word in line.split()) for line in found],
+                             largest)
+            ends = [line[-1] in ".?" for line in found[:-1]]
+            across = [c.measure(line, largest) for line in found[:-1]]
+            stubs = sum(not end and width < max(across) * .5
+                        for end, width in zip(ends, across))
+            worth = now + sum(ends) * 1.5 - stubs * 3
+            if worth > most + .5:
+                best, most = (found, now), worth
+    return best
+
+
+def ask(c, lines):
+    """What to do, on a strip of paper along the foot, so that it is the first
+    thing read after the picture."""
+    wide, high = c.size
+    c.lay(0, BAND, wide, high - BAND, PAPER)
+    middle = (BAND + high) / 2
+    ink = c.on("ink", 300, middle)
     # Bold a and b are vectors, which the pen writes underlined.
-    vectors = any(letter in card.question for letter in VECTORS)
-    size = LARGEST if vectors else min(LARGEST, *(
-        LARGEST * 510 / c.measure(line, LARGEST) for line in lines))
+    vectors = any(letter in line for letter in VECTORS for line in lines)
+    lines, size = (lines, ASKED_VECTOR) if vectors else set_out(c, lines, ASKED)
     for i, words in enumerate(lines):
-        y = 738 + (i - (len(lines) - 1) / 2) * 46
+        y = middle + (i - (len(lines) - 1) / 2) * size * ASKED_LINE
         if vectors:
-            vector_kit.phrase(c, 300, y, words, size, ink, (ink, ink), True, 510)
+            vector_kit.phrase(c, 300, y, words, size, ink, (ink, ink), True,
+                              ASKED_ROOM)
         else:
-            c.text(300, y, words, size, ink, 520, True)
+            c.text(300, y, words, size, ink, ASKED_ROOM, True)
 
 
 def below(c, words, y=618):
@@ -212,7 +271,7 @@ def centre(c, solved=True):
 
 # ---- Trees -------------------------------------------------------------
 
-ROUTES = (("WM", "green"), ("MW", "orange"))
+ROUTES = (("WL", "green"), ("LW", "orange"))
 
 
 def exactly_one(c):
@@ -220,7 +279,7 @@ def exactly_one(c):
     product and in the sum."""
     figure = games_tree([route for route, _ in ROUTES])
     tones = {route: c.on(role, 300, 370) for route, role in ROUTES}
-    c.text(156, 194, "W = win      M = miss", 16, c.on("ink", 156, 194), 200,
+    c.text(156, 194, "W = win      L = lose", 16, c.on("ink", 156, 194), 200,
            True)
     place = tree(c, figure, 62, 384, 330, 290, products=False, tones=tones)
     for route in (name for name in place if len(name) == 2):
@@ -290,7 +349,11 @@ HELD = {
 
 
 # Only a detail is the same on both sides, so the front keeps its own place.
-STAYS = {"fraction_turn", "power_covers", "fair_spinner"}
+STAYS = {"scale_pair", "shared_point", "swap_expression",
+         "root_groups", "hidden_root", "root_square", "root_pair",
+         "one_factor", "sale_pair", "price_return",
+         "fraction_turn", "power_covers", "fair_spinner", "take_out",
+         "take_out_x", "square_bracket"}
 
 
 def names_colours(card):
@@ -310,6 +373,7 @@ def render(card, colours, topic, hand=None):
     for face in teaching_cards.faces(card.key):
         c = ThemedCanvas(hand, colours, face == "front", names_colours(card),
                          reworded=REWORDED.get(card.key, ()))
+        c.page.teaching_face = (card.key, face)
         pages.append(c)
         if face == "front":
             front(c, card, artist, topic)

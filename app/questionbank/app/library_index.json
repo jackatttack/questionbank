@@ -1,6 +1,7 @@
 {
   "ladders": {
     "algebraic_fractions.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -35,8 +36,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 128,
       "stages": 32,
+      "tier": "Higher",
+      "title": "Algebraic fractions",
       "titles": [
         "Numbers first: cancelling",
         "Cancelling numbers beside letters",
@@ -71,9 +75,11 @@
         "Mixed and show that",
         "Mixed algebraic fractions"
       ],
+      "topic": "Algebraic fractions",
       "version": 3
     },
     "angles.connected": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -93,8 +99,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 68,
       "stages": 17,
+      "tier": "Foundation",
+      "title": "Connected angles",
       "titles": [
         "What can we find?",
         "Is it enough?",
@@ -114,9 +123,11 @@
         "Explaining without numbers",
         "Independent challenge"
       ],
+      "topic": "Angles",
       "version": 1
     },
     "angles.foundations": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -137,8 +148,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 72,
       "stages": 18,
+      "tier": "Foundation",
+      "title": "Angle foundations",
       "titles": [
         "Measuring a turn",
         "Giving turns a size",
@@ -159,9 +173,11 @@
         "Solving and interpreting",
         "Independent exploration"
       ],
+      "topic": "Angles",
       "version": 1
     },
     "angles.parallel": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -184,8 +200,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 80,
       "stages": 20,
+      "tier": "Foundation",
+      "title": "Parallel lines",
       "titles": [
         "Recognising the structure",
         "Four angles from one",
@@ -208,9 +227,11 @@
         "What can we find?",
         "Independent review"
       ],
+      "topic": "Angles",
       "version": 1
     },
     "angles.polygons": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -232,8 +253,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 76,
       "stages": 19,
+      "tier": "Foundation + Higher",
+      "title": "Polygon angles",
       "titles": [
         "Counting triangles",
         "Finding the interior sum",
@@ -255,9 +279,11 @@
         "Challenge and generalisation",
         "Polygons in harder diagrams"
       ],
+      "topic": "Angles",
       "version": 2
     },
     "angles.triangles": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -278,8 +304,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 72,
       "stages": 18,
+      "tier": "Foundation",
+      "title": "Triangles and quadrilaterals",
       "titles": [
         "Bringing the corners together",
         "Why 180°?",
@@ -300,9 +329,11 @@
         "What can we find?",
         "Independent review"
       ],
+      "topic": "Angles",
       "version": 1
     },
     "area.circles": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -325,8 +356,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 80,
       "stages": 20,
+      "tier": "Foundation + Higher",
+      "title": "Circles and sectors",
       "titles": [
         "Parts of a circle",
         "Rolling a wheel",
@@ -349,9 +383,11 @@
         "Segments at any angle",
         "Challenge: overlapping circles"
       ],
+      "topic": "Circles and sectors",
       "version": 1
     },
     "averages.full": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -382,8 +418,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 112,
       "stages": 28,
+      "tier": "Foundation + Higher",
+      "title": "Averages and range",
       "titles": [
         "What do the towers tell us?",
         "Put the observations in order",
@@ -414,9 +453,11 @@
         "Put the clues together",
         "Is there enough information?"
       ],
+      "topic": "Averages and range",
       "version": 1
     },
     "bearings.full": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -447,8 +488,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 112,
       "stages": 28,
+      "tier": "Foundation + Higher",
+      "title": "Bearings",
       "titles": [
         "Where are we going?",
         "Taking the direct route",
@@ -479,9 +523,11 @@
         "Recovering the displacement",
         "Connected challenge"
       ],
+      "topic": "Bearings",
       "version": 1
     },
     "circle.connected": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -504,8 +550,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 80,
       "stages": 20,
+      "tier": "Higher",
+      "title": "Connected circle theorems",
       "titles": [
         "Explore the diagram",
         "Which fact helps first?",
@@ -528,9 +577,11 @@
         "Putting ideas together",
         "Four final problems"
       ],
+      "topic": "Circle theorems",
       "version": 1
     },
     "circle.tangents": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -557,8 +608,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 96,
       "stages": 24,
+      "tier": "Higher",
+      "title": "Tangent theorems",
       "titles": [
         "Where does the line touch?",
         "Which radius matters?",
@@ -585,9 +639,11 @@
         "Which fact do you need?",
         "Explain your reasoning"
       ],
+      "topic": "Circle theorems",
       "version": 1
     },
     "circle.theorems": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -618,8 +674,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 112,
       "stages": 28,
+      "tier": "Higher",
+      "title": "Circle theorems",
       "titles": [
         "Chords, diameters and radii",
         "Two ways around the circle",
@@ -650,9 +709,11 @@
         "Finding the missing angle",
         "Explain your reasoning"
       ],
+      "topic": "Circle theorems",
       "version": 1
     },
     "expanding.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -680,8 +741,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 100,
       "stages": 25,
+      "tier": "Foundation + Higher",
+      "title": "Expanding brackets",
       "titles": [
         "One bracket",
         "Area and distribution",
@@ -709,9 +773,11 @@
         "Connected reasoning and proof",
         "Mathematical challenge"
       ],
+      "topic": "Expanding brackets",
       "version": 2
     },
     "factorising.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -735,8 +801,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 84,
       "stages": 21,
+      "tier": "Foundation + Higher",
+      "title": "Factorising",
       "titles": [
         "Numbers first: the common factor",
         "Expanding in reverse",
@@ -760,9 +829,11 @@
         "Higher · Using factorisation",
         "Grade 9 challenge"
       ],
+      "topic": "Factorising",
       "version": 3
     },
     "factors.full": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -795,8 +866,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 120,
       "stages": 30,
+      "tier": "Foundation + Higher",
+      "title": "Factors, multiples and primes",
       "titles": [
         "What multiplies together?",
         "Finding every factor",
@@ -829,9 +903,11 @@
         "Adding or removing prime factors",
         "What can the powers tell us?"
       ],
+      "topic": "Factors, multiples and primes",
       "version": 1
     },
     "formulae.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -862,8 +938,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 112,
       "stages": 28,
+      "tier": "Foundation + Higher",
+      "title": "Formulae",
       "titles": [
         "Using a formula",
         "Negative and decimal values",
@@ -894,9 +973,11 @@
         "Higher - Squared terms",
         "Higher - Mixed review and find the mistake"
       ],
+      "topic": "Formulae",
       "version": 2
     },
     "fractions.calculating": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -916,8 +997,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 68,
       "stages": 17,
+      "tier": "Foundation",
+      "title": "Calculating with fractions",
       "titles": [
         "Equal denominators",
         "Related denominators",
@@ -937,9 +1021,11 @@
         "Choosing an operation",
         "Order of operations"
       ],
+      "topic": "Fractions",
       "version": 1
     },
     "fractions.full": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -987,8 +1073,11 @@
         4,
         4
       ],
+      "older": true,
       "questions": 180,
       "stages": 45,
+      "tier": "Foundation + Higher",
+      "title": "Fractions, in one ladder",
       "titles": [
         "Reading and shading fractions",
         "Different representations",
@@ -1036,9 +1125,11 @@
         "Exact reasoning and proof",
         "Mathematical challenge"
       ],
+      "topic": "Fractions",
       "version": 1
     },
     "fractions.problems": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -1052,8 +1143,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 44,
       "stages": 11,
+      "tier": "Foundation + Higher",
+      "title": "Fraction problems",
       "titles": [
         "Fractions in context",
         "Successive fractions",
@@ -1067,9 +1161,11 @@
         "Exact reasoning and proof",
         "Mathematical challenge"
       ],
+      "topic": "Fractions",
       "version": 1
     },
     "fractions.understanding": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -1089,8 +1185,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 68,
       "stages": 17,
+      "tier": "Foundation",
+      "title": "Understanding fractions",
       "titles": [
         "Reading and shading fractions",
         "Different representations",
@@ -1110,9 +1209,11 @@
         "Finding the original amount",
         "Comparing fractional quantities"
       ],
+      "topic": "Fractions",
       "version": 1
     },
     "indices.full": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -1146,8 +1247,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 124,
       "stages": 31,
+      "tier": "Foundation + Higher",
+      "title": "Laws of indices",
       "titles": [
         "What a power means",
         "Numbers written as powers",
@@ -1181,9 +1285,11 @@
         "Equations needing a common base",
         "When the powers need more algebra"
       ],
+      "topic": "Laws of indices",
       "version": 2
     },
     "inequalities.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -1219,8 +1325,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 132,
       "stages": 33,
+      "tier": "Foundation + Higher",
+      "title": "Inequalities",
       "titles": [
         "Which is larger?",
         "Does it fit?",
@@ -1256,9 +1365,11 @@
         "Inequalities: practice 3",
         "A number in front of x²"
       ],
+      "topic": "Inequalities",
       "version": 2
     },
     "linear.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -1286,8 +1397,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 100,
       "stages": 25,
+      "tier": "Foundation + Higher",
+      "title": "Linear equations",
       "titles": [
         "Addition and subtraction",
         "Multiplication and division",
@@ -1315,9 +1429,11 @@
         "Higher · Unknowns in denominators",
         "Higher · Clear, solve and check"
       ],
+      "topic": "Linear equations",
       "version": 3
     },
     "number.mixed": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -1338,8 +1454,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 72,
       "stages": 18,
+      "tier": "Foundation + Higher",
+      "title": "Fractions, percentages and ratio",
       "titles": [
         "The same share in different words",
         "Two shares of one whole",
@@ -1360,9 +1479,11 @@
         "No total given",
         "Challenge: shares with letters"
       ],
+      "topic": "Fractions, percentages and ratio",
       "version": 1
     },
     "percentages.full": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -1401,8 +1522,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 144,
       "stages": 36,
+      "tier": "Foundation + Higher",
+      "title": "Percentages",
       "titles": [
         "Out of a hundred",
         "Same share, different whole",
@@ -1441,9 +1565,11 @@
         "Working backwards",
         "Percentages: practice 5"
       ],
+      "topic": "Percentages",
       "version": 1
     },
     "perimeter.linear": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -1458,8 +1584,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 48,
       "stages": 12,
+      "tier": "Foundation + Higher",
+      "title": "Perimeter",
       "titles": [
         "One unknown dimension",
         "Two algebraic dimensions",
@@ -1474,9 +1603,11 @@
         "Straight and curved boundaries",
         "Find the mistake"
       ],
+      "topic": "Perimeter",
       "version": 1
     },
     "probability.foundations": {
+      "area": "Probability",
       "counts": [
         4,
         4,
@@ -1505,8 +1636,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 104,
       "stages": 26,
+      "tier": "Foundation",
+      "title": "Probability foundations",
       "titles": [
         "Put your hand in the bag",
         "What do we want to happen?",
@@ -1535,9 +1669,11 @@
         "One calculation, three meanings",
         "On your own"
       ],
+      "topic": "Probability foundations",
       "version": 1
     },
     "probability.trees": {
+      "area": "Probability",
       "counts": [
         4,
         4,
@@ -1568,8 +1704,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 112,
       "stages": 28,
+      "tier": "Foundation + Higher",
+      "title": "Probability tree diagrams",
       "titles": [
         "Tell the story",
         "Every possible history",
@@ -1600,9 +1739,11 @@
         "An unknown chance",
         "Choose a strategy"
       ],
+      "topic": "Probability tree diagrams",
       "version": 1
     },
     "proportion.full": {
+      "area": "Ratio",
       "counts": [
         4,
         4,
@@ -1634,8 +1775,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 116,
       "stages": 29,
+      "tier": "Foundation + Higher",
+      "title": "Proportion and rates",
       "titles": [
         "Ratio tables",
         "Finding one",
@@ -1667,9 +1811,11 @@
         "The effect of a change",
         "Proportion and rates: practice 2"
       ],
+      "topic": "Ratio",
       "version": 1
     },
     "pythagoras.full": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -1701,8 +1847,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 116,
       "stages": 29,
+      "tier": "Foundation + Higher",
+      "title": "Pythagoras",
       "titles": [
         "Three numbers that belong together",
         "Is it just those three numbers?",
@@ -1734,9 +1883,11 @@
         "Challenge: unfamiliar relationships",
         "Working backwards"
       ],
+      "topic": "Pythagoras",
       "version": 2
     },
     "quadratics.connected": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -1756,8 +1907,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 68,
       "stages": 17,
+      "tier": "Higher",
+      "title": "Connected quadratics",
       "titles": [
         "One quadratic written three ways",
         "What can we find?",
@@ -1777,9 +1931,11 @@
         "Where does the quadratic formula come from?",
         "When both letters are squared"
       ],
+      "topic": "Connected quadratics",
       "version": 2
     },
     "quadratics.factorising": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -1812,8 +1968,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 120,
       "stages": 30,
+      "tier": "Foundation + Higher",
+      "title": "Factorising quadratics",
       "titles": [
         "Where do the three terms come from?",
         "Just the middle terms",
@@ -1846,9 +2005,11 @@
         "What happens this time?",
         "What have we actually established?"
       ],
+      "topic": "Factorising",
       "version": 1
     },
     "quadratics.formula": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -1867,8 +2028,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 64,
       "stages": 16,
+      "tier": "Higher",
+      "title": "The quadratic formula",
       "titles": [
         "Finding a, b and c",
         "Missing and reordered terms",
@@ -1887,9 +2051,11 @@
         "What is the calculator telling us?",
         "Mixed review"
       ],
+      "topic": "The quadratic formula",
       "version": 1
     },
     "quadratics.graphs": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -1920,8 +2086,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 112,
       "stages": 28,
+      "tier": "Foundation + Higher",
+      "title": "Quadratic graphs",
       "titles": [
         "What happens when we square the input?",
         "Building a table",
@@ -1952,9 +2121,11 @@
         "What can we find?",
         "Independent review and the unresolved equation"
       ],
+      "topic": "Quadratic graphs",
       "version": 1
     },
     "quadratics.solving": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -1981,8 +2152,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 96,
       "stages": 24,
+      "tier": "Foundation + Higher",
+      "title": "Solving quadratic equations",
       "titles": [
         "Two inputs can produce the same output",
         "Solving a square",
@@ -2009,9 +2183,11 @@
         "Independent mixed review",
         "What if our method stops working?"
       ],
+      "topic": "Quadratic equations",
       "version": 1
     },
     "quadratics.square": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -2043,8 +2219,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 116,
       "stages": 29,
+      "tier": "Higher",
+      "title": "Completing the square",
       "titles": [
         "A bracket multiplied by itself",
         "Where does the middle term come from?",
@@ -2076,9 +2255,11 @@
         "What can we establish?",
         "Independent mixed review"
       ],
+      "topic": "Completing the square",
       "version": 1
     },
     "ratio.full": {
+      "area": "Ratio",
       "counts": [
         4,
         4,
@@ -2162,8 +2343,11 @@
         4,
         4
       ],
+      "older": true,
       "questions": 324,
       "stages": 81,
+      "tier": "Foundation + Higher",
+      "title": "Ratio, in one ladder",
       "titles": [
         "Reading a ratio from counters",
         "Order matters",
@@ -2247,9 +2431,11 @@
         "Higher - Review: choose the method",
         "Higher - Review: mixed problems"
       ],
+      "topic": "Ratio",
       "version": 1
     },
     "ratio.problems": {
+      "area": "Ratio",
       "counts": [
         4,
         4,
@@ -2268,8 +2454,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 64,
       "stages": 16,
+      "tier": "Higher",
+      "title": "Ratio problems",
       "titles": [
         "The ratio is a clue",
         "Changes that need equations",
@@ -2288,9 +2477,11 @@
         "Surd ratios",
         "Ratio problems: practice"
       ],
+      "topic": "Ratio",
       "version": 1
     },
     "ratio.sharing": {
+      "area": "Ratio",
       "counts": [
         4,
         4,
@@ -2324,8 +2515,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 124,
       "stages": 31,
+      "tier": "Foundation",
+      "title": "Ratio and sharing",
       "titles": [
         "Reading a ratio from counters",
         "Order matters",
@@ -2359,9 +2553,11 @@
         "Adding to or removing from one quantity",
         "Ratio and sharing: practice"
       ],
+      "topic": "Ratio",
       "version": 1
     },
     "sequences.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -2396,8 +2592,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 128,
       "stages": 32,
+      "tier": "Foundation + Higher",
+      "title": "Sequences",
       "titles": [
         "What changes?",
         "What stays?",
@@ -2432,9 +2631,11 @@
         "Sequences: practice 4",
         "Sequences: practice 5"
       ],
+      "topic": "Sequences",
       "version": 1
     },
     "similarity.full": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -2477,8 +2678,11 @@
         4,
         4
       ],
+      "older": true,
       "questions": 160,
       "stages": 40,
+      "tier": "Foundation + Higher",
+      "title": "Similarity, in one ladder",
       "titles": [
         "Which is a copy?",
         "Same shape, different position",
@@ -2521,9 +2725,11 @@
         "The missing top",
         "Similarity: practice 3"
       ],
+      "topic": "Similarity",
       "version": 1
     },
     "similarity.lengths": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -2545,8 +2751,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 76,
       "stages": 19,
+      "tier": "Foundation",
+      "title": "Similar shapes: lengths",
       "titles": [
         "Which is a copy?",
         "Same shape, different position",
@@ -2568,9 +2777,11 @@
         "Shadows",
         "Lengths: mixed practice"
       ],
+      "topic": "Similarity",
       "version": 1
     },
     "similarity.volumes": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -2594,8 +2805,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 84,
       "stages": 21,
+      "tier": "Foundation + Higher",
+      "title": "Similar shapes: areas and volumes",
       "titles": [
         "Tiles",
         "Another row, another column",
@@ -2619,9 +2833,11 @@
         "The missing top",
         "Similarity: practice 3"
       ],
+      "topic": "Similarity",
       "version": 1
     },
     "simplifying.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -2650,8 +2866,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 104,
       "stages": 26,
+      "tier": "Foundation",
+      "title": "Simplifying expressions",
       "titles": [
         "Adding like terms",
         "The hidden one",
@@ -2680,9 +2899,11 @@
         "Independent review",
         "Connected reasoning"
       ],
+      "topic": "Simplifying expressions",
       "version": 3
     },
     "simultaneous.linear": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -2717,8 +2938,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 128,
       "stages": 32,
+      "tier": "Foundation + Higher",
+      "title": "Linear simultaneous equations",
       "titles": [
         "Pairs that make an equation true",
         "True at the same time",
@@ -2753,9 +2977,11 @@
         "Where is the other equation?",
         "Independent reasoning"
       ],
+      "topic": "Simultaneous equations",
       "version": 2
     },
     "standard_form.calculating": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -2783,8 +3009,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 100,
       "stages": 25,
+      "tier": "Foundation",
+      "title": "Calculating in standard form",
       "titles": [
         "Adding",
         "Subtracting",
@@ -2812,9 +3041,11 @@
         "Calculator calculations",
         "Calculating with a calculator: practice"
       ],
+      "topic": "Standard form",
       "version": 1
     },
     "standard_form.full": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -2889,8 +3120,11 @@
         4,
         4
       ],
+      "older": true,
       "questions": 288,
       "stages": 72,
+      "tier": "Foundation + Higher",
+      "title": "Standard form, in one ladder",
       "titles": [
         "Very large and very small numbers",
         "Shifting up",
@@ -2965,9 +3199,11 @@
         "Bounds in context",
         "Standard form: practice 6"
       ],
+      "topic": "Standard form",
       "version": 2
     },
     "standard_form.problems": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -2983,8 +3219,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 52,
       "stages": 13,
+      "tier": "Foundation + Higher",
+      "title": "Using standard form",
       "titles": [
         "One light signal",
         "Under the microscope",
@@ -3000,9 +3239,11 @@
         "Bounds in context",
         "Using standard form: practice 3"
       ],
+      "topic": "Standard form",
       "version": 1
     },
     "standard_form.writing": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -3039,8 +3280,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 136,
       "stages": 34,
+      "tier": "Foundation",
+      "title": "Writing standard form",
       "titles": [
         "Very large and very small numbers",
         "Shifting up",
@@ -3077,9 +3321,11 @@
         "How many times as large?",
         "Checking comparisons"
       ],
+      "topic": "Standard form",
       "version": 1
     },
     "statistics.box": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -3096,8 +3342,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 56,
       "stages": 14,
+      "tier": "Higher",
+      "title": "Box plots",
       "titles": [
         "Find the middle",
         "Even lists",
@@ -3114,9 +3363,11 @@
         "Box plots: practice 1",
         "Box plots: practice 2"
       ],
+      "topic": "Box plots",
       "version": 1
     },
     "statistics.cumulative": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -3133,8 +3384,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 56,
       "stages": 14,
+      "tier": "Higher",
+      "title": "Cumulative frequency",
       "titles": [
         "Count up to a limit",
         "Running totals",
@@ -3151,9 +3405,11 @@
         "Cumulative frequency: practice 1",
         "Cumulative frequency: practice 2"
       ],
+      "topic": "Cumulative frequency",
       "version": 1
     },
     "statistics.displays": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -3170,8 +3426,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 56,
       "stages": 14,
+      "tier": "Foundation",
+      "title": "Representing data",
       "titles": [
         "Keep the votes",
         "One mark per child",
@@ -3188,9 +3447,11 @@
         "Representing data: practice 1",
         "Representing data: practice 2"
       ],
+      "topic": "Representing data",
       "version": 1
     },
     "statistics.histogram": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -3209,8 +3470,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 64,
       "stages": 16,
+      "tier": "Higher",
+      "title": "Histograms",
       "titles": [
         "One tile for each runner",
         "When height misleads",
@@ -3229,9 +3493,11 @@
         "Histograms: practice 3",
         "Histograms: practice 4"
       ],
+      "topic": "Histograms",
       "version": 1
     },
     "statistics.pie": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -3248,8 +3514,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 56,
       "stages": 14,
+      "tier": "Foundation",
+      "title": "Pie charts",
       "titles": [
         "Share one turn",
         "Equal slices",
@@ -3266,9 +3535,11 @@
         "Pie charts: practice 1",
         "Pie charts: practice 2"
       ],
+      "topic": "Pie charts",
       "version": 1
     },
     "statistics.sampling": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -3285,8 +3556,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 56,
       "stages": 14,
+      "tier": "Foundation",
+      "title": "Sampling and conclusions",
       "titles": [
         "Who is in the list?",
         "Ask everyone?",
@@ -3303,9 +3577,11 @@
         "Sampling: practice 1",
         "Sampling: practice 2"
       ],
+      "topic": "Sampling and conclusions",
       "version": 1
     },
     "statistics.scatter": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -3322,8 +3598,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 56,
       "stages": 14,
+      "tier": "Foundation",
+      "title": "Scatter graphs",
       "titles": [
         "Keep pairs together",
         "One cross for each pair",
@@ -3340,9 +3619,11 @@
         "Scatter graphs: practice 1",
         "Scatter graphs: practice 2"
       ],
+      "topic": "Scatter graphs",
       "version": 1
     },
     "statistics.tables": {
+      "area": "Statistics",
       "counts": [
         4,
         4,
@@ -3359,8 +3640,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 56,
       "stages": 14,
+      "tier": "Foundation",
+      "title": "Frequency tables and polygons",
       "titles": [
         "Count repeats",
         "Expand again",
@@ -3377,9 +3661,11 @@
         "Tables and polygons: practice 1",
         "Tables and polygons: practice 2"
       ],
+      "topic": "Frequency tables and polygons",
       "version": 1
     },
     "straight_lines.equations": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -3411,8 +3697,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 116,
       "stages": 29,
+      "tier": "Foundation",
+      "title": "Equations of straight lines",
       "titles": [
         "Input goes in, output comes out",
         "Reading and plotting coordinates",
@@ -3444,9 +3733,11 @@
         "Finding a parallel line",
         "Equations of straight lines: review"
       ],
+      "topic": "Straight lines",
       "version": 1
     },
     "straight_lines.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -3493,8 +3784,11 @@
         4,
         4
       ],
+      "older": true,
       "questions": 176,
       "stages": 44,
+      "tier": "Foundation + Higher",
+      "title": "Straight lines, in one ladder",
       "titles": [
         "Input goes in, output comes out",
         "Reading and plotting coordinates",
@@ -3541,9 +3835,11 @@
         "Challenge - Connected geometry",
         "Challenge - Working backwards"
       ],
+      "topic": "Straight lines",
       "version": 2
     },
     "straight_lines.perpendicular": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -3560,8 +3856,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 56,
       "stages": 14,
+      "tier": "Higher",
+      "title": "Perpendicular lines and midpoints",
       "titles": [
         "A quarter turn",
         "Perpendicular gradients",
@@ -3578,9 +3877,11 @@
         "Connected geometry",
         "Working backwards"
       ],
+      "topic": "Straight lines",
       "version": 1
     },
     "substitution.full": {
+      "area": "Algebra",
       "counts": [
         4,
         4,
@@ -3615,8 +3916,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 128,
       "stages": 32,
+      "tier": "Foundation",
+      "title": "Substitution",
       "titles": [
         "Replacing a letter",
         "Multiplication without a sign",
@@ -3651,9 +3955,11 @@
         "Independent mixed review",
         "Connected review"
       ],
+      "topic": "Substitution",
       "version": 2
     },
     "surds.full": {
+      "area": "Number",
       "counts": [
         4,
         4,
@@ -3680,8 +3986,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 96,
       "stages": 24,
+      "tier": "Higher",
+      "title": "Surds and exact values",
       "titles": [
         "Numbers first: roots of products",
         "Finding a square factor",
@@ -3708,9 +4017,11 @@
         "Independent practice",
         "Mixed review"
       ],
+      "topic": "Surds and exact values",
       "version": 2
     },
     "transformation.combine": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -3729,8 +4040,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 64,
       "stages": 16,
+      "tier": "Higher",
+      "title": "Combined transformations",
       "titles": [
         "Follow the order",
         "When the order is harmless",
@@ -3749,9 +4063,11 @@
         "Combined transformations: practice 1",
         "Combined transformations: practice 2"
       ],
+      "topic": "Combined transformations",
       "version": 1
     },
     "transformation.moves": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -3778,8 +4094,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 96,
       "stages": 24,
+      "tier": "Foundation",
+      "title": "Translations and reflections",
       "titles": [
         "Read the grid",
         "A journey has a direction",
@@ -3806,9 +4125,11 @@
         "Moves: practice 1",
         "Moves: practice 2"
       ],
+      "topic": "Translations and reflections",
       "version": 1
     },
     "transformation.scale": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -3839,8 +4160,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 112,
       "stages": 28,
+      "tier": "Foundation + Higher",
+      "title": "Enlargements",
       "titles": [
         "The centre is the start",
         "Same vector, different multiplier",
@@ -3871,9 +4195,11 @@
         "Enlargements: practice 3",
         "Enlargements: practice 4"
       ],
+      "topic": "Enlargements",
       "version": 1
     },
     "transformation.turn": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -3900,8 +4226,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 96,
       "stages": 24,
+      "tier": "Foundation",
+      "title": "Rotations",
       "titles": [
         "A pin and a string",
         "Round the clock",
@@ -3928,9 +4257,11 @@
         "Rotations: practice 2",
         "Rotations: practice 3"
       ],
+      "topic": "Rotations",
       "version": 1
     },
     "trigonometry.area": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -3953,8 +4284,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 80,
       "stages": 20,
+      "tier": "Higher",
+      "title": "Area of any triangle",
       "titles": [
         "Which height?",
         "Recovering the height",
@@ -3977,9 +4311,11 @@
         "Independent review",
         "Challenge: same area, different triangles"
       ],
+      "topic": "Trigonometry",
       "version": 1
     },
     "trigonometry.connected": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -3998,8 +4334,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 64,
       "stages": 16,
+      "tier": "Foundation + Higher",
+      "title": "Connected right triangles",
       "titles": [
         "Finding the connection",
         "The same length in two triangles",
@@ -4018,9 +4357,11 @@
         "An angle in three dimensions",
         "Challenge: two equations"
       ],
+      "topic": "Trigonometry",
       "version": 1
     },
     "trigonometry.cosine": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -4051,8 +4392,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 112,
       "stages": 28,
+      "tier": "Higher",
+      "title": "Cosine rule",
       "titles": [
         "The two arms and the side across",
         "Is the V complete?",
@@ -4083,9 +4427,11 @@
         "Independent review",
         "Challenge: show and prove"
       ],
+      "topic": "Trigonometry",
       "version": 1
     },
     "trigonometry.exact": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -4113,8 +4459,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 100,
       "stages": 25,
+      "tier": "Foundation + Higher",
+      "title": "Exact trigonometric values",
       "titles": [
         "Start with equal sides",
         "Cut it in half",
@@ -4142,9 +4491,11 @@
         "Exact values: practice",
         "Explain why it always works"
       ],
+      "topic": "Exact trigonometric values",
       "version": 1
     },
     "trigonometry.right": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -4169,8 +4520,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 88,
       "stages": 22,
+      "tier": "Foundation + Higher",
+      "title": "Right-angled trigonometry",
       "titles": [
         "Naming the sides",
         "Moving the marked angle",
@@ -4195,9 +4549,11 @@
         "Using the height",
         "Working independently"
       ],
+      "topic": "Trigonometry",
       "version": 2
     },
     "trigonometry.sine": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -4221,8 +4577,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 84,
       "stages": 21,
+      "tier": "Higher",
+      "title": "Sine rule",
       "titles": [
         "Opposite pairs",
         "Looking for a complete pair",
@@ -4246,9 +4605,11 @@
         "Independent review",
         "Challenge: exact values and proof"
       ],
+      "topic": "Trigonometry",
       "version": 2
     },
     "vector.full": {
+      "area": "Geometry",
       "counts": [
         4,
         4,
@@ -4283,8 +4644,11 @@
         4,
         4
       ],
+      "older": false,
       "questions": 128,
       "stages": 32,
+      "tier": "Foundation + Higher",
+      "title": "Vectors",
       "titles": [
         "Arrows that agree",
         "Reverse a journey",
@@ -4319,6 +4683,7 @@
         "Vectors: practice 1",
         "Vectors: practice 2"
       ],
+      "topic": "Vectors",
       "version": 1
     }
   },

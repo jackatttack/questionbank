@@ -42,7 +42,7 @@ def ending(text, look, request, answers):
         text, request["ending"], "Set " + look.label, answers))
 
 
-def ladder(request, front="", answers=False, ink=False, home=HOME, theme=CHALK):
+def ladder(request, front="", answers=False, ink=False, home=HOME, theme=CHALK, motion=False):
     sheet, stages = request["sheet"], request["stages"]
     cards = request["mode"] == "guided"
     name = named(request, answers)
@@ -55,7 +55,8 @@ def ladder(request, front="", answers=False, ink=False, home=HOME, theme=CHALK):
             sheet, theme, stages, cards=cards and not answers, text=text)
         if front:
             pages = [notebook.front_sheet(front)[0]] + pages
-        made = themed_lesson.save(home / "ink", name, pages, missing)
+        made = themed_lesson.save(home / "ink", name, pages, missing,
+                                  motion=motion and cards and not answers)
         return str(made.path), made.missing
     mark = hashlib.sha256((front + text).encode()).hexdigest()[:16]
     path = themed_lesson.place(home / "pdf" / mark, name, ".pdf")

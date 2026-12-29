@@ -2,7 +2,7 @@
 
 Role: present · Part of: worksheet_studio/theme
 
-    define(equations, compile, hand)     Typst that sets hands, a list with a
+    define(equations, compile, hand)     Typst that sets a list, hands, with a
                                          picture for each (maths, size)
 
 Typst lays each one out on a page of its own, goodink writes those pages, and
@@ -33,9 +33,9 @@ def picture(page):
             'stroke-linejoin="round">%s</g></svg>' % (wide, high, wide, high, lines))
 
 
-def define(equations, compile, hand, ink=INK):
+def define(equations, compile, hand, ink=INK, name="hands"):
     if not equations:
-        return "#let hands = ()\n"
+        return "#let %s = ()\n" % name
     pages = "\n#pagebreak()\n".join(
         "#text(%gpt)[%s]" % (size, maths) for maths, size in equations)
     printed = read_pdf(compile(
@@ -52,4 +52,4 @@ def define(equations, compile, hand, ink=INK):
             raise ValueError("Cannot write %s" % sorted(missing))
         drawn.append('box(width:%.3fpt,height:%.3fpt,image(bytes(%s),format:"svg",width:100%%))'
                      % (*page.size, json.dumps(picture(written))))
-    return "#let hands = (%s,)\n" % ",\n".join(drawn)
+    return "#let %s = (%s,)\n" % (name, ",\n".join(drawn))

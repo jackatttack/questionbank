@@ -229,14 +229,17 @@ class NotebookDesk:
                 "grades": self.app.show_grades,
                 "stages": stages,
                 "ending": self.app.closing_problems()}
+            motion = (guided and self.to_goodnotes and
+                      self.app.preferences.get("teaching_motion") is True)
             if value == "lesson":
                 self.lesson.start({
+                    "motion": motion,
                     "request": request, "front": front,
                     "row": dict(self.app.lookup[self.app.sheet["ladder"]]),
                     "number": secrets.randbelow(MOST_SHEETS) + 1},
                     self.look(), not self.to_goodnotes)
             else:
-                self.job.start(request, self.look(), front)
+                self.job.start(request, dict(self.look(), motion=True) if motion else self.look(), front)
 
     def work(self, run, request, look, front):
         """Runs on a background thread, so it never touches the window."""
@@ -302,7 +305,10 @@ class NotebookDesk:
         self.sending = name
         console.set_idle_timer_disabled(True)        # the screen stays on
         self.say_group("Starting…")
-        self.group.start(name, [row["key"] for row in rows], self.look(),
+        look = self.look()
+        if self.to_goodnotes and self.app.preferences.get("teaching_motion") is True:
+            look["motion"] = True
+        self.group.start(name, [row["key"] for row in rows], look,
                          self.app.show_grades, not self.to_goodnotes)
 
     def work_group(self, run, name, keys, look, grades, as_pdf=False):

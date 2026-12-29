@@ -126,6 +126,7 @@ BOOKS = (4, 2, 1, 7, 4, 0, 4, 2, 5, 1, 2, 4)     # as the 12 pupils said them
 SMALL_GROUP = (8, 1, 3, 6, 2, 4)
 READERS = ((4, 1), (8, 4))           # the same 12 in two groups: pupils, mean
 MISSING = ((3, 5, 8, 4), 5, 6)       # known answers, pupils, mean
+HOLIDAY = ((0, 2), (1, 5), (2, 6), (3, 7))       # books, and how many pupils
 YEARS = (("Year 7", 7, 5), ("Year 8", 9, 3))     # chose fiction, chose other
 BOOK_ENDS = (0, 2, 4, 6, 8)
 CLUB = (("7", 24), ("8", 16), ("9", 8))

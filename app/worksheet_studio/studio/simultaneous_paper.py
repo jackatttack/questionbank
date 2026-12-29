@@ -170,15 +170,31 @@ def second_term(sign, term):
     return "#box(width:%.2fem)[#h(1fr)$%s$#h(1fr)]%s" % (SIGN / 12, sign, term)
 
 
-def equation_row(parts, size):
+def matching_column(rows):
+    """Only cue an unambiguous pair in the printed equations."""
+    if len(rows) != 2 or not all(rows):
+        return None
+    first, second = rows
+    x = first[0].endswith("x") and first[0].lstrip("-") == second[0].lstrip("-")
+    y = first[2] == second[2]
+    if x != y:
+        return "x" if x else "y"
+
+
+def equation_row(parts, size, column=None, colour=None):
     first, sign, second, number = parts
+    left = "$%s$" % convert(first)
+    right = second_term(sign, second)
+    if column == "x":
+        left = '#text(fill:rgb("%s"))[%s]' % (colour, left)
+    elif column == "y":
+        right = '#text(fill:rgb("%s"))[%s]' % (colour, right)
     wide = [round(w * size / 12, 1) for w in (X, Y, EQUALS, NUMBER)]
     return ("#block(above:%spt,below:%spt)[#text(%spt)[#grid(columns:(%s),"
             "align:(right,left,center,right),\n"
             "[%s],[%s],[$=$],[%s])]]"
             % (PAIR_SPACE, PAIR_SPACE, size, ",".join("%spt" % w for w in wide),
-               "$%s$" % convert(first),
-               second_term(sign, second), "$%s$" % convert(number)))
+               left, right, "$%s$" % convert(number)))
 
 
 def equals_only(value, size):

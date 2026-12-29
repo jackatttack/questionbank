@@ -137,6 +137,12 @@ BOOK_CLUB = (
          ("4 pupils … mean of 1 … 8 pupils … mean of 4",),
          marks=(Mark(tuple(("mean",) + group for group in story.READERS)),)),
 
+    Card("table_mean", "averages.full", "Books in the holidays",
+         "What is the mean number of books?",
+         ("3 books … 7 pupils",),
+         marks=(Mark((("list",) + tuple(
+             books for books, pupils in story.HOLIDAY
+             for _ in range(pupils)),)),)),
     Card("pupils_or_books", "statistics.tables", "A frequency table",
          "How many pupils answered?\nHow many books did they read altogether?",
          ("0, 1, 1, 2, 2, 2, 4, 4, 4, 4, 5, 7",), marks=(SURVEY,)),

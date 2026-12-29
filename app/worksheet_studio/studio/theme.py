@@ -80,7 +80,7 @@ class Theme(NamedTuple):
     pen: Pen
     writing_gap: float       # between the lines for writing on
     print_font: str          # headings and questions in a PDF
-    pale: str                # a panel on paper
+    pale: Areas              # a panel on paper, such as a question's tile
     cards: str               # what both sides of a card are drawn on
     given: str               # what a front gives, before anything is revealed
 
@@ -109,7 +109,9 @@ CHALK = Theme(
     pen=Pen(on=True, drift=1.2, across=600, shortest=32),
     writing_gap=22,
     print_font="Fira Sans",
-    pale="#edf3e9",
+    pale=Areas(Number="#e6ebf3", Algebra="#e4efe7", Ratio="#f6eae4",
+               Geometry="#ece8f3", Probability="#f5e7ec",
+               Statistics="#e2eff0"),
     cards=COLOURED,          # or BOARD. A card never changes when it is turned
     given="#fffef8",
 )
@@ -168,6 +170,11 @@ class Colours(NamedTuple):
     @property
     def main(self):
         return getattr(self.theme.areas, self.area)
+
+    @property
+    def pale(self):
+        """A panel on paper: a question's tile, or a note."""
+        return getattr(self.theme.pale, self.area)
 
     def under(self, surface):
         return {PAPER: self.theme.paper, BOARD: self.theme.board,

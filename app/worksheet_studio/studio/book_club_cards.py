@@ -124,6 +124,34 @@ def books_table(c, y, lit=()):
           (86,) + (72,) * len(rows), 54, 6, lit, 19)
 
 
+def table_mean_front(c):
+    cells(c, 142, 236, [("Books", "Pupils")] + list(story.HOLIDAY), (160, 160), 62,
+          5, size=25)
+
+
+def table_mean_back(c):
+    pupils = sum(held for _, held in story.HOLIDAY)
+    books = sum(value * held for value, held in story.HOLIDAY)
+    rows = [(value, held, "%d × %d = %d" % (value, held, value * held))
+            for value, held in story.HOLIDAY]
+    cells(c, 40, 128, [("Books", "Pupils", "Books altogether")] + rows,
+          (124, 134, 262), 56, 5, [(i, 2) for i in range(1, len(rows) + 1)], 22)
+    for x, words, size, colour in ((100, "Total", 20, INK),
+                                   (229, pupils, 29, GREEN),
+                                   (427, books, 29, RED)):
+        c.text(x, 460, words, size, colour, bold=colour != INK)
+    last, held = story.HOLIDAY[-1]
+    c.text(300, 508, "%d pupils read %d books each. That's %d threes, not just 1."
+           % (held, last, held), 18, INK, 540)
+    c.fraction(214, 576, "books altogether", "pupils", 20, BLUE, 180)
+    c.text(332, 576, "=", 24, INK)
+    c.fraction(384, 576, books, pupils, 24, BLUE, 48)
+    c.text(478, 576, "= %s" % number(Fraction(books, pupils)), 26, BLUE, bold=True)
+    result(c, "Mean = %s books" % number(Fraction(books, pupils)),
+           "Don't divide by %d. That's only the number of rows." % len(rows),
+           "All the books ÷ all the pupils")
+
+
 def pupils_or_books_back(c):
     books_table(c, 140)
     stacks(c, 474, BOOKS, 25)
@@ -375,6 +403,7 @@ FRONTS = {
     "rebuild_total": ("%d pupils" % story.READERS[1][0],
                       "Mean of %d books" % story.READERS[1][1]),
     "one_missing": one_missing_front, "two_groups": two_groups_front,
+    "table_mean": table_mean_front,
     "pupils_or_books": lambda c: books_table(c, 330),
     "middle_places": lambda c: books_table(c, 330),
     "which_whole": lambda c: years_table(c, 252, 62),
@@ -389,6 +418,7 @@ BACKS = {
     "rebuild_total": ("Rebuild the total", rebuild_total_back),
     "one_missing": ("Find the total first", one_missing_back),
     "two_groups": ("Put the totals together", two_groups_back),
+    "table_mean": ("How many books were there?", table_mean_back),
     "pupils_or_books": ("Pupils or books?", pupils_or_books_back),
     "middle_places": ("Find the two middle places", middle_places_back),
     "which_whole": ("Who is the question about?", which_whole_back),

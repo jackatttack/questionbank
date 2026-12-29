@@ -15,7 +15,7 @@ from questionbank.teaching_cards import (
 from .card_ink import BLUE, GOLD, GREEN, INK, PAPER, RED
 from .card_kit import arrow, question_page, result
 from .chance_kit import (
-    blocks, dial, history, out_of, tray, tree, trial_dots)
+    blocks, dial, history, out_of, tray, trial_dots, word_tree)
 from .chance_kit import product as along
 
 
@@ -52,16 +52,15 @@ def games_front(c):
 def games_tree(routes):
     first, second = GAMES
     return picture({
-        "W": str(first), "M": str(1 - first),
-        "WW": str(second), "WM": str(1 - second),
-        "MW": str(second), "MM": str(1 - second)}, routes)
+        "W": str(first), "L": str(1 - first),
+        "WW": str(second), "WL": str(1 - second),
+        "LW": str(second), "LL": str(1 - second)}, routes)
 
 
 def games(routes, check, rule):
     def draw(c):
         figure = games_tree(routes)
-        c.text(190, 158, "W = win       M = miss", 17, BLUE)
-        tree(c, figure, 42, 392)
+        word_tree(c, figure, {"W": "Win", "L": "Lose"}, ("Game 1", "Game 2"))
         parts = [along(figure, route)[1] for route in routes]
         result(c, " + ".join(map(str, parts)) + " = %s" % sum(parts), check, rule)
     return draw
@@ -151,10 +150,10 @@ FRONTS = {
 BACKS = {
     "one_counter": ("Count the counters", counter_back),
     "exactly_one": ("Exactly one win", games(
-        ["WM", "MW"], "Two wins would be one too many.",
-        "Win one and miss the other.")),
+        ["WL", "LW"], "Two wins would be one too many.",
+        "Win one and lose the other.")),
     "at_least_one": ("At least one win", games(
-        ["WW", "WM", "MW"], "Only two misses are left out.",
+        ["WW", "WL", "LW"], "Only two losses are left out.",
         "Two wins count too.")),
     "two_draws": ("One red has gone", draws_back),
     "fair_spinner": ("Would %d reds surprise you?" % SPINS[2], spinner_back),

@@ -15,13 +15,15 @@ sharp picture in a PDF. See them all, with their names:
     history        one row of results, such as H T H
     tree           a two-stage tree from a probability_tree figure, with what
                    each route multiplies to
+    word_tree      the same, with a word such as Win in each box, and room for
+                   the chances beside the branches
     tries          up to so many tries, stopping at the first success
 
 The counters come from probability_scene.py and the trees take the figures that
 probability_trees.py makes, so these match the printed ladders.
 """
 from fractions import Fraction
-from math import cos, radians, sin
+from math import cos, hypot, radians, sin
 
 from . import probability_scene, scene_ink
 from .card_ink import BLUE, GREEN, INK, MINT, PAPER, RED
@@ -189,6 +191,50 @@ def tree(c, figure, x, y, wide=309, high=366, products=True, tones=None):
         c.circle(*place[name], 20, BLUE, PAPER)
         c.text(*place[name], name[-1], 16, BLUE, bold=True)
     return place
+
+
+def word_tree(c, figure, words, stages, top=218, high=342):
+    """Two stages with whole words, for a card. words is {"W": "Win"} and
+    stages heads the two columns. A wanted route is green all the way to what
+    it multiplies to. The others stay dark enough to read."""
+    names = [name for name in figure["branches"] if len(name) == 2]
+    lit = set(figure["routes"])
+    wide, across = 70, (28, 152, 310)          # start, first results, second
+    place = {route: (across[2], top + high * i / (len(names) - 1))
+             for i, route in enumerate(names)}
+    for first in dict.fromkeys(route[0] for route in names):
+        ends = [place[route][1] for route in names if route[0] == first]
+        place[first] = across[1], sum(ends) / len(ends)
+    place[""] = across[0], top + high / 2
+
+    def wanted(name):
+        return any(route.startswith(name) for route in lit)
+    for x, stage in zip(across[1:], stages):
+        c.text(x, top - 54, stage, 19, BLUE)
+    ends = [name for name in place if name]
+    for name in ends:
+        (u, v), (p, q) = place[name[:-1]], place[name]
+        a, b = u + (wide / 2 if len(name) > 1 else 0), p - wide / 2
+        colour = GREEN if wanted(name) else INK
+        c.loose([(a, v), (b, q)], colour, 4.5 if wanted(name) else 1.8)
+        # The chance goes off to the side, square to the branch.
+        off = (BESIDE - 3) / hypot(b - a, q - v) * (1 if q > v else -1)
+        c.fraction((a + b) / 2 - off * (q - v), (v + q) / 2 + off * (b - a),
+                   *figure["branches"][name].split("/"), 16, colour, 26)
+    for name in ends:
+        p, q = place[name]
+        c.box(p - wide / 2, q - 19, wide, 38, MINT if wanted(name) else PAPER)
+        c.text(p, q, words[name[-1]], 20, GREEN if wanted(name) else INK,
+               bold=wanted(name))
+    for route in names:
+        y, colour = place[route][1], GREEN if route in lit else INK
+        if route in lit:
+            c.box(356, y - 34, 236, 68, MINT)
+        along, total = product(figure, route)
+        for x, chance, bar in zip((386, 456, 540), (*along, total), (34, 34, 44)):
+            c.fraction(x, y, chance.numerator, chance.denominator, 17, colour, bar)
+        for x, sign in ((421, "×"), (497, "=")):
+            c.text(x, y, sign, 17, colour)
 
 
 def tries(c, x, y, count, success, step=140, high=138, letter="S",

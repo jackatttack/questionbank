@@ -23,6 +23,7 @@ from .teaching_card import Card, Mark
 
 BAG = (4, 9)                         # green and orange counters in one bag
 GROUP, GROUPS = (4, 7), 3            # green and orange in a group, and how many
+BOTTOMS = (2, 3), (4, 5)             # two fractions in a ratio
 MONEY, SHARES = 120, (3, 5)          # pounds, and Ava : Ben
 LETTERS, GAP = (4, 7), 57            # x : y, and y - x
 GREEN_BLUE, BLUE_ORANGE = (3, 2), (3, 5)
@@ -86,6 +87,8 @@ RATIO = (
          ("Simplify 12 : 21", "Simplify 21 : 12", "12 green and 21 orange"),
          marks=(like(task="simplify", given=AMOUNTS)._replace(forms=TOGETHER),),
          near=(("simplify",) + AMOUNTS,)),
+    Card("no_bottoms", SHARING, "Fractions in a ratio",
+         "Simplify the ratio.", ("2/3 : 4/5", "4/5 : 2/3")),
     Card("share_total", SHARING, "Sharing money",
          "How much does each person get?",
          ("Share £120 in the ratio 3 : 5.", "Share £120 in the ratio 5 : 3."),

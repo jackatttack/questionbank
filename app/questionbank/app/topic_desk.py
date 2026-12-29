@@ -252,7 +252,9 @@ class TopicDesk:
             failed=self.failed, screen=None, index=self.index(),
             count=len(found or ()), number=self.number, new=self.new,
             level=self.level, levels=worksheets.levels(self.key),
-            sheet=self.sheet_number)
+            sheet=self.sheet_number,
+            animation_count=self.animation_count(),
+            motion=self.app.preferences.get("teaching_motion") is True)
         if view in ("ladder", "worksheets") and found:
             s.screen = self.dressed(self.screen())
         elif view == "question":
@@ -613,6 +615,23 @@ class TopicDesk:
         self.notebook.switch(which)
         self.draw(keep=True)
 
+    def animation_count(self):
+        if (self.notebook.format != "goodnotes" or not self.cards or
+                self.tab not in ("ladder", "lesson") or
+                (self.tab == "ladder" and self.answers["ladder"])):
+            return 0
+        from studio.motion.registry import count
+        return count(self.sheet, self.stages)
+
+    def on_motion(self, value):
+        if not self.animation_count() or self.send.running:
+            return
+
+        def save(preferences, enabled):
+            preferences["teaching_motion"] = enabled
+        self.app.update_preferences(save, value == "on")
+        self.draw(keep=True)
+
     def on_format(self, value):
         self.notebook.choose_format(value)
         self.draw(keep=True)
@@ -710,7 +729,11 @@ class TopicDesk:
             what = "ladder", self.request(self.answers["ladder"]) + (
                 self.answers["ladder"],)
         self.note = "Making it…"
-        self.send.start(what, ink, self.new, self.notebook.look())
+        look = self.notebook.look()
+        if (ink and self.app.preferences.get("teaching_motion") is True
+                and self.animation_count()):
+            look = dict(look, motion=True)
+        self.send.start(what, ink, self.new, look)
         self.draw(keep=True)
 
     def make_file(self, run, what, ink, new, look):
@@ -718,6 +741,8 @@ class TopicDesk:
         background thread."""
         kind, details = what
         if kind == "lesson":
+            look = dict(look)
+            details = dict(details, motion=ink and look.pop("motion", False))
             return lesson_folder.make(run, self.app.bank, details, look, not ink)
         if kind == "worksheet":
             level, number, answers = details
@@ -730,7 +755,8 @@ class TopicDesk:
             return written and tuple(written) + ((),)
         request, front, answers = details
         if new:
-            return themed_output.ladder(request, front, answers, ink) + ((),)
+            options = {"motion": True} if ink and look.get("motion") else {}
+            return themed_output.ladder(request, front, answers, ink, **options) + ((),)
         if ink:
             written = self.notebook.work(run, request, look, front)
             return written and tuple(written) + ((),)

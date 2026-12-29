@@ -158,12 +158,17 @@ class FactsDesk:
 
     def draw(self):
         page = cards.Page()
+        keys = {card for part in self.teaching() for card in part.cards}
+        count = 0
+        if self.notebook.format == "goodnotes":
+            from studio.motion.registry import available
+            count = sum(available(key) for key in keys)
         page.parts.append(facts_page.build(
             self.rows(), self.show, self.busy, self.failed,
             {row["key"]: self.wall_picture(row["key"])
              for row in self.rows()},
-            len({card for part in self.teaching() for card in part.cards}),
-            self.notebook.format))
+            len(keys), self.notebook.format, count,
+            self.app.preferences.get("teaching_motion") is True))
         self.tile.show(page, keep_scroll=True)
 
     def draw_reader(self):
@@ -282,6 +287,10 @@ class FactsDesk:
                 self.read(self.row, self.back)
             else:
                 self.show_wall()
+        elif command == "motion":
+            self.app.update_preferences(
+                lambda prefs, flag: prefs.update(teaching_motion=flag), value == "on")
+            self.draw()
         elif command == "format":
             self.notebook.choose_format(value)
             self.reading = None                  # so the reader is drawn again
@@ -343,12 +352,17 @@ class FactsDesk:
         self.key, self.failed = None, ""
         self.busy = "Drawing %d teaching cards…" % card_book.count(found)
         self.redraw()
-        self.book.start(found, name, share, self.notebook.to_goodnotes)
+        ink = self.notebook.to_goodnotes
+        if ink and self.app.preferences.get("teaching_motion") is True:
+            self.book.start(found, name, share, ink, True)
+        else:
+            self.book.start(found, name, share, ink)
 
-    def draw_book(self, run, found, name, share, ink=False):
+    def draw_book(self, run, found, name, share, ink=False, motion=False):
         """Runs on a background thread, so it never touches the window."""
         make = card_book.prepare_ink if ink else card_book.prepare
-        return make(found, name, progress=lambda *place: run.put(place)), share
+        options = {"motion": True} if ink and motion else {}
+        return make(found, name, progress=lambda *place: run.put(place), **options), share
 
     def told(self, messages):
         self.busy = "Writing %s…" % messages[-1]

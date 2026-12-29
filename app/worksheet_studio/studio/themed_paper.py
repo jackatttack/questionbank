@@ -118,6 +118,7 @@ class Dress:
         self.ink = ink
         self.zones = zones           # an unseen link over each question
         self.equations = []          # (Typst, size) of each to be handwritten
+        self.titles = []             # the same, to be written on a board
         self.style = Style(self.repaint(paper.STYLE) + self.furniture()
                            + self.fonts())
         self.style.look = self
@@ -138,7 +139,7 @@ class Dress:
     def furniture(self):
         theme = self.colours.theme
         shapes = INKED if self.ink else PRINTED % dict(
-            quiet=self.role("quiet"), pale=theme.pale)
+            quiet=self.role("quiet"), pale=self.colours.pale)
         return FURNITURE % dict(
             side=SIDE, top=TOP, bottom=BOTTOM, gap=theme.writing_gap,
             shapes=shapes, rule=theme.header.rule, area=self.colours.area.upper(),
@@ -195,6 +196,18 @@ class Dress:
         if (maths, size) not in self.equations:
             self.equations.append((maths, size))
         return "#hands.at(%d)" % self.equations.index((maths, size))
+
+    def chalked(self, words, size):
+        """A title in handwriting, in the colour of paper, for a board."""
+        if self.ink:
+            return "#text(%gpt,fill:cream)[%s]" % (size, text(words))
+        # All of each letter, so that no tail is cut off.
+        title = ('#text(font:"%s",top-edge:"ascender",'
+                 'bottom-edge:"descender")[%s]') % (
+            self.colours.theme.print_font, text(words)), size
+        if title not in self.titles:
+            self.titles.append(title)
+        return "#titles.at(%d)" % self.titles.index(title)
 
     @staticmethod
     def large(source):

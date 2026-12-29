@@ -89,12 +89,14 @@ def documents(bank, lesson, room):
     new = lesson.get("new")
     card_pages = themed_output.card_pages if new else teaching_output.faces
     plan = placed(lesson)
+    motion = lesson.get("motion") is True and bool(plan)
     if plan:
+        more["motion"] = motion
         more["cards"] = guided_lesson.gaps(request["sheet"], request["stages"])
         every = teaching_output.every_face(kept_cards(plan, below_higher))
         found = [("Guided ladder", ladder, more),
                  ("Cards and facts", card,
-                  {"extra": lambda: reference_drawings.faces(pages)
+                  {"motion": motion, "extra": lambda: reference_drawings.faces(pages)
                    + card_pages(every)})]
     else:
         if has_card and FACTS_IN_LADDER:
@@ -107,7 +109,7 @@ def documents(bank, lesson, room):
     if new:
         # These are written by the new look itself, which has their pages.
         found[0] = found[0][:2] + ({"ready": lambda: themed_output.ladder(
-            request, lesson["front"], ink=True, home=room / "new")},)
+            request, lesson["front"], ink=True, home=room / "new", motion=motion)},)
     for level in worksheets.levels(key):
         found.append((level.capitalize() + " worksheet",
                       lambda level=level: worksheet(level), {}))

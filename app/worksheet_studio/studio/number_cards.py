@@ -6,11 +6,12 @@ Card pairs share a header and paper. Each answer has its own composition.
 Keep the fronts independent of the solution, even when drawing the prompt.
 """
 from questionbank import factors_model, teaching_cards
-from . import fraction_cards, power_cards, share_cards, standard_cards
+from . import fraction_cards, percentage_cards, power_cards, share_cards, standard_cards
+from . import surd_cards
 from .card_ink import BLUE, GOLD, GREEN, INK, MINT, PAPER, RED
 from .card_kit import (
-    RULE, Moves, arrow, bracket, givens, mixed, pieces, question_page,
-    sum_line)
+    PEACH, RULE, Moves, arrow, bracket, givens, mixed, pieces, question_page,
+    result, sum_line)
 
 
 PEACH = "f9e2cf"
@@ -21,6 +22,7 @@ PROMPTS = {
     "reverse": ((340, "30% off", 71), (468, "Now £84", 54)),
     "primes": ((400, "87     89", 82),),
     "hcf": ((400, "36     90", 82),),
+    "pick_powers": ((330, "A = 2⁴ × 5", 46), (458, "B = 2² × 5²", 46)),
     "interest": ((308, "£160", 71), (422, "50% a year", 32), (494, "4 years", 32)),
     "change": ((302, "£100", 71), (412, "Up 50%", 34), (490, "Then down 50%", 34)),
 }
@@ -48,6 +50,10 @@ def front(canvas, card):
 
 def card_given(c, card):
     """What the question gives, in the middle of the page."""
+    if card.key in surd_cards.BACKS:
+        return surd_cards.BACKS[card.key][1](c, solved=False)
+    if card.key in percentage_cards.BACKS:
+        return percentage_cards.BACKS[card.key][1](c, solved=False)
     if card.key in FRONTS:
         givens(c, FRONTS[card.key])
     elif card.key in PAIRS:
@@ -128,6 +134,32 @@ def hcf(c):
         for y, text, size, colour in ((682, title, 22, GOLD), (718, rule, 13, PAPER),
                                       (752, product, 18, PAPER), (799, result, 34, GOLD)):
             c.text(x, y, text, size, colour, 266, colour == GOLD)
+
+
+def pick_powers(c):
+    """The same two numbers on the front, with their primes in columns."""
+    for x, words in ((255, "2s"), (445, "5s")):
+        c.text(x, 148, words, 24, BLUE, bold=True)
+    for y, name, powers, least in ((205, "A", ("2⁴", "5"), 1),
+                                   (290, "B", ("2²", "5²"), 0)):
+        c.text(105, y, name, 32, BLUE, bold=True)
+        for i, (x, power) in enumerate(zip((255, 445), powers)):
+            c.box(x - 72, y - 34, 144, 68, MINT if i == least else PEACH)
+            c.text(x, y, power, 34, GREEN if i == least else RED, bold=True)
+    c.text(300, 350, "Green is the smaller power. Orange is the bigger one.", 17,
+           INK, 530)
+    c.line(52, 378, 548, 378, RULE, 2)
+    for y, name, sum_, answer, why, colour in (
+            (440, "HCF", "2² × 5", "= 20", "Both numbers have to have it.",
+             GREEN),
+            (554, "LCM", "2⁴ × 5²", "= 400",
+             "There has to be enough for each number.", RED)):
+        c.text(100, y, name, 32, colour, bold=True)
+        c.text(292, y, sum_, 34, colour, bold=True)
+        c.text(470, y, answer, 32, colour, bold=True)
+        c.text(300, y + 46, why, 18, INK, 440)
+    result(c, "HCF 20     LCM 400", "A = 80 and B = 100",
+           "Smaller powers for the HCF. Bigger powers for the LCM.")
 
 
 def multiply(c):
@@ -485,6 +517,7 @@ def surds(c):
 BACKS = {
     "primes": ("The 25 primes up to 100", primes),
     "hcf": ("What's in common?", hcf),
+    "pick_powers": ("Which power do you need?", pick_powers),
     "add_fractions": ("Make the bottoms match.", add_fractions),
     "add_mixed": ("Make both top heavy.", add_mixed),
     "multiply": ("Top × top. Bottom × bottom.", multiply),
@@ -510,3 +543,6 @@ for topic in TOPICS:
     BACKS.update(topic.BACKS)
     FRONTS.update(topic.FRONTS)
     SECOND.update(topic.SECOND)
+
+BACKS.update(percentage_cards.BACKS)
+BACKS.update(surd_cards.BACKS)

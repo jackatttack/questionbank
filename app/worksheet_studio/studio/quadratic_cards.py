@@ -7,7 +7,7 @@ and splits into two short equations, each solved by one move.
 """
 from .card_ink import GOLD, INK, PAPER
 from .card_kit import (
-    FOREST, PEACH, RULE, RUST, Moves, moving, result, split, staying)
+    FOREST, MINT, PEACH, RULE, RUST, Moves, moving, result, split, staying)
 
 
 # ---- Factorising -------------------------------------------------------
@@ -137,12 +137,41 @@ def zero_first(canvas):
             "Get 0 on one side, then factorise.")
 
 
+# ---- When dividing loses an answer -------------------------------------
+
+def lost_zero(canvas):
+    c = Moves(canvas)
+    canvas.line(300, 140, 300, 632, RULE, 2)
+    canvas.text(150, 150, "Divide by x", 22, RUST, 250, True)
+    canvas.text(450, 150, "Move 13x over", 22, FOREST, 250, True)
+    c.row(222, ["x²", "=", "13x"], size=28, eq=150)
+    c.label(150, 276, "÷ x", 18)
+    c.row(330, ["x", "=", "13"], size=32, eq=150)
+    canvas.box(30, 398, 240, 214, PEACH)
+    for y, words, bold in ((432, "But try x = 0", False),
+                           (476, "0² = 13 × 0", False),
+                           (520, "It works too!", True),
+                           (574, "We lost an answer.", True)):
+        canvas.text(150, y, words, 20, RUST, 226, bold)
+    one = c.row(222, ["x²", "=", moving("13x")], size=28, eq=446)
+    two = c.row(330, ["x²", moving("− 13x"), "=", "0"], size=28, eq=498)
+    c.carry(one[2], two[1])
+    c.label(446, 374, "Factorise", 16)
+    c.row(418, ["x", "( x − 13 )", "=", "0"], size=25, eq=508, gap=.32)
+    canvas.text(450, 494, "x = 0   or   x − 13 = 0", 20, INK, 270)
+    canvas.box(328, 546, 244, 66, MINT)
+    canvas.text(450, 579, "x = 0 or x = 13", 25, FOREST, 236, True)
+    result(canvas, "x = 0   or   x = 13", "0² = 13 × 0        13² = 13 × 13",
+           "x could be 0, and you can't divide by 0.")
+
+
 FRONTS = {
     "opposite_signs": (("x²", "− 7x", "− 44"),),
     "arrangements": (("5x²", "+ 17x", "+ 6"),),
     "two_roots": (("( x − 5 )²", "=", "64"),),
     "zero_product": (("( x + 7 )( x − 12 )", "=", "0"),),
     "zero_first": (("x²", "=", "6x", "+ 40"),),
+    "lost_zero": (("x²", "=", "13x"),),
 }
 BACKS = {
     "opposite_signs": ("One of each sign", opposite_signs),
@@ -150,4 +179,5 @@ BACKS = {
     "two_roots": ("What could the bracket be?", two_roots),
     "zero_product": ("One bracket must be 0", zero_product),
     "zero_first": ("Make one side 0", zero_first),
+    "lost_zero": ("Where did the other answer go?", lost_zero),
 }

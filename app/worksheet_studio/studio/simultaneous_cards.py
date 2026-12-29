@@ -6,8 +6,8 @@ Different signs add, and the same signs subtract. If nothing matches,
 multiply a whole equation first. The answer is always checked in the other
 equation.
 """
-from .card_ink import FOREST, GOLD, INK, PAPER
-from .card_kit import RULE, Moves, moving
+from .card_ink import FOREST, GOLD, GREEN, INK, PAPER, RED
+from .card_kit import RULE, Moves, Plane, arrow, bracket, moving
 
 COLUMNS = (120, 206, 278, 344)       # x term, y term, equals, number
 
@@ -81,9 +81,87 @@ def make_match(canvas):
          "Check in the other one:   5 × 5 + 3 × 6 = 25 + 18 = 43")
 
 
+def two_rows(canvas, rows, top=333, size=36):
+    """Keep each equation in four columns, including its signed y term."""
+    for i, row in enumerate(rows):
+        for x, term in zip((155, 265, 347, 434), row):
+            canvas.text(x, top + 108 * i, term, size, PAPER, 106, True)
+
+
+def starting_pair(canvas):
+    two_rows(canvas, (("3x", "+ 7y", "=", "36"), ("2x", "+ 3y", "=", "19")))
+
+
+def scale_pair(canvas):
+    """Each multiplier applies to all three numbers along its row."""
+    for y, a, b, d, factor in [(202, 3, 7, 36, 2), (284, 2, 3, 19, 3)]:
+        canvas.text(64, y, "× %d" % factor, 22, RED, 60, True)
+        bracket(canvas, 118, 504, y + 26, RED, -9)
+        for x, term in zip((156, 277, 371, 460),
+                           ("%dx" % a, "+ %dy" % b, "=", str(d))):
+            canvas.text(x, y, term, 25, INK, 90, True)
+    for x in (156, 277, 460):
+        arrow(canvas, x, 329, x, 351, RED)
+    for y, term, value in [(392, "+ 14y", "72"), (460, "+ 9y", "57")]:
+        for x, text in zip((156, 277, 371, 460), ("6x", term, "=", value)):
+            canvas.text(x, y, text, 26, RED if x == 156 else INK, 105, True)
+        canvas.line(122, y + 18, 190, y - 18, RED, 3)
+    canvas.text(65, 460, "−", 31, INK)
+    canvas.line(95, 497, 513, 497, FOREST, 2)
+    for x, text in [(277, "5y"), (371, "="), (460, "15")]:
+        canvas.text(x, 533, text, 26, INK)
+    canvas.text(300, 604, "y = 3      2x + 9 = 19      x = 5", 23, GREEN, 515, True)
+    foot(canvas, "Both x terms are 6x. Subtract the second row.", 5, 3,
+         "3 × 5 + 7 × 3 = 36       2 × 5 + 3 × 3 = 19")
+
+
+def shared_point(canvas, solved=True):
+    """The two lines stay put. Project the intersection onto both axes."""
+    ink = INK if solved else PAPER
+    up, down = (GREEN, RED) if solved else (PAPER, PAPER)
+    for x, words, colour in [(165, "y = x + 3", up), (428, "y = 11 − x", down)]:
+        canvas.text(x, 174, words, 24, colour, 224, True)
+    p = Plane(canvas, 150, 226, (0, 9), (0, 12), 31, ink=ink,
+              rule=RULE if solved else "658997")
+    p.line(1, 3, up)
+    p.line(-1, 11, down)
+    canvas.text(453, p.y(0), "x", 16, ink)
+    canvas.text(150, 205, "y", 16, ink)
+    if not solved:
+        return
+    for i in range(0, 4 * 31, 12):
+        canvas.line(150 + i, p.y(7), 156 + i, p.y(7), ink, 2)
+    for i in range(0, 7 * 31, 12):
+        canvas.line(p.x(4), p.y(7) + i, p.x(4), p.y(7) + i + 6, ink, 2)
+    p.point(4, 7, ink, "(4, 7)", away=(0, -51), size=18)
+    canvas.text(300, 714, "x = 4       y = 7", 32, GOLD, 520, True)
+    canvas.text(300, 786, "4 + 3 = 7       11 − 4 = 7", 23, PAPER)
+
+
+def swap_expression(canvas):
+    """Move a complete expression into each copy of the same variable."""
+    c = Moves(canvas)
+    c.row(165, ["y", "=", moving("2x + 3")], size=26)
+    c.row(238, ["4x", "+", "3", moving("y"), "=", "49"], size=26)
+    arrow(canvas, 300, 270, 300, 305, RED)
+    c.row(345, ["4x", "+", "3", moving("(2x + 3)"), "=", "49"], size=26)
+    c.row(415, ["4x", "+", moving("6x + 9"), "=", "49"], size=26)
+    c.row(487, ["10x", "+ 9", "=", "49"], size=24)
+    canvas.text(300, 548, "10x = 40       x = 4", 24, GREEN, 500, True)
+    canvas.text(300, 606, "y = 2 × 4 + 3 = 11", 24, GREEN, 500, True)
+    foot(canvas, "The 3 multiplies both terms inside the brackets.", 4, 11,
+         "4 × 4 + 3 × 11 = 16 + 33 = 49")
+
+
+GIVEN = {"scale_pair": starting_pair,
+         "shared_point": lambda canvas: shared_point(canvas, False)}
+
 FRONTS = {}
 
 BACKS = {
+    "scale_pair": ("Make both x terms 6x", scale_pair),
+    "shared_point": ("Read both coordinates", shared_point),
+    "swap_expression": ("Replace the whole expression", swap_expression),
     "eliminate": ("Add to lose the y", eliminate),
     "make_match": ("Make the y's match first", make_match),
 }

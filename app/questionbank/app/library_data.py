@@ -10,6 +10,7 @@ or outdated index must never hide a newly registered ladder.
 from pathlib import Path
 import json
 import os
+import re
 import tempfile
 
 from . import catalogue_data
@@ -26,7 +27,6 @@ RECENT_LIMIT = 8
 # ---- Catalogue enrichment ----------------------------------------------
 
 def load_rows(bank, index_path=INDEX):
-    rows = catalogue_data.build_catalogue(bank)
     index = {}
 
     if index_path.is_file():
@@ -35,6 +35,37 @@ def load_rows(bank, index_path=INDEX):
             raise ValueError("Rebuild the QuestionBank library index.")
         index = data["ladders"]
 
+    from questionbank import ladders
+    expected_keys = set(ladders.LADDERS)
+    if (expected_keys
+            and expected_keys.issubset(index)
+            and all("area" in index[key] for key in expected_keys)):
+        rows = []
+        for key in expected_keys:
+            record = index[key]
+            rows.append({
+                "key": key,
+                "area": record["area"],
+                "topic": record["topic"],
+                "title": record["title"],
+                "version": record["version"],
+                "tier": record["tier"],
+                "older": record["older"],
+                "stages": record["stages"],
+                "questions": record["questions"],
+                "titles": record["titles"],
+                "counts": record["counts"],
+            })
+        return sorted(
+            rows,
+            key=lambda row: (
+                row["older"],
+                catalogue_data.area_order(row["area"]),
+                row["title"].casefold(),
+            ),
+        )
+
+    rows = catalogue_data.build_catalogue(bank)
     for row in rows:
         record = index.get(row["key"], {})
         if record and record.get("version") == row["version"]:
@@ -60,13 +91,43 @@ def search_text(row):
     ]).casefold()
 
 
+# Words used in lessons that need not appear in a stage title.
+# Keep the published stage numbers, including for a search within a subject.
+IDEAS = {
+    "frequency density": ("statistics.histogram", (3, 4, 5, 6)),
+    "ambiguous case": ("trigonometry.sine", (12, 13, 14, 15)),
+    "ssa": ("trigonometry.sine", (13, 14, 15)),
+    "sohcahtoa": ("trigonometry.right", (4, 5)),
+    "reverse percentages": ("percentages.full", (23, 24, 25)),
+    "reverse percentage": ("percentages.full", (23, 24, 25)),
+    "percentage multipliers": ("percentages.full", (15, 16, 17)),
+}
+
+
+def idea_stages(row, query):
+    """Accept a partially typed name, punctuation and individual keywords."""
+    words = re.findall(r"\w+", query.casefold())
+    if not words:
+        return ()
+    for name, (key, numbers) in IDEAS.items():
+        if key != row.get("key"):
+            continue
+        parts = name.split()
+        if words == parts or (len(words) == 1 and words[0] in parts):
+            return numbers
+        if len(words) == 1 and len(words[0]) < 3:
+            continue
+        if len(words) <= len(parts) and all(
+                part.startswith(word) for word, part in zip(words, parts)):
+            return numbers
+    return ()
+
+
 def search(rows, query):
     """Exact topics first, then title prefixes and stage words.
 
     An older ladder comes after every other match.
     """
-    import re
-
     query = query.casefold().strip()
     words = re.findall(r"\w+", query)
     if not words:
@@ -83,7 +144,7 @@ def search(rows, query):
 
         if query == title:
             rank = 0
-        elif title.startswith(query):
+        elif title.startswith(query) or idea_stages(row, query):
             rank = 1
         elif all(any(name.startswith(word) for name in names)
                  for word in words):
@@ -100,16 +161,15 @@ def search(rows, query):
 
 def stage_matches(row, query):
     """Return original stage numbers containing all requested words."""
-    import re
-
     words = set(re.findall(r"\w+", query.casefold()))
     if not words:
         return []
 
+    targets = idea_stages(row, query)
     return [
         (index, title)
         for index, title in enumerate(row["titles"], 1)
-        if words.issubset(set(re.findall(r"\w+", title.casefold())))
+        if index in targets or words.issubset(set(re.findall(r"\w+", title.casefold())))
     ]
 
 

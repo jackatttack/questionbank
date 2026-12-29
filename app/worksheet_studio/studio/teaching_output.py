@@ -60,6 +60,7 @@ def render(cards, hand=None):
                                  else artist.SECOND)[card.key]
                 canvas.text(300, 83, heading, 34, board, bold=True)
                 draw(canvas)
+            canvas.page.teaching_face = (card.key, face)
             pages.append(canvas)
     return pages
 
@@ -90,7 +91,7 @@ def pictures(wanted):
             for key, face in wanted]
 
 
-def write(cards, path, proofs=False, hand=None):
+def write(cards, path, proofs=False, hand=None, motion=False):
     """Return the document path. An empty selection is an error."""
     cards = tuple(cards)
     if not cards:
@@ -100,7 +101,8 @@ def write(cards, path, proofs=False, hand=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=str(path.parent)) as folder:
         pending = Path(folder) / path.name
-        write_document(str(pending), path.stem, [item.page for item in canvases])
+        from .motion.export import write as send_pages
+        send_pages(str(pending), path.stem, [item.page for item in canvases], motion=motion)
         if proofs:
             names = every_face(card.key for card in cards)
             for item, name in zip(canvases, names):

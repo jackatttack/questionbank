@@ -1,0 +1,335 @@
+MOTIONINK   /   The drawing tools
+
+For anyone adding an animation. This says what each tool can already do, so
+that nobody builds it twice. It covers board, signs, number_line, grid,
+figure, strip, chart, tree, solid and
+places, all in studio/motion.
+
+MOTION_AUTHORING.txt has the rules for registering, reviewing and caching.
+TEACHING_METHODS.txt has the order of moves. Read both first.
+
+
+CHOOSE A TOOL
+
+    Terms moving, joining, cancelling       board
+    A root, a decimal point, 𝐚 or AB⃗        signs. Nothing to call
+    Inequalities, hops along a line         number_line
+    Straight lines, curves, shapes on axes  grid
+    Angles, circles, polygons, bearings     figure
+    Fractions, percentages, ratio, rates    strip
+    Towers, histograms, pies, scatter       chart
+    Tree diagrams, and people on them       tree
+    Cubes that can be counted               solid
+    Digits in place value columns           places
+    Edges unrolled into one line            outline
+    A shape that starts large               outline
+
+A story uses board and usually one other. Copy the nearest story:
+
+    A move across an equals sign    whole_term      linear_board
+    A line of algebra by a graph    two_points      line_board
+    A graph that moves              count_crossings curve_board
+    An angle picked up and carried  centre          circle_board
+    Bars cut to match               add_fractions   bar_board
+    One amount used again           one_minute      rate_board
+    Tiles making a square           corner_gap      square_board
+    The quadratic formula           two_entries     square_board
+    A journey made of vectors       via_o           vector_board
+    A triangle that opens or grows  inverse_tan     trig_board
+    Towers that are levelled        share_out       average_board
+    A histogram cut into tiles      part_bar        race_board
+    A row rolled up into a pie      share_turn      chart_board
+    People walking along a tree     exactly_one     chance_board
+    Tiles that turn as they move    squares         pythagoras_board
+    A shape that grows onto another cross           similar_board
+    Digits that slide               whole_count     standard_board
+    A factor tree and a Venn        hcf             prime_board
+    A perimeter laid out straight   semi            perimeter_board
+    A side that swings              two_places      starters_board
+    A pattern that gives a rule     two_negatives   starters_board
+
+
+HOW A STORY WORKS
+
+clip.row is a dictionary of named pieces. It is everything on the board.
+Change it, then pause to show it. Or give glide the row you want next, and
+it works out the journey from the names.
+
+    In both rows        the piece travels and changes size or shape
+    Only in the new     it fades in, or a line draws itself
+    Only in the old     it fades out
+
+So a name is an identity. Keep one name for one object for as long as it is
+the same object. Two things that should part company need two names.
+
+    def double(hand):
+        clip = Board(hand)
+        clip.row = clip.equation({"x": "x", "five": "+ 5"}, {"n": "12"})
+        clip.pause("What is x?", 2300)
+        after = clip.equation({"x": "x"}, {"n": "12", "five": "− 5"})
+        clip.step("Move 5 over", after, {"five": CLEAR}, ["five"])
+        clip.close(["n", "five"], "seven", clip.equation({"x": "x"},
+                   {"seven": "7"}), "12 − 5 = 7")
+        clip.finish("x is 7", "7 + 5 = 12", ["seven"])
+        return clip
+
+Then add it to STORIES in its family, and to registry.py with reviewed=False.
+
+
+BOARD
+
+Pieces. Every one is a tuple, so change it with _replace.
+
+    Piece       text at x, y, with a size and colour
+    Bar         the line of a fraction
+    Box         a tile. Swap wide and high to turn it on its side
+    Dot         a counter or a point. It can be hollow
+    Stroke      one straight line. It can be dashed
+    Path        a curve or a filled shape through points
+    Arc         an angle mark
+    Slash       a line through something that cancels
+
+They are drawn in layers: Box, then Path, Stroke, Arc and Dot, then Bar,
+Piece and Slash. Inside a layer, later in the row is in front.
+
+Laying out. These give you a row. They don't show it.
+
+    equation    terms outwards from the equals sign, which stays still
+    line        terms along one line about a centre, at any size
+    beside      one term directly after another
+    track       a prefix for every name, so that two equations can share
+
+Showing.
+
+    pause       hold the board. hot is an orange tile on each name. cover
+                is one green tile behind each group of names
+    glide       travel to a new row. start says where a copy comes from
+    step        point, move and hold, in one call
+    drive       draw make(t) for t from 0 to 1, for a turn or a curve
+    pinch       some pieces close up and open as one. For any arithmetic
+    close       pinch, then hold the result
+    expand      send a copy of an outside term to each term inside
+    product     drop two copies side by side and multiply them
+    divide      the number with x goes underneath, for a one line equation
+    finish      the last still, with a check along the foot
+
+arc lifts a traveller over the others, for example {"five": 44}. A minus
+dips it underneath. CLEAR chooses a height that touches nothing.
+
+Limits. The board refuses to go past 24 million pixels in one story, which
+is 115 frames at 600 by 345. Hold with pause, not with more frames. Aim for
+200 KB, but never spoil a movement that teaches something to get there.
+
+
+SIGNS
+
+Board uses this for all its lettering. Write √13, √(4 × 13), 3√5 or 2.54
+as they are. For vectors, 𝐚 and 𝐛 are drawn as a and b with a line under
+them, and AB⃗ has an arrow over both letters. The cards' prompts are
+different: they have no √, ½, 𝐚 or AB⃗, so put those questions into words.
+
+
+NUMBER LINE
+
+    line = NumberLine("n", -9, -1, 232)
+
+    line.x          the place of a number
+    line.pieces     the line, its marks and its numbers
+    line.ring       an open or a filled circle
+    line.dot        a number that has been tried
+    line.between    the part between two numbers
+    line.onwards    from a number to the end, and arrow for its head
+
+
+GRID
+
+    g = Grid(left, top, unit, x0, x1, y0, y1, up, every, every_up)
+    g.lay(clip)
+
+lay draws the axes once, behind everything, so they cost nothing per frame.
+up is the height of one square when it isn't the same as the width. For a
+steep curve let one square stand for 5 or 50, set every_up high to hide the
+numbers, and write your own. pin_the_curve does this.
+
+    g.at        the place on the board of a point on the axes
+    g.point     a dot, with a label on the side you choose
+    g.line      y = mx + c, cut off at the edges
+    g.upright   x = a number
+    g.curve     any rule between two values of x
+    g.shape     a polygon, filled or not
+    g.join      a line between two points. Dash it to read off a value
+    g.arrow     an arrow that has gone part of the way
+    g.corner    a right angle mark
+    g.sweep     the arc of a turn
+
+slid, turned, folded and scaled move a list of points part of the way
+through a transformation. Use them inside drive.
+
+
+FIGURE
+
+Give each point once. Angles are measured from the points, and a label that
+disagrees with the drawing raises an error.
+
+    clip = begin(hand)
+    a, b, c = on(O, 188, R), on(O, 352, R), on(O, 90, R)
+    angle = Angle(a, c, b)
+
+    begin       a taller board, with room for notes on the right
+    on          a point at an angle round a centre
+    line        a named line between two points
+    rim         part of a circle, or all of it
+    arrow       a line with a head, part of the way there
+    chevron     the arrow that says a line is parallel
+    tick        the mark that says two sides are equal
+    square      a right angle mark
+    mirrored    a point folded over a line
+    Angle.draw  the slice, with its number
+    opens       an angle opens from one side
+    carry       a copy is lifted and set down at another point
+    note        a line of working on the right, small enough to fit
+    beside      the name of a side, outside the shape
+    vector      a line with its arrow part of the way along
+    column      a column vector, with thin brackets
+    working     a line of working from text and fractions. Over("5", "7")
+                is a stacked fraction. It shrinks until it fits
+    laid        the same for an equation that is going to move. You name
+                each piece, so glide can follow it
+    show        add a line of working and hold it
+    answer      the last line, on one orange tile that a fraction fits on
+    compact     a whole equation, shrunk to fit on the right
+    settle      the answer on the right, with its check
+
+
+STRIP
+
+A bar is a set of boxes called a0, a1, a2. Numbers written inside are
+a_0, a_1, a_2. Widths come from sizes, so bars stay to scale.
+
+    begin       the usual board
+    bar         a new bar. tints is one letter for each box: g green,
+                o orange, . empty
+    cut         cut every box into equal pieces. Give a list to cut them
+                differently, and a tuple such as (2, 2, 1) for unequal ones
+    paint       the same bar in new colours
+    joined      one box that covers several neighbours
+    inside      write a number in each box
+    brace       a bracket along some boxes, with its name outside
+    lifted      bring some boxes to the front before they move
+    stack       one fraction, in parts that can change on their own
+    mixed       a mixed number
+    write       a line of working under the bars
+    go          bring in, move or take away, then hold
+    without     a row with some pieces taken out. "a*" is all that start so
+
+
+CHART
+
+    axes = Axes(left, top, right, base, x0, x1, y0, y1)
+    axes.lay(clip, across, up, squares, titles)
+
+Unlike Grid, the two scales can start anywhere, and each axis has a name.
+Lay two on one board to compare two charts.
+
+    begin       a board with the tints that charts need
+    at          the place on the board of a point on the chart
+    box         a bar, or part of one, between two places on each scale
+    tiles       a bar cut into squares, so it can be counted and cut
+    point       a dot
+    join        a line between two points
+    crosses     the crosses of a scatter graph
+    box_plot    five numbers as a box and its whiskers
+
+    towers = Towers(places, base, wide, high)
+
+A tile keeps its name when it changes towers, so nothing is lost.
+
+    add         new tiles on a tower
+    carry       move tiles from tower to tower, then count them again
+    level       the height of the top of so many tiles
+    counts      the number under each tower, counted from its tiles
+
+Pies go clockwise from the top.
+
+    sector      one slice
+    spoke       the edge of a slice
+    around      a place on a pie, for a number inside a slice
+    rolled      a row of equal pieces, part of the way to being a pie
+
+
+TREE
+
+    tree = Tree(words, chances, xs, ys)
+
+A route is named by its letters, so WL is the second branch after W. words
+says what each letter means, and the board shows the word. Give a board 400
+high, so that every chance has room beside its branch.
+
+    branch      one line. A wanted one is orange and thicker
+    chance      its fraction, outside the fork and never on the line
+    tile        the result at its end, in words
+    fork        all three, for everything that follows some routes
+    whole       the finished tree, with the wanted routes lit
+    crowd       people in rows, beside a result
+
+place has the middle of every result. Keep unwanted routes dark enough to
+read. They still matter, because all the chances have to make 1.
+
+
+SOLID
+
+    block(name, at, across, up, back, unit)
+
+at is the front bottom left corner. Draw a block again with one more layer to
+build it up. The front face is a true square, so it can be taken off.
+
+    block       three faces with a line between every cube
+    face        one face on its own, once it has been lifted off
+    corner      the place of any corner of any cube
+    reach       how much room a block needs
+
+
+PLACES
+
+    places = Places(6, -2, 135)
+
+That's the columns from 10⁶ to 0.01. The point stays after the ones. Move
+the digits, one column for each × 10 or ÷ 10.
+
+    x           the middle of a column, from its power of ten
+    frame       the empty columns, their names and the point
+    digits      a number, with its first digit in this column
+    zeros       the zeros in front of a small number
+    lit         some columns in another colour
+    ten         10 to a power, written as it is on the cards
+
+
+OUTLINE
+
+    together(clip, [lambda t: unbent("arc", centre, r, x, y, t)], "Unroll it")
+
+Every edge keeps its true length on the way, so the line at the end is the
+perimeter. The shape itself stays behind, under a different name.
+
+    edge        a thick line along one side
+    lifted      a side, part of the way to lying flat
+    unbent      a semicircle, part of the way to being straight
+    together    move several of them at once
+    sized       the same drawing, larger or smaller
+    smaller     start large, then make room for the working
+
+
+CHECK IT
+
+1   Change what is drawn, said or timed, and add 1 to revision in
+    registry.py. If you change a tool, find every live story that looks
+    different. Bump those, or ENGINE in export.py if it is most of them.
+2   Add a check to tests/smoke_motion.py that works the answer out again
+    from the picture. Measure the bars, read the curve back off its axes,
+    or try the answer in the equation. watch looks at every pause.
+    A line on the board has to be true at every pause, even half way
+    through. If only half of a rule is there, leave out its left side.
+3   Break the story on purpose and see that the check notices.
+4   Watch it on the phone. Say what is true, not only what is short: name
+    the angle, say what isn't 0, and say "negative × negative" rather than
+    "two minuses".

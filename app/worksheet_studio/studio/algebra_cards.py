@@ -16,7 +16,8 @@ The equation cards are here. Each other topic has a file of its own, listed in
 TOPICS.
 """
 from . import algebraic_fraction_cards, bracket_cards, connected_cards
-from . import curve_cards, formulae_cards, inequality_cards, line_cards
+from . import curve_cards, equation_cards, factor_cards, formulae_cards
+from . import inequality_cards, line_cards
 from . import quadratic_cards, root_cards, sequence_cards, simultaneous_cards
 from . import square_cards, term_cards
 from .card_ink import FOREST, GOLD, PAPER
@@ -244,7 +245,7 @@ BACKS = {
     "two_fractions": ("Get it on one line", two_fractions),
 }
 
-TOPICS = (formulae_cards, inequality_cards, bracket_cards, simultaneous_cards,
+TOPICS = (equation_cards, factor_cards, formulae_cards, inequality_cards, bracket_cards, simultaneous_cards,
           sequence_cards, line_cards, algebraic_fraction_cards, term_cards,
           quadratic_cards, square_cards, curve_cards, root_cards,
           connected_cards)

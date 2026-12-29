@@ -157,7 +157,7 @@ def area_heading(value, title, format=""):
 # ---- The wall ----------------------------------------------------------
 
 def build(rows, show="facts", busy="", failed="", pictures=None, teaching=0,
-          format=""):
+          format="", animated=0, enabled=False):
     """rows are the ladders with a card, already filtered by tier. pictures
     is {ladder key: image source}, for the cards drawn so far. teaching is
     how many teaching cards those ladders have. format is what the switch
@@ -175,6 +175,10 @@ def build(rows, show="facts", busy="", failed="", pictures=None, teaching=0,
     if teaching:
         parts.append(pdf_heading("%d teaching cards" % teaching,
                                  "open-teaching", "share-teaching", format))
+        if animated and format == "goodnotes":
+            parts.append(button("motion:" + ("off" if enabled else "on"),
+                                "Teaching animations (%d) · %s" %
+                                (animated, "On" if enabled else "Off"), "back"))
     for area, items in catalogue_data.collections(rows).items():
         parts.append(area_heading(area, area, format))
         parts.append('<div class="book-grid">%s</div>' % "".join(

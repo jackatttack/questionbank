@@ -31,6 +31,10 @@ worksheets and saved sets are kept.
 - **Teaching cards**: most ladders have illustrated cards inside, just before the
   stage each one opens. The front has the question and the back shows the
   method. *Export ladder* includes them.
+- **Animations**: 324 of the cards have a short animation that shows the maths
+  move. Choose *GoodNotes*, then turn on *animated teaching cards* on a topic's
+  page. Each one sits between the front and the back of its card. They start off,
+  and the first export with them on takes longer.
 - **PDF or GoodNotes**: one switch, on the Ladder page, in a ladder's menu and on
   the facts cards. Choose *PDF*, or *GoodNotes* for handwriting that you can
   move, recolour and write over. It is remembered until you change it.

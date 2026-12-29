@@ -8,7 +8,7 @@ length that carries over to a second triangle keeps its colour.
 from math import isqrt, sqrt
 
 from questionbank.teaching_cards import (
-    CUBOID, EXACT_LENGTH, ISOSCELES, MISSING_SIDE)
+    CUBOID, EXACT_LENGTH, ISOSCELES, MISSING_SIDE, TWO_POINTS)
 from .card_ink import BLUE, GOLD, GREEN, INK, PAPER, RED
 from .card_kit import MINT, PEACH, SKY, Moves, arrow, moving, over, result
 from .shape_kit import (
@@ -45,6 +45,37 @@ def missing_side(c):
 
 
 # ---- 2. Half of an isosceles triangle ----------------------------------
+
+def sketch_distance_front(c):
+    for y, (x, up) in zip((328, 456), TWO_POINTS):
+        c.text(300, y, ("( %d, %d )" % (x, up)).replace("-", "− "), 50, GOLD,
+               bold=True)
+
+
+def sketch_distance(c):
+    (a, b), (u, v) = TWO_POINTS
+    across, up = u - a, v - b
+    long = isqrt(across ** 2 + up ** 2)
+    foot, unit = (166, 470), 20
+    end = foot[0] + across * unit, foot[1]
+    top = end[0], foot[1] - up * unit
+    for start, stop, colour in ((foot, end, GREEN), (end, top, RED),
+                                (foot, top, BLUE)):
+        c.line(*start, *stop, colour, 4)
+    right_angle(c, end, foot, top)
+    for point_ in (foot, top):
+        c.circle(*point_, 7, BLUE, BLUE)
+    c.text(94, 482, "( − 5, 2 )", 20, INK)
+    c.text(476, 144, "( 7, 18 )", 20, INK)
+    c.text(286, 498, "7 − ( − 5 ) = %d" % across, 21, GREEN, 210, True)
+    c.text(486, 312, "18 − 2 = %d" % up, 21, RED, 170, True)
+    c.text(250, 296, "?", 32, BLUE, bold=True)
+    c.text(300, 564, "%d² + %d² = %d + %d = %d" % (
+        across, up, across ** 2, up ** 2, long ** 2), 25, BLUE, 540, True)
+    c.text(300, 614, "%d² = %d" % (long, long ** 2), 25, BLUE, 540, True)
+    result(c, "Distance = %d" % long, "Count from − 5 to 7. It's %d across." % across,
+           "A quick sketch is enough. You don't need a grid.")
+
 
 def half_isosceles_front(c):
     base, side = ISOSCELES
@@ -229,6 +260,7 @@ def turning_radius(c):
 
 FRONTS = {
     "missing_side": missing_side_front,
+    "sketch_distance": sketch_distance_front,
     "half_isosceles": half_isosceles_front,
     "across_cuboid": lambda c: box(c, 552, True, False),
     "half_square": ("45°",),
@@ -237,6 +269,7 @@ FRONTS = {
 }
 BACKS = {
     "missing_side": ("Subtract the squares", missing_side),
+    "sketch_distance": ("Make a right-angled triangle", sketch_distance),
     "half_isosceles": ("Which length is halved?", half_isosceles),
     "across_cuboid": ("Find the floor diagonal", two_triangles),
     "half_square": ("Half a unit square", half_square),

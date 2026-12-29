@@ -28,6 +28,7 @@ SIDE = 11                            # opposite the first of them, in cm
 TWO_SIDES = (14, 9)                  # 14 is opposite 68°, and 9 is not
 ARMS = (17, 8)                       # along the bottom, then the other, in cm
 OPENING = 60                         # degrees between them
+TWO_PLACES = (40, 9, 12)             # angle A, then BC, then AC. BC can swing
 ACROSS = 22                          # the third side, for finding an angle
 TWINS = (30, 150)                    # two openings with the same height
 SHARED = (16, 34, 32)                # a base, its longest side, and the angle
@@ -84,6 +85,10 @@ TRIGONOMETRY = (
          "Find angle x. Lengths are in cm.\n" + ONE_PLACE,
          ("sin(x)/9 = sin(68°)/14",),
          marks=(Mark((("two sides and an angle", PAIRS[1]) + TWO_SIDES,)),)),
+    Card("two_places", SINE, "Two sides and an angle",
+         "Find every possible size of angle B.\n" + ONE_PLACE,
+         ("angle A = 40°, AC = 12 cm and BC = 9 cm",),
+         marks=(Mark((("two sides and an angle",) + TWO_PLACES,)),)),
 
     Card("two_arms", COSINE, "The cosine rule",
          "Write a formula for a².\nUse the letters shown.",

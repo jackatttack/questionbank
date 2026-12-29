@@ -286,7 +286,7 @@ def by_area(found):
     return areas
 
 
-def prepare_ink(found, name=TITLE, home=None, progress=None):
+def prepare_ink(found, name=TITLE, home=None, progress=None, motion=False):
     """Pages of ink that can be moved and recoloured. Returns the path."""
     from . import notebook
 
@@ -312,8 +312,20 @@ def prepare_ink(found, name=TITLE, home=None, progress=None):
                 if progress:
                     progress(done, total)
             title = "%s - %s" % (name, area) if len(areas) > 1 else name
+            options = {}
+            if motion:
+                from .motion.export import prepare
+                pages, slots, failed = prepare(pages)
+                if any(slots):
+                    # Derive contents from actual insertions, including fallback.
+                    first = {page.teaching_face[0]: i for i, page in enumerate(pages, 1)
+                             if getattr(page, "teaching_face", (None,None))[1] == "front"}
+                    starts = [first[section.cards[0]] for section in some]
+                    pages[:len(layout)] = [contents_page(rows, some, starts, hand, len(first)).page
+                                           for rows in layout]
+                    options["placements"] = slots
             made.append(write_document(
-                str(room / (title + ".goodnotes")), title, pages))
+                str(room / (title + ".goodnotes")), title, pages, **options))
             del pages
         if len(made) > 1:
             return notebook.pack(name, made, home=home)

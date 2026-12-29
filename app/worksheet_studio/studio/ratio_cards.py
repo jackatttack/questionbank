@@ -542,6 +542,40 @@ def what_stays(c):
 
 # ---- Which goes where --------------------------------------------------
 
+def no_bottoms_front(c):
+    for x, (top, bottom) in zip((190, 410), ratio.BOTTOMS):
+        c.fraction(x, 398, top, bottom, 46, GOLD, 80)
+    say(c, 398, ":", GOLD, 50)
+
+
+def no_bottoms_back(c):
+    (a, b), (u, v) = ratio.BOTTOMS
+    times = b * v // gcd(b, v)
+    whole = a * times // b, u * times // v
+    share = gcd(*whole)
+    ends = (190, GREEN), (410, RED)
+    for (x, colour), (top, bottom) in zip(ends, ratio.BOTTOMS):
+        c.fraction(x, 188, top, bottom, 32, colour, 60)
+    c.text(300, 262, "%d and %d both go into %d, so multiply both by %d." % (
+        b, v, times, times), 18, BLUE, 540)
+    for (x, colour), (top, bottom), side in zip(ends, ratio.BOTTOMS, (-80, 80)):
+        arrow(c, x, 290, x, 346, colour)
+        c.text(x + side, 318, "%d × %d/%d" % (times, top, bottom), 19, colour, 140)
+    c.text(300, 456, "Now it's an ordinary ratio. Divide both by %d." % share, 18,
+           BLUE, 540)
+    for (x, colour), side in zip(ends, (-52, 52)):
+        arrow(c, x, 482, x, 536, colour)
+        c.text(x + side, 508, "÷ %d" % share, 19, colour)
+    for y, size, pair in ((188, 34, None), (394, 42, whole),
+                          (586, 46, [part // share for part in whole])):
+        c.text(300, y, ":", size, BLUE, bold=True)
+        for (x, colour), part in zip(ends, pair or ()):
+            c.text(x, y, part, size, colour, bold=True)
+    result(c, "%d : %d" % tuple(part // share for part in whole),
+           "Multiply both parts by the same number. It's still the same ratio.",
+           "Get rid of the bottoms first.")
+
+
 def lines(*given):
     """The front of a card, from what a question gives."""
     return lambda c: [say(c, 398 + 92 * (i - (len(given) - 1) / 2), words, GOLD,
@@ -577,6 +611,7 @@ def counters(pair, *more):
 JARS = "A : B = " + written(ratio.JARS)
 FRONTS = {
     "counters_whole": lines("%d green" % ratio.BAG[0], "%d orange" % ratio.BAG[1]),
+    "no_bottoms": no_bottoms_front,
     "same_groups": lines("%d green counters" % ratio.AMOUNTS[0],
                          "%d orange counters" % ratio.AMOUNTS[1]),
     "share_total": names_front(("Ava", "Ben"), ratio.SHARES,
@@ -613,6 +648,7 @@ FRONTS = {
 }
 BACKS = {
     "counters_whole": ("Which ones count as the whole?", counters_whole_back),
+    "no_bottoms": ("Turn it into whole numbers", no_bottoms_back),
     "same_groups": ("Make identical groups", same_groups_back),
     "share_total": ("Count all the piles", money_back(
         "total", "%d + %d = %d piles" % (*ratio.SHARES, sum(ratio.SHARES)),

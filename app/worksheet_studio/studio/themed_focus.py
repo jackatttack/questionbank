@@ -13,7 +13,7 @@ under them, so that turning one into the other moves nothing.
 The words, pictures and steps are those of the practice pages (themed_flow) and
 of the worked answers (themed_paper).
 """
-from questionbank import ladders
+from questionbank import scaffolding
 
 from . import stage_paper, themed_flow, themed_paper
 
@@ -44,8 +44,9 @@ PAGE = r"""
   // With no words of its own, a question's number sits beside its picture.
   if q.words == [] and art != none {
     block(width:100%%,height:0pt,spacing:0pt,place(top+left,badge(q.n)))}
-  else {grid(columns:(40pt,1fr),align:(left+top,if q.short {left+horizon} else {left+top}),
-    badge(q.n),block(inset:(top:2pt),q.words)); v(10pt)}
+  else {context over("pale",inside,(x:9pt,y:9pt),
+    grid(columns:(40pt,1fr),align:(left+top,if q.short {left+horizon} else {left+top}),
+      badge(q.n),block(inset:(top:2pt),q.words))); v(10pt)}
   if art != none {fitted(art)}
   if working != none {v(12pt); hair; v(12pt); working}
 })
@@ -71,14 +72,13 @@ def working(look, sheet, stage, q):
 
 
 def source(look, sheet, stage):
-    row = themed_flow.stages_of(look, sheet, stage, stage)[0]
+    row, cues = next(themed_flow.stages_with_cues(look, sheet, stage, stage))
     parts, questions = row[4], sheet["sections"][stage - 1]["questions"]
-    circles = (sheet["ladder"], stage) in themed_flow.CIRCLE_ROLES
     faces = []
-    for q, cell in zip(questions, parts["cells"]):
+    for q, cell, cue in zip(questions, parts["cells"], cues):
         after, picture = working(look, sheet, stage, q)
         before = themed_flow.content(themed_flow.circle(
-            look, q["figure"], CIRCLE)) if circles else "none"
+            look, q["figure"], CIRCLE)) if cue == scaffolding.CIRCLE else "none"
         faces.append(
             "#{let q = %s\nlet drawn = %s\n"
             "let q = q + (figure:if drawn != none {drawn} else {q.figure})\n"

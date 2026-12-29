@@ -69,6 +69,28 @@ REWORDED = (
         "bearings.full": (1, (28,)),
         "probability.foundations": (1, (22, 23)),
     }),
+    ("2026-12-29T09:20:00", {
+        "linear.full": (3, (18, 23, 25)),
+    }),
+    ("2026-12-29T16:59:00", {
+        "probability.trees": (1, (2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+                                  17, 20, 22, 24, 28)),
+    }),
+    ("2026-12-29T17:13:00", {
+        "angles.foundations": (1, (18,)),
+        "angles.triangles": (1, (17,)),
+        "averages.full": (1, (15, 16, 20, 22, 24, 25, 28)),
+        "bearings.full": (1, (5, 11, 12, 24)),
+        "expanding.full": (2, (16, 24, 25)),
+        "factorising.full": (3, (11, 12, 20)),
+        "factors.full": (1, (8,)),
+        "fractions.problems": (1, (4, 6, 11)),
+        "fractions.understanding": (1, (7,)),
+        "linear.full": (3, (22,)),
+        "quadratics.factorising": (1, (17, 30)),
+        "quadratics.solving": (1, (24,)),
+        "straight_lines.equations": (1, (2, 13, 24)),
+    }),
 )
 
 

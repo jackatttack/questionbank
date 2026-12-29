@@ -81,6 +81,10 @@ body{background:#fafaf5!important;margin:0!important;padding:0!important}
   color:var(--main);font-weight:600;font-size:14px}
 .tp .turn span{padding:5px 18px;font-size:23px;line-height:1.1}
 .tp .turn em{font-style:normal}
+.tp .motion{display:flex;align-items:center;justify-content:space-between;
+  color:var(--main);font-size:14px;font-weight:650;min-height:42px;margin-top:4px}
+.tp .motion b{border-radius:14px;padding:5px 13px;background:#eef1ed}
+.tp .motion[aria-checked="true"] b{background:var(--main);color:white}
 .tp .send{display:flex;gap:8px;margin-top:8px}
 .tp .kind{display:flex;background:#eef1ed;border-radius:11px;padding:3px;
   font-weight:650;font-size:13.5px}
@@ -239,7 +243,15 @@ def sender(s, words):
     choice = "" if not s.format else '<div class="kind">%s</div>' % "".join(
         act(name.replace("✎ ", ""), "format:" + key, "on" if key == s.format else "")
         for key, name in export_choice.FORMATS)
-    return '<div class="send">%s%s</div><div class="note" id="tp-note">%s</div>' % (
+    toggle = ""
+    count = getattr(s, "animation_count", 0)
+    if count and s.format == "goodnotes" and not s.busy:
+        toggle = ('<div class="motion" role="switch" aria-checked="%s" '
+                  'data-topic="motion:%s"><span>%d animated teaching card%s</span>'
+                  '<b>%s</b></div>' % (str(s.motion).lower(),
+                  "off" if s.motion else "on", count, "" if count == 1 else "s",
+                  "On" if s.motion else "Off"))
+    return toggle + '<div class="send">%s%s</div><div class="note" id="tp-note">%s</div>' % (
         choice, act("Stop" if s.busy else words, "stop" if s.busy else "export", "go"),
         escape(s.note))
 

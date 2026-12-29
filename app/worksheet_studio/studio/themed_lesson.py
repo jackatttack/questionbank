@@ -115,7 +115,9 @@ def answer_source(sheet, theme=CHALK, stages=None, ink=False):
 def written(look, text, compile):
     """text with the handwriting that it leaves places for. look knows which."""
     ink = look.role("ink").lstrip("#")
-    return hand_maths.define(look.equations, compile, my_hand(), ink) + text
+    return (hand_maths.define(look.equations, compile, my_hand(), ink)
+            + hand_maths.define(look.titles, compile, my_hand(),
+                                look.role("paper").lstrip("#"), "titles") + text)
 
 
 def pdf(sheet, home=HOME, theme=CHALK, stages=None, answers=False, name=""):
@@ -168,7 +170,7 @@ def paper_shape(kind, box, look, size):
                 for i in range(int(wide / 14)) for j in range(int(tall / 14))]
     if kind == "hair":
         return [fill_pdf(quiet, left, top, wide, .8, size[1])]
-    colour = {"pale": theme.pale, "quiet": quiet}.get(kind, look.colours.main)
+    colour = {"pale": look.colours.pale, "quiet": quiet}.get(kind, look.colours.main)
     return [fill_pdf(colour, left, top, wide, tall, size[1])]
 
 
@@ -222,11 +224,12 @@ def ink_pages(printed, look, hand=None):
     return made, missing
 
 
-def save(home, name, made, missing):
+def save(home, name, made, missing, motion=False):
     path = place(home, name, ".goodnotes")
     unfinished = path.with_suffix(".part")
     try:
-        write_document(str(unfinished), name, made)
+        from .motion.export import write as send_pages
+        send_pages(str(unfinished), name, made, motion=motion)
         os.replace(str(unfinished), str(path))
     finally:
         if unfinished.exists():

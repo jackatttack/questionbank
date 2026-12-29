@@ -43,6 +43,31 @@ def gradient(canvas):
            "Gradient is up ÷ across, going left to right.")
 
 
+STEEP = dict(xs=(-1, 3), ys=(-4, 8))
+STEEP_ENDS = (0, -3), (2, 7)
+
+
+def how_steep_front(canvas):
+    p = Plane(canvas, 146, 186, unit=(77, 34), ink=PAPER, rule="3f6d62", **STEEP)
+    p.line(5, -3, GOLD, 4)
+    for x, y in STEEP_ENDS:
+        p.point(x, y, GOLD)
+
+
+def how_steep(canvas):
+    c = Moves(canvas)
+    p = Plane(canvas, 176, 122, unit=(62, 32), **STEEP)
+    p.line(5, -3)
+    p.steps(*STEEP_ENDS, "", "10 up", size=20)
+    canvas.text(p.x(1), p.y(-3) + 17, "2 across", 20, RUST, 120)
+    for x, y in STEEP_ENDS:
+        p.point(x, y)
+    c.row(576, ["gradient", "=", over(moving("10 up"), staying("2 across")),
+                "=", "5"], size=25)
+    result(canvas, "Gradient = 5", "It goes up 5 for every 1 across.",
+           "Pick two points. Then it's up ÷ across.")
+
+
 GRAPH = dict(xs=(-2, 3), ys=(-5, 9), unit=(52, 29))
 
 
@@ -259,8 +284,9 @@ FRONTS = {
     "meet": (("y", "=", "5x − 3"), ("y", "=", "x + 5")),
     "axes": (("3x", "+ 5y", "=", "30"),),
 }
-GIVEN = {"read_line": read_line_front}
+GIVEN = {"how_steep": how_steep_front, "read_line": read_line_front}
 BACKS = {
+    "how_steep": ("How far up for each 1 across?", how_steep),
     "gradient": ("How far up for how far across?", gradient),
     "read_line": ("Read it off the graph", read_line),
     "two_points": ("Find m, then find c", two_points),

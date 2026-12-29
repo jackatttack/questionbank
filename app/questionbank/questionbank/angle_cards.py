@@ -1,4 +1,4 @@
-"""Angles and Bearings teaching cards: 16 for five ladders.
+"""Angles and Bearings teaching cards: 17 for five ladders.
 
 Role: content · Part of: questionbank/teaching_cards · Pure
 
@@ -107,6 +107,9 @@ CONNECTED_ANGLES = (
 )
 
 BEARINGS = (
+    Card("stand_here", "bearings.full", "Where are you?",
+         "Where do you draw north?",
+         ("bearing of the boat from the lighthouse",)),
     Card("long_turn", "bearings.full", "A journey",
          "What is the bearing of B from A?", ("%d° west of north" % WEST,),
          marks=(gives("west of north", WEST),)),

@@ -45,7 +45,7 @@ def _order_key(index):
     return '43%04d' % (index + 1)
 
 
-def _build_events(title, sheets, maker):
+def _build_events(title, sheets, maker, assets=None):
     """The diary. sheets is a list of dicts made by write_document."""
     document, entries = maker.new_id(), []
 
@@ -92,6 +92,10 @@ def _build_events(title, sheets, maker):
                 codec.field_bytes(17, codec.field_int(1, 1) +
                                   codec.field_bytes(2, maker.clock())) +
                 codec.field_bytes(19, stamped()), device_at=15, schema_at=21)
+    for asset, data in (assets or {}).items():
+        add(6, asset, codec.field_bytes(1, asset) + codec.field_bytes(2, asset) +
+            codec.field_int(5, len(data)) + codec.field_bytes(6, document),
+            codec.field_bytes(12, b""), device_at=14)
     for index, sheet in enumerate(sheets):
         add(54, sheet['page_id'],                               # new page
             in_document + codec.field_bytes(2, sheet['page_id']) +
@@ -130,9 +134,11 @@ def _thumbnail(page):
 
 
 def write_document(path, title, pages, seed=None, backup_recipe=False,
-                   thumbnail=None):
+                   thumbnail=None, placements=None):
     """Write pages to path and return the path.
 
+    placements optionally supplies one list of ((x,y,width,height), GIF)
+    pairs per page. The default path has no dependency on image encoding.
     thumbnail is JPEG bytes for the shelf. Without it the first page's ink is
     drawn, which cannot show a page whose paper is a PDF.
 
@@ -153,6 +159,14 @@ def write_document(path, title, pages, seed=None, backup_recipe=False,
                             for stroke in page.strokes)})
     pdfs = {sheet['pdf_id']: sheet['pdf'] for sheet in sheets}
 
+    assets = {}
+    if placements is not None:
+        if len(placements) != len(sheets):
+            raise ValueError("Supply one placement list per page")
+        from . import pictures
+        for sheet, items in zip(sheets, placements):
+            sheet["ink"] += pictures.encode(sheet["page"], items, maker, assets)
+
     def index(folder, names):
         return b''.join(codec.record(codec.field_bytes(1, name) +
                                      codec.field_bytes(2, folder + name))
@@ -166,11 +180,13 @@ def write_document(path, title, pages, seed=None, backup_recipe=False,
                 ('index.notes.pb', index('notes/', [s['ink_id'] for s in sheets]))]
     members += [('search/' + name, EMPTY_SEARCH) for name in searchable]
     members += [('notes/' + s['ink_id'], s['ink']) for s in sheets]
-    members += [('index.events.pb', _build_events(title, sheets, maker)),
+    members += [('index.events.pb', _build_events(title, sheets, maker, assets)),
                 ('thumbnail.jpg', thumbnail or _thumbnail(pages[0])),
-                ('index.attachments.pb', index('attachments/', pdfs))]
+                ('index.attachments.pb', index('attachments/', list(pdfs) + list(assets)))]
     members += [('attachments/' + name, pdf) for name, pdf in pdfs.items()]
-    members.append(('schema.pb', codec.field_int(1, 25 if backup_recipe else 24)))
+    members += [('attachments/' + key, data) for key, data in assets.items()]
+    schema = 35 if assets else (25 if backup_recipe else 24)
+    members.append(('schema.pb', codec.field_int(1, schema)))
 
     folder = os.path.dirname(path)
     if folder:

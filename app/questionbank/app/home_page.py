@@ -286,8 +286,17 @@ def found(rows, preferences, query, area=""):
     if area:
         looked = library_data.in_tier(looked, preferences.get("tier", "All"))
     matches = library_data.search(looked, query)
-    head = "<h2>%s<span role=\"button\" data-library=\"clear\">Clear</span></h2>" % (
-        counted(len(matches), "result"))
+    heading = counted(len(matches), "result")
+    if not matches and area:
+        # Keep the chosen scope intact. Label wider results explicitly.
+        matches = library_data.search(in_area(rows, preferences, area), query)
+        if matches:
+            heading = "Other tiers"
+        else:
+            matches = library_data.search(library_data.in_use(rows), query)
+            if matches:
+                heading = "Elsewhere in Library"
+    head = '<h2>%s<span role="button" data-library="clear">Clear</span></h2>' % heading
     if not matches:
         return head + '<div class="none">No topics or stages match.</div>'
     return head + ladders(matches, preferences["pins"], query)

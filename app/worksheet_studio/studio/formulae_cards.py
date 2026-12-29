@@ -98,11 +98,42 @@ def subject_twice(canvas):
          "Try a = 7:   x = 9 ÷ 3 = 3,   and 7 × 3 = 4 × 3 + 9")
 
 
-FRONTS = {"subject_below": [["D", "=", over("M", "V")]]}
+# ---- 5. The subject on the top and the bottom --------------------------
+
+def top_and_bottom(canvas):
+    c, size, eq = Moves(canvas), 25, 290
+    one = c.row(170, ["y", "=", over("x + 4", moving("x − 6"))], size=size, eq=eq)
+    two = c.row(270, ["y", moving("( x − 6 )"), "=", "x + 4"], size=size, eq=eq)
+    c.bend(one[2].bottom[0].below, (eq - 10, 236), two[1].above)
+    c.label(496, 224, "Move x − 6 up", 16, 170)
+    three = c.row(350, ["yx", moving("− 6y"), "=", moving("x"), "+ 4"], size=size,
+                  eq=eq)
+    c.label(496, 310, "Expand", 16)
+    four = c.row(440, ["yx", moving("− x"), "=", "4", moving("+ 6y")], size=size,
+                 eq=eq)
+    c.carry(three[1], four[4])
+    c.carry(three[3], four[1])
+    c.label(500, 392, "Get the x's together", 16, 180)
+    five = c.row(516, ["x", moving("( y − 1 )"), "=", "4 + 6y"], size=size, eq=eq)
+    c.label(496, 480, "Factorise", 16)
+    six = c.row(596, ["x", "=", over("4 + 6y", moving("y − 1"))], size=22, eq=eq)
+    c.drop(five[1], six[2].bottom[0])
+    c.label(112, 580, "Move the bracket", 15)
+    c.label(112, 602, "over as a division", 15)
+    foot(canvas, "x is in two places, so get it to appear once.",
+         ["x", "=", over("6y + 4", "y − 1")],
+         "Try x = 8:   y = 12 ÷ 2 = 6,   and 40 ÷ 5 = 8")
+
+
+FRONTS = {
+    "subject_below": [["D", "=", over("M", "V")]],
+    "top_and_bottom": [["y", "=", over("x + 4", "x − 6")]],
+}
 
 BACKS = {
     "change_subject": ("The same two moves", change_subject),
     "subject_bracket": ("Expand, then make your moves", subject_bracket),
     "subject_below": ("V up, then D down", subject_below),
     "subject_twice": ("Get x to appear once", subject_twice),
+    "top_and_bottom": ("Up, together, then factorise", top_and_bottom),
 }
